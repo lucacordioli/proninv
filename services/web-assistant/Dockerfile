@@ -8,13 +8,14 @@ FROM python:3.12-slim
 WORKDIR /app
 
 # The core, installed as the package it is (its own Dockerfile does the same).
+COPY services/web-assistant/constraints.txt /constraints.txt
 COPY services/assistant/pyproject.toml /core/pyproject.toml
 COPY services/assistant/assistant /core/assistant
-RUN pip install --no-cache-dir -e "/core[dev]"
+RUN pip install --no-cache-dir -c /constraints.txt -e "/core[dev]"
 
 COPY services/web-assistant/pyproject.toml ./pyproject.toml
 COPY services/web-assistant/web_assistant ./web_assistant
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN pip install --no-cache-dir -c /constraints.txt -e ".[dev]"
 # A real browser for the scenario tests: Chromium and what it needs, nothing else.
 RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 && rm -rf /var/lib/apt/lists/* \
     && python -m playwright install --with-deps chromium

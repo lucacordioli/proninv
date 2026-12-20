@@ -6,37 +6,21 @@ services:
       context: ../..
       dockerfile: services/memory/Dockerfile
     # The repo's .env is the run's configuration (models, keys, axes).
-    # Compose does not pass it into the container by itself -- without
-    # this line every MEMORY_* setting was unset inside the container and
-    # the harness ran the stub defaults. Per-command overrides go on the
-    # command line: `docker compose run --rm -e MEMORY_STORE=hybrid ...`.
+    # Compose does not pass it into the container by itself. Per-command
+    # overrides go on the command line:
+    # `docker compose run --rm -e MEMORY_STORE=karpathy_llm_wiki ...`.
     env_file:
       - path: ../../.env
         required: false
     volumes:
-      # The public corpora of the offline evaluation (AMI, QMSum,
-      # MeetingBank) are not part of this repository and are not mounted;
-      # the tests that need them skip.
-      # fastembed's BGE model download cache — without this, every test
-      # run re-downloads the model from HuggingFace.
-      - memory-fastembed-cache:/tmp/fastembed_cache
-      # .local/: every model call's cache (claim extractor, wiki, evaluation
-      # synthesis, judge, reranker) -- the reproducibility artefact -- plus
-      # per-query dumps and kappa sheets. A bind
+      # .local/: every model call's cache (claim extractor, wiki). A bind
       # mount, not a named volume, so it is visible on the host and can
-      # be inspected, hashed and kept next to the results. Path matches
-      # MEMORY_LLM_CACHE_DIR's default in .env.example.
+      # be inspected. Path matches MEMORY_LLM_CACHE_DIR's default in
+      # .env.example.
       - ./.local:/app/services/memory/.local
-      # Everything a run builds: episodes, claim files, sqlite indexes,
-      # the wiki (pages/, index.md, log.md, conventions.md), holdout and
-      # supersession sub-stores. Bind-mounted so the state survives
-      # `docker compose run --rm` and can be opened in Finder/Obsidian,
-      # screenshotted, and snapshotted with
-      # `python -m memory.eval snapshot`. Never a throwaway volume: the
-      # comparison is only defensible if what each backend stored can
-      # be shown. Gitignored (/services/memory/data/).
+      # Everything a run builds: episodes and the wiki (pages/, index.md,
+      # log.md, conventions.md). Bind-mounted
+      # so the state survives `docker compose run --rm` and can be opened
+      # in Finder/Obsidian. Gitignored (/services/memory/data/).
       - ./data/memory:/app/services/memory/data/memory
     command: pytest -v
-
-volumes:
-  memory-fastembed-cache:

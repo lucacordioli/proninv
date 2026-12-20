@@ -1,0 +1,10 @@
+# The exact versions of this package's test image, as installed when the
+# recorded results were last reproduced (pip freeze, 20 December 2026). The
+# Dockerfile installs with `-c constraints.txt`, so a later build resolves
+# to the same versions. To move to newer ones: delete the lines, build, and
+# write the new `pip freeze --exclude-editable` here.
+iniconfig==2.3.1
+packaging==26.4
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0

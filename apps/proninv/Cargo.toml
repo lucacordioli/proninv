@@ -2,7 +2,7 @@
 name = "proninv"
 version = "0.1.0"
 edition = "2021"
-description = "The thesis demo window: start/stop capture, press for recall or action over the course memory, read the answer as JSON."
+description = "ProNInv, the macOS desktop application: capture control, one key for help, the cards and the settings."
 publish = false
 
 [lib]

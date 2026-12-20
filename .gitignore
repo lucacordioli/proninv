@@ -1,9 +1,6 @@
 # screenpipe is fetched and patched by capture/fetch-screenpipe.sh, never committed
 /capture/screenpipe/
 
-# Participant data never enters this repository
-/studies/
-
 # macOS
 .DS_Store
 

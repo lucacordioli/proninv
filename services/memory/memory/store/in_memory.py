@@ -1,8 +1,6 @@
-"""Trivial in-memory MemoryStore: append + naive substring search. Not one
-of the three experiment backends — this exists purely to prove the
-pipeline wiring without a real backend. All three real backends exist
-now; this remains as the zero-dependency stand-in that `memory-api`'s
-tests and the registry's default use.
+"""Trivial in-memory MemoryStore: append + naive substring search. The
+zero-dependency stand-in that `memory-api`'s tests and the registry's
+default use.
 """
 
 from __future__ import annotations

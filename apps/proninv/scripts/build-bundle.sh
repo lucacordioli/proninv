@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds proninv.app with everything inside it: the Python services, the
 # screenpipe capture binary, ffmpeg, Ollama, the Swift helper, every model
-# (whisper, VAD, speaker, the three local writers) and the course memory.
-# Nothing is downloaded when the app first runs.
+# (whisper, VAD, speaker, the three local writers) and, when SEED_MEMORY
+# names one, a starting memory. Nothing is downloaded when the app first runs.
 #
 #   scripts/build-bundle.sh stage        # stages 1-8: everything cargo tauri build needs, no build
 #   scripts/build-bundle.sh all          # stage + cargo tauri build + verify
@@ -32,11 +32,16 @@ sign_probe() {  # identity -> 0 if codesign works without a prompt
   wait $pid; local rc=$?; rm -f "$f"; return $rc
 }
 ADHOC_REASON=""
+# Output is read into a variable before it is searched, here and below: under
+# `pipefail` a `cmd | grep -q` fails when grep leaves before cmd has finished
+# writing, and the answer would then be read as "no match".
+HAVE_DEV_IDENTITY=0
+case "$(security find-identity -p codesigning 2>/dev/null || true)" in *'"proninv dev"'*) HAVE_DEV_IDENTITY=1 ;; esac
 if [ -n "${CODESIGN_IDENTITY:-}" ]; then IDENTITY="$CODESIGN_IDENTITY"
-elif security find-identity -p codesigning 2>/dev/null | grep -q '"proninv dev"' && sign_probe "proninv dev"; then IDENTITY="proninv dev"
+elif [ "$HAVE_DEV_IDENTITY" = 1 ] && sign_probe "proninv dev"; then IDENTITY="proninv dev"
 else
   IDENTITY="-"
-  if security find-identity -p codesigning 2>/dev/null | grep -q '"proninv dev"'; then
+  if [ "$HAVE_DEV_IDENTITY" = 1 ]; then
     ADHOC_REASON="'proninv dev' is in the keychain but codesign cannot use it without a prompt"
   else
     ADHOC_REASON="no 'proninv dev' identity in the login keychain"
@@ -50,7 +55,8 @@ require_identity() {
   [ "$IDENTITY" = "-" ] || return 0
   local why="${ADHOC_REASON:-CODESIGN_IDENTITY is \"-\", which is ad-hoc}"
   if [ "${ALLOW_ADHOC:-0}" = "1" ]; then
-    echo "[bundle] WARNING: signing ad-hoc ($why). ALLOW_ADHOC=1, so this is allowed: every microphone and screen-recording grant will be asked for again."
+    [ -n "${ADHOC_SAID:-}" ] || echo "[bundle] WARNING: signing ad-hoc ($why). ALLOW_ADHOC=1, so this is allowed: every microphone and screen-recording grant will be asked for again."
+    ADHOC_SAID=1
     return 0
   fi
   die "$why.
@@ -60,6 +66,7 @@ require_identity() {
   Throwaway build, grants may reset:  ALLOW_ADHOC=1 scripts/build-bundle.sh build"
 }
 STRICT="${STRICT:-0}"
+NEED_FREE_GB="${NEED_FREE_GB:-30}"   # preflight warns below this
 export UV_CACHE_DIR="${UV_CACHE_DIR:-$DL/uv-cache}"   # uv is a build tool only; keep its cache with the other downloads
 mkdir -p "$BIN" "$DIST" "$DL"
 say() { printf '\033[1m[bundle] %s\033[0m\n' "$*"; }
@@ -71,25 +78,71 @@ sha_check() {  # file expected-sha name
     echo "  sha256 of $3: $got  (pin it in scripts/versions.env)"
     if [ "$STRICT" = "1" ]; then die "$3: no sha256 pinned and STRICT=1"; fi
   elif [ "$got" != "$2" ]; then
-    die "$3: sha256 mismatch ($got != $2)"
+    die "$3: sha256 mismatch ($got != $2). If upstream published a newer $3, check it and pin its version and digest in scripts/versions.env"
   fi
 }
+# A download lands as <dest>.part and is renamed when complete, so a file
+# that exists is whole and an interrupted one is resumed, not trusted.
 fetch() {  # url dest
-  [ -s "$2" ] || { say "fetching $1"; curl -fsSL --retry 3 -A "proninv-build" -o "$2" "$1"; }
+  [ -s "$2" ] && return 0
+  say "fetching $1"
+  local bar=-sS; [ -t 2 ] && bar=-#
+  mkdir -p "$(dirname "$2")"
+  curl -fL "$bar" --retry 5 --retry-delay 3 -C - -A "proninv-build" -o "$2.part" "$1" || return 1
+  mv -f "$2.part" "$2"
+}
+
+# One pinned model file in the bundle: kept when it is already there and
+# right, else cloned from this Mac's own cache when that holds the pinned
+# file (cp -c, an APFS clone, costs no disk), else fetched. Always checked.
+stage_file() {  # dest cached-copy url sha256 name
+  local have=""; [ -s "$1" ] && have=$(shasum -a 256 "$1" | cut -d' ' -f1)
+  if [ -z "$have" ] || { [ -n "$4" ] && [ "$have" != "$4" ]; }; then
+    /bin/rm -f "$1"; mkdir -p "$(dirname "$1")"
+    if [ -s "$2" ] && { [ -z "$4" ] || [ "$(shasum -a 256 "$2" | cut -d' ' -f1)" = "$4" ]; }; then
+      cp -c "$2" "$1" 2>/dev/null || cp -f "$2" "$1"
+    else
+      fetch "$3" "$1" || die "could not fetch $5 from $3"
+    fi
+  fi
+  sha_check "$1" "$4" "$5"
 }
 
 stage_preflight() {
   say "preflight"
-  for t in cargo uv xcrun codesign shasum curl ollama; do command -v "$t" >/dev/null || die "$t not found"; done
+  [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ] || die "the application is built on an Apple-silicon Mac; this is $(uname -s) $(uname -m)"
+  local t how
+  for t in xcrun codesign git curl shasum unzip python3 cargo uv node cmake; do
+    case "$t" in
+      xcrun|codesign|git|python3) how="install Xcode, then: sudo xcode-select -s /Applications/Xcode.app" ;;
+      cargo) how="install Rust: https://rustup.rs" ;;
+      uv) how="install uv: https://docs.astral.sh/uv/getting-started/installation/" ;;
+      node) how="install Node.js 18 or later: https://nodejs.org" ;;
+      cmake) how="install CMake: https://cmake.org/download/ (or: brew install cmake)" ;;
+      *) how="it is part of macOS" ;;
+    esac
+    command -v "$t" >/dev/null || die "$t not found ($how)"
+  done
   cargo tauri --version >/dev/null 2>&1 || die "tauri-cli 2 not installed (cargo install tauri-cli --version '^2' --locked)"
-  echo "  cargo $(cargo --version | cut -d' ' -f2), tauri-cli $(cargo tauri --version | cut -d' ' -f2), uv $(uv --version | cut -d' ' -f2)"
+  echo "  cargo $(cargo --version | cut -d' ' -f2), tauri-cli $(cargo tauri --version | cut -d' ' -f2), uv $(uv --version | cut -d' ' -f2), node $(node --version)"
+  # What a first build writes: the screenpipe build, the application build,
+  # and the models twice (once staged, once inside the application).
+  local free; free=$(df -k "$HERE" | tail -1 | awk '{print int($4/1000000)}')
+  if [ "$free" -lt "$NEED_FREE_GB" ]; then echo "  WARNING: $free GB free here; a first build needs about $NEED_FREE_GB GB"; fi
+  if [ "$IDENTITY" = "-" ] && [ "${ALLOW_ADHOC:-0}" != "1" ]; then
+    echo "  note: no signing identity this build can use (${ADHOC_REASON:-CODESIGN_IDENTITY is ad-hoc}); the build stage will stop and say how to get one, or run it with ALLOW_ADHOC=1"
+  fi
 }
 
 stage_screenpipe() {
   say "screenpipe ($SCREENPIPE_PROFILE)"
+  # screenpipe is not in this repository: the pinned commit, patched.
+  [ -f "$ROOT/capture/screenpipe/Cargo.toml" ] || sh "$ROOT/capture/fetch-screenpipe.sh"
   local src="$ROOT/capture/screenpipe/target/$SCREENPIPE_PROFILE/screenpipe"
   if [ ! -x "$src" ] || [ "${REBUILD_SCREENPIPE:-0}" = "1" ]; then
-    (cd "$ROOT/capture/screenpipe" && CARGO_PROFILE_RELEASE_DEV_STRIP=false cargo build --profile "$SCREENPIPE_PROFILE" -p screenpipe-engine --bin screenpipe --features metal)
+    # SDKROOT: with both Xcode and the Command Line Tools installed, cc and
+    # the linker can each pick a different SDK and the link fails; name one.
+    (cd "$ROOT/capture/screenpipe" && SDKROOT="${SDKROOT:-$(xcrun --sdk macosx --show-sdk-path)}" CARGO_PROFILE_RELEASE_DEV_STRIP=false cargo build --profile "$SCREENPIPE_PROFILE" -p screenpipe-engine --bin screenpipe --features metal)
   fi
   cp -f "$src" "$BIN/screenpipe-$TARGET"
   echo "  $(du -h "$BIN/screenpipe-$TARGET" | cut -f1) $BIN/screenpipe-$TARGET"
@@ -97,14 +150,28 @@ stage_screenpipe() {
 
 stage_ffmpeg() {
   say "ffmpeg (static)"
-  fetch "$FFMPEG_URL" "$DL/ffmpeg.zip"
-  sha_check "$DL/ffmpeg.zip" "$FFMPEG_SHA256" ffmpeg
-  (cd "$DL" && /bin/rm -rf ffmpeg-unzip && mkdir ffmpeg-unzip && unzip -q -o ffmpeg.zip -d ffmpeg-unzip)
+  local zip="$DL/ffmpeg-$FFMPEG_VERSION.zip" from="$FFMPEG_URL"
+  if fetch "$FFMPEG_URL" "$zip"; then
+    sha_check "$zip" "$FFMPEG_SHA256" ffmpeg
+  else
+    # The site keeps only its newest release (see versions.env).
+    [ "$STRICT" != "1" ] || die "ffmpeg $FFMPEG_VERSION is no longer at $FFMPEG_URL and STRICT=1: pin the current release in scripts/versions.env"
+    # the address the "latest" link redirects to; the digest is published beside that file
+    from=$(curl -fsSL -r 0-0 -A "proninv-build" -o /dev/null -w '%{url_effective}' "$FFMPEG_LATEST_URL") || die "could not fetch ffmpeg from $FFMPEG_URL or $FFMPEG_LATEST_URL"
+    zip="$DL/ffmpeg-latest.zip"; /bin/rm -f "$zip" "$zip.part" "$zip.sha256"
+    fetch "$from" "$zip" || die "could not fetch ffmpeg from $from"
+    curl -fsSL --retry 3 -A "proninv-build" -o "$zip.sha256" "$from.sha256" || die "could not fetch the digest published at $from.sha256"
+    local published; published=$(cut -d' ' -f1 "$zip.sha256")
+    [ "${#published}" = 64 ] || die "$from.sha256 does not hold a sha256"
+    sha_check "$zip" "$published" ffmpeg
+    echo "  WARNING: ffmpeg $FFMPEG_VERSION is no longer published; using upstream's newest release, checked against the digest published beside it. Pin it in scripts/versions.env."
+  fi
+  (cd "$DL" && /bin/rm -rf ffmpeg-unzip && mkdir ffmpeg-unzip && unzip -q -o "$zip" -d ffmpeg-unzip)
   local found; found=$(find "$DL/ffmpeg-unzip" -type f -name ffmpeg | head -n1); [ -n "$found" ] || die "no ffmpeg in the zip"
   cp -f "$found" "$BIN/ffmpeg-$TARGET"; chmod +x "$BIN/ffmpeg-$TARGET"; xattr -c "$BIN/ffmpeg-$TARGET" 2>/dev/null || true
   file "$BIN/ffmpeg-$TARGET" | grep -q arm64 || die "ffmpeg is not an arm64 build"
-  if otool -L "$BIN/ffmpeg-$TARGET" | grep -q "/opt/homebrew"; then die "ffmpeg is not static"; fi
-  mkdir -p "$DIST/licenses"; echo "ffmpeg: static macOS arm64 build from $FFMPEG_URL, GPL, https://ffmpeg.org/legal.html" > "$DIST/licenses/ffmpeg.txt"
+  case "$(otool -L "$BIN/ffmpeg-$TARGET")" in */opt/homebrew*|*/usr/local/*) die "ffmpeg is not static" ;; esac
+  mkdir -p "$DIST/licenses"; echo "ffmpeg: static macOS arm64 build from $from, GPL, https://ffmpeg.org/legal.html" > "$DIST/licenses/ffmpeg.txt"
   echo "  $("$BIN/ffmpeg-$TARGET" -version | head -n1)"
 }
 
@@ -159,53 +226,63 @@ stage_python() {
 
 stage_models() {
   say "models"
-  # Everything here is cloned (cp -c, APFS copy-on-write) from the build Mac's
-  # own caches, so staging 11 GB of models costs no disk. Only what is missing
-  # is fetched, from pinned URLs.
+  # Every file is pinned by digest in versions.env (the local models by their
+  # manifests in scripts/ollama-manifests/). A file this Mac already holds
+  # in one of its own caches is cloned from there (cp -c, APFS copy-on-write,
+  # no disk); anything else is fetched. Fetched files stay in dist/, so a
+  # second run downloads nothing.
   # whisper, in the hf-hub cache layout screenpipe reads through HF_HOME
   # (refs/main names the snapshot dir; hf_hub's Cache::get follows it).
   local hub="$DIST/models/hf/hub/models--${WHISPER_REPO/\//--}"
   mkdir -p "$hub/snapshots/main" "$hub/refs"; printf main > "$hub/refs/main"
+  local f cached
   for f in $WHISPER_FILES; do
     local key="WHISPER_SHA256_${f%.bin}"; key="${key//[-.]/_}"
-    if [ ! -s "$hub/snapshots/main/$f" ]; then
-      local cached; cached=$(find "$HOME/.cache/huggingface/hub/models--${WHISPER_REPO/\//--}/snapshots" -name "$f" 2>/dev/null | head -n1)
-      if [ -n "$cached" ]; then cp -c "$cached" "$hub/snapshots/main/$f"; else
-        fetch "https://huggingface.co/$WHISPER_REPO/resolve/main/$f" "$hub/snapshots/main/$f"; fi
-    fi
-    sha_check "$hub/snapshots/main/$f" "${!key:-}" "$f"
+    cached=$(find "$HOME/.cache/huggingface/hub/models--${WHISPER_REPO/\//--}/snapshots" -name "$f" 2>/dev/null | head -n1 || true)
+    stage_file "$hub/snapshots/main/$f" "${cached:-/nonexistent}" "https://huggingface.co/$WHISPER_REPO/resolve/main/$f" "${!key:-}" "$f"
   done
-  # screenpipe's VAD and speaker models: from the build Mac's cache (screenpipe downloaded them once)
-  mkdir -p "$DIST/models/screenpipe"
-  for d in vad models; do
-    [ -d "$HOME/Library/Caches/screenpipe/$d" ] || die "~/Library/Caches/screenpipe/$d missing: run screenpipe once on this Mac"
-    /bin/rm -rf "$DIST/models/screenpipe/$d"; cp -Rc "$HOME/Library/Caches/screenpipe/$d" "$DIST/models/screenpipe/$d"
-  done
-  # the local writers: blobs and manifests from the build Mac's Ollama store, by digest
-  local store="$DIST/models/ollama"; /bin/rm -rf "$store"; mkdir -p "$store/blobs" "$store/manifests/registry.ollama.ai/library"
+  # screenpipe's voice-activity and speaker models, under the names it looks for
+  local sp="$DIST/models/screenpipe" spc="$HOME/Library/Caches/screenpipe"
+  stage_file "$sp/vad/silero_vad_v5.onnx" "$spc/vad/silero_vad_v5.onnx" "$SILERO_VAD_URL" "$SILERO_VAD_SHA256" "the voice-activity model"
+  stage_file "$sp/models/segmentation-3.0.onnx" "$spc/models/segmentation-3.0.onnx" "$SPEAKER_MODELS_URL/segmentation-3.0.onnx" "$SPEAKER_SEGMENTATION_SHA256" "the speaker segmentation model"
+  stage_file "$sp/models/wespeaker_en_voxceleb_CAM++.onnx" "$spc/models/wespeaker_en_voxceleb_CAM++.onnx" "$SPEAKER_MODELS_URL/wespeaker_en_voxceleb_CAM%2B%2B.onnx" "$SPEAKER_EMBEDDING_SHA256" "the speaker embedding model"
+  # the local models: the pinned manifest, and each file it names by digest
+  local store="$DIST/models/ollama" wanted=" " m digest blob
+  /bin/rm -rf "$store/manifests"; mkdir -p "$store/blobs" "$store/manifests/registry.ollama.ai/library"
   for m in $OLLAMA_MODELS; do
     local name="${m%%:*}" tag="${m#*:}"
-    local mf="$HOME/.ollama/models/manifests/registry.ollama.ai/library/$name/$tag"
-    [ -f "$mf" ] || ollama pull "$m"
-    [ -f "$mf" ] || die "manifest missing for $m at $mf"
+    local mf="$HERE/scripts/ollama-manifests/$name-$tag.json"
+    [ -f "$mf" ] || die "no pinned manifest for $m: scripts/ollama-manifests/$name-$tag.json is missing"
     mkdir -p "$store/manifests/registry.ollama.ai/library/$name"; cp -f "$mf" "$store/manifests/registry.ollama.ai/library/$name/$tag"
     for digest in $(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["config"]["digest"]); [print(l["digest"]) for l in d["layers"]]' "$mf"); do
-      local blob="sha256-${digest#sha256:}"
-      [ -f "$store/blobs/$blob" ] || cp -c "$HOME/.ollama/models/blobs/$blob" "$store/blobs/$blob"
-      [ "$(shasum -a 256 "$store/blobs/$blob" | cut -d' ' -f1)" = "${digest#sha256:}" ] || die "blob digest mismatch for $m"
+      blob="sha256-${digest#sha256:}"; wanted="$wanted$blob "
+      stage_file "$store/blobs/$blob" "$HOME/.ollama/models/blobs/$blob" "$OLLAMA_REGISTRY/$name/blobs/$digest" "${digest#sha256:}" "$m (${digest:7:12})"
     done
     echo "  $m staged"
   done
-  echo "  $(du -sh "$DIST/models" | cut -f1) $DIST/models (clones; real usage $(du -sh "$DIST/models" 2>/dev/null | cut -f1) shared with the caches)"
+  # a file of a model that is no longer listed
+  for f in "$store"/blobs/*; do case "$wanted" in *" $(basename "$f") "*) ;; *) /bin/rm -f "$f" ;; esac; done
+  echo "  $(du -sh "$DIST/models" | cut -f1) $DIST/models"
 }
 
 stage_seed() {
   say "seed memory"
   /bin/rm -rf "$DIST/seed"; mkdir -p "$DIST/seed/memory" "$DIST/seed/llm-cache" "$DIST/licenses"
-  cp -R "$ROOT/services/memory/data/memory/063499/wiki" "$ROOT/services/memory/data/memory/063499/episodes" "$DIST/seed/memory/"
-  cp -f "$ROOT/services/memory/data/memory/063499/what-the-memory-holds.md" "$DIST/seed/memory/" 2>/dev/null || true
-  [ -d "$ROOT/services/memory/.local/cache" ] && cp -R "$ROOT/services/memory/.local/cache/." "$DIST/seed/llm-cache/"
-  cp -f "$ROOT/capture/screenpipe/NOTICE-THESIS.md" "$DIST/licenses/screenpipe-NOTICE-THESIS.md"
+  # A starting memory is optional: SEED_MEMORY names a memory folder (with
+  # wiki/ and episodes/) to ship in the bundle. Without it the app starts
+  # with an empty memory; this repository holds none.
+  echo "What the app copies into a new support folder at first launch." > "$DIST/seed/README.txt"
+  if [ -n "${SEED_MEMORY:-}" ]; then
+    [ -d "$SEED_MEMORY/wiki" ] && [ -d "$SEED_MEMORY/episodes" ] || die "SEED_MEMORY=$SEED_MEMORY has no wiki/ and episodes/"
+    cp -R "$SEED_MEMORY/wiki" "$SEED_MEMORY/episodes" "$DIST/seed/memory/"
+    cp -f "$SEED_MEMORY/what-the-memory-holds.md" "$DIST/seed/memory/" 2>/dev/null || true
+    if [ -d "$ROOT/services/memory/.local/cache" ]; then cp -R "$ROOT/services/memory/.local/cache/." "$DIST/seed/llm-cache/"; fi
+  else
+    echo "  no SEED_MEMORY: the app starts with an empty memory"
+  fi
+  # screenpipe is modified: its licence, and the modifications as the patch
+  cp -f "$ROOT/capture/screenpipe.patch" "$DIST/licenses/screenpipe-modifications.patch"
+  cp -f "$ROOT/THIRD-PARTY-NOTICES.md" "$DIST/licenses/THIRD-PARTY-NOTICES.md"
   for f in "$ROOT"/capture/screenpipe/LICENSE*; do cp -f "$f" "$DIST/licenses/screenpipe-$(basename "$f")"; done
   cp -f "$DIST/python/LICENSE"* "$DIST/licenses/python-LICENSE" 2>/dev/null || true
   echo "  $(du -sh "$DIST/seed" | cut -f1) $DIST/seed"
@@ -302,15 +379,16 @@ stage_verify() {
   codesign --verify --deep --strict "$app" || die "the bundle's signature does not verify: run scripts/build-bundle.sh sign"
   echo "  codesign ok"
   # The grants survive a rebuild only if the requirement is NOT this build's cdhash (2026-09-27).
-  if [ "$IDENTITY" != "-" ]; then codesign -d -r- "$app" 2>&1 | grep -q 'designated => identifier "' || die "the app's designated requirement is the build hash, not the identifier: the permission grants would reset on every rebuild (run scripts/build-bundle.sh sign)"; fi
+  local sig req; sig="$(codesign -dvv "$app" 2>&1 || true)"; req="$(codesign -d -r- "$app" 2>&1 || true)"
+  if [ "$IDENTITY" != "-" ]; then case "$req" in *'designated => identifier "'*) ;; *) die "the app's designated requirement is the build hash, not the identifier: the permission grants would reset on every rebuild (run scripts/build-bundle.sh sign)" ;; esac; fi
   # An ad-hoc bundle verifies fine and still resets every TCC grant, so the
   # signature is checked for what it is, not only that it is valid.
-  if codesign -dv "$app" 2>&1 | grep -q 'Signature=adhoc'; then
+  if [[ "$sig" == *Signature=adhoc* ]]; then
     [ "${ALLOW_ADHOC:-0}" = "1" ] || die "the bundle is ad-hoc signed: the microphone and screen-recording grants reset on every rebuild.
   Run apps/proninv/scripts/make-identity.sh and rebuild, or accept it with ALLOW_ADHOC=1."
     echo "  signature: ad-hoc (ALLOW_ADHOC=1; permissions will be asked for again)"
   else
-    echo "  signature: $(codesign -dvv "$app" 2>&1 | sed -n 's/^Authority=//p' | head -n1) (stable: the permission grants survive a rebuild)"
+    echo "  signature: $(printf '%s\n' "$sig" | sed -n 's/^Authority=//p' | sed -n 1p) (stable: the permission grants survive a rebuild)"
   fi
   # The wiki's lecture conventions are a data file next to the code; the bundle
   # shipped without it once (2026-09-27) and memory-api crashed on any fresh wiki.
@@ -319,16 +397,17 @@ stage_verify() {
   LITELLM_LOCAL_MODEL_COST_MAP=True "$app/Contents/Resources/python/bin/python3.12" -c 'import assistant.pipeline.wizard as w, pathlib; p = pathlib.Path(w.__file__).with_name("wizard.html"); assert p.is_file() and "Study control" in p.read_text(), p; print("  study control page shipped")' 2>/dev/null || die "the bundled assistant package has no pipeline/wizard.html (package-data missing from the wheel?)"
   LITELLM_LOCAL_MODEL_COST_MAP=True "$app/Contents/Resources/python/bin/python3.12" -c 'import memory_api, assistant, window_buffer, forwarder; print("  bundled python imports ok")'
   "$app/Contents/MacOS/screenpipe" --version | sed 's/^/  /'
-  "$app/Contents/MacOS/ollama" --version 2>/dev/null | sed 's/^/  /' || true
+  echo "  ollama $("$app/Contents/MacOS/ollama" --version 2>/dev/null | sed -n 's/.*version is //p' | sed -n 1p)"
   [ -x "$app/Contents/lib/ollama/llama-server" ] && echo "  llama-server beside ollama ok" || die "Contents/lib/ollama/llama-server missing: Ollama would run on nothing"
-  echo "  ollama models in the bundle: $(ls "$app"/Contents/Resources/models/ollama/manifests/registry.ollama.ai/library/*/ 2>/dev/null | grep -v ':' | tr '\n' ' ')"
+  local lib="$app/Contents/Resources/models/ollama/manifests/registry.ollama.ai/library" m
+  for m in $OLLAMA_MODELS; do [ -s "$lib/${m%%:*}/${m#*:}" ] && echo "  local model $m ok" || die "the local model $m is missing from the bundle"; done
   for f in $WHISPER_FILES; do [ -s "$app/Contents/Resources/models/hf/hub/models--${WHISPER_REPO/\//--}/snapshots/main/$f" ] && echo "  whisper $f ok" || die "whisper $f missing from the bundle"; done
   echo "  bundle: $(du -sh "$app" | cut -f1)"
 }
 
 case "${1:-stage}" in
   stage) for s in preflight screenpipe ffmpeg ollama helper python models seed; do "stage_$s"; done ;;
-  all) for s in preflight screenpipe ffmpeg ollama helper python models seed build verify; do "stage_$s"; done ;;
+  all) require_identity; for s in preflight screenpipe ffmpeg ollama helper python models seed build verify; do "stage_$s"; done ;;
   preflight|screenpipe|ffmpeg|ollama|helper|python|models|seed|build|sign|dmg|verify) "stage_$1" ;;
   *) die "unknown stage $1" ;;
 esac

@@ -39,7 +39,7 @@ trap cleanup EXIT
 wait_for() { local url=$1 n=0; until curl -sf -m 2 "$url" >/dev/null 2>&1; do n=$((n+1)); [ $n -lt 90 ] || { echo "[smoke] $url never answered" >&2; tail -20 "$SUPPORT"/logs/*.log; exit 1; }; sleep 1; done; }
 wait_for http://127.0.0.1:8000/health; echo "[smoke] memory-api up"
 wait_for http://127.0.0.1:8100/health; echo "[smoke] assistant up"
-echo "[smoke] seeded: $(ls "$SUPPORT/memory/wiki" | wc -l | tr -d ' ') wiki entries, writing=$(curl -s http://127.0.0.1:8000/writing)"
+echo "[smoke] seeded: $(ls "$SUPPORT/memory/wiki" 2>/dev/null | wc -l | tr -d ' ') wiki entries, writing=$(curl -s http://127.0.0.1:8000/writing)"
 BODY='{"kind":"recall","transcript":"I am revising the first MITA lecture and I cannot remember the bits-per-second numbers she gave for speech and reading, or the paper about languages having similar information rates.","request":null,"app_name":"Zoom","window_name":"study group","render":"json","rules":null}'
 START=$(date +%s)
 RESP=$(curl -s -m 600 -H 'content-type: application/json' -d "$BODY" http://127.0.0.1:8100/press)

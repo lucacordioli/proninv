@@ -7,7 +7,7 @@ Written on 7 December 2026, before any change to the code for v2 (base: the froz
 A systematic mapping of 51 published contextual assistants characterizes their autonomy on four dimensions: who states the need (N), when assistance is prepared relative to the decision to show it (P), who opens the interaction (I), and who authorizes its effects (E). Requirements derived from it (`writing/requirements.md` in the paper repository) show what v1 does not cover:
 
 - **P is not a point of variation.** When preparation starts is decided by the proactive loop's built-in rations (`pipeline/proactive_loop.py`); an initiative policy only holds or releases a candidate already made.
-- **E is fixed.** Every action needs the user's approval (`POST /confirm`, "never auto"). In the mapping, 12 of 51 systems execute some effects without it.
+- **E is fixed.** Every action needs the user's approval (`POST /confirm`, "never auto"). In the mapping, 13 of 51 systems execute some effects without it.
 - **Initiative is chosen at start-up only** (`ASSISTANT_INITIATIVE_POLICIES`); the user cannot change it while using the assistant.
 - **Rule I6** was written before policies could extend a candidate's lifetime; one case was ambiguous (paper, RQ2).
 

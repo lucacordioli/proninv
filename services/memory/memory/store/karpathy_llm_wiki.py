@@ -6,7 +6,7 @@ Three layers: **raw sources** (episodes in the EpisodeStore, never
 modified) · **the wiki** (LLM-written pages under this directory) · **the
 schema** (`conventions.md`, read by the model on every call).
 Three operations: **ingest** (`ingest_episode`), **query** (`search` for
-the harness, `answer` for a synthesised reply with citations), **lint**
+ranked pages, `answer` for a synthesised reply with citations), **lint**
 (`lint`).
 
     wiki/
@@ -27,18 +27,15 @@ back in that order, scored 1.0 -- the model has already judged them
 relevant, so any floor passes them. If that call fails, the keyword
 ranking over pages is the fallback, with its own scores, and
 `last_selected_by` says which happened. There is no second endpoint:
-the recall path calls `GET /search` for every backend and gets pages
-from a wiki the same way it gets claims from the others. `answer()` is
-step two -- synthesis with citations -- kept as a library method for
-the evaluation's *native* row; the deployed card never synthesises.
+the recall path calls `GET /search` and gets pages. `answer()` is
+step two -- synthesis with citations -- kept as a library method; the
+deployed card never synthesises.
 
-The cost of the method is one model call per query when the store is a
-wiki (the claim stores pay nothing); the cache makes it free in the
-evaluation, and the cost column shows it in deployment.
+The cost of the method is one model call per query.
 
 ## This is NOT a MemoryStore, and that is the finding
 
-The other four backends implement `MemoryStore`: `write(claim)` in,
+A claim store implements `MemoryStore`: `write(claim)` in,
 `list[Claim]` out. This one cannot, and the reason is the point of
 building it.
 
@@ -55,17 +52,17 @@ building it.
     `supersede` entry) and git. The store contract's `include_superseded`
     has nothing to point at.
 
-So it is a fourth **representation**, not a fourth index, and it sits
+So it is a different **representation**, not another index, and it sits
 beside `MemoryStore` rather than inside it. `search()` returns pages
-shaped as `Claim`s only so the existing evaluation harness can score them
+shaped as `Claim`s so its callers read one shape from every backend
 -- see `_as_claim` for exactly what that costs.
 
 ## The two special pages have their own cadence
 
 `overview.md` and `synthesis.md` are rewritten from the whole index, so
 they cost the same two calls whether one source or twenty came in. The
-batch pipeline keeps them per ingest (`special_every_seconds=0`, the
-default); the live app sets an hour: `commit()` parks the source summary
+default keeps them per ingest (`special_every_seconds=0`); the live app
+sets an hour: `commit()` parks the source summary
 in a pending batch, `flush_special_pages()` folds the batch in when the
 hour is up -- or at the end of a drain, forced, when memory-api asks.
 
@@ -74,11 +71,9 @@ hour is up -- or at the end of a drain, forced, when memory-api asks.
 The router is asked to reuse an existing subject "exactly as written",
 and a model mostly does -- but "Deploy window" and "the deploy window"
 are one page, not two, and a wiki that fragments on the first rewording
-is unusable. So a routed subject goes through the same **Subject
-matcher** the flat stores use (`store/subject_matcher.py`, token-overlap
-F1, same threshold) before a page is created. The other backends do
-this at claim-write time; here it happens at page-routing time, which
-is the same decision one layer up.
+is unusable. So a routed subject goes through the **Subject matcher**
+(`store/subject_matcher.py`, token-overlap F1) before a page is
+created.
 """
 
 from __future__ import annotations
@@ -92,7 +87,7 @@ from pathlib import Path
 from typing import Any, Callable, Optional
 from uuid import NAMESPACE_URL, uuid5
 
-from memory.eval.hits import Provenance, SearchHit
+from memory.store.hits import Provenance, SearchHit
 from memory.models import Claim, Episode
 
 from ..wiki import conventions as wiki_conventions
@@ -462,7 +457,7 @@ class KarpathyLLMWikiStore:
         `include_sources=True` also scores the per-episode summary pages
         -- each cites exactly one episode, so those carry exact
         provenance where a synthesised page cannot. Off by default so
-        the evaluated representation is the page graph, not the
+        the representation searched is the page graph, not the
         summaries.
         """
         merged = dict(filters or {})
@@ -479,16 +474,15 @@ class KarpathyLLMWikiStore:
         return [_as_claim(page) for page in self._all_pages()]
 
     def search_hits(self, query: str, filters: Optional[dict[str, Any]] = None) -> list[SearchHit]:
-        """The harness's view: the same pages, but each carries **all** of
-        its sources, so the provenance judge can credit a page for any
-        episode it was built from."""
+        """The same pages, but each carries **all** of its sources, so a
+        page can be traced to every episode it was built from."""
         return [_as_hit(page, score) for page, score in self._scored_pages(query, filters)]
 
     def _scored_pages(self, query: str, filters: Optional[dict[str, Any]]) -> list[tuple[WikiPage, float]]:
         """Index-first selection (score 1.0, the model's judgement), else
         the keyword fallback (its own scores). `filters["k"]` caps the
         selection; `filters["keywords_only"]` forces the fallback --
-        the harness's no-model baseline, never the deployed path."""
+        a no-model baseline, never the deployed path."""
         filters = filters or {}
         include_sources = bool(filters.get("include_sources"))
         k = int(filters.get("k") or self.select_k)
@@ -770,7 +764,7 @@ def _as_hit(page: WikiPage, score: float = 0.0) -> SearchHit:
 
 
 def _as_claim(page: WikiPage) -> Claim:
-    """A page in `Claim` shape, so `evaluate.py` can score it unchanged.
+    """A page in `Claim` shape, the shape every backend returns.
 
     Two things this costs, both real and both worth reporting rather than
     hiding:
@@ -780,11 +774,7 @@ def _as_claim(page: WikiPage) -> Claim:
         extracted claim.
       - **Provenance collapses.** A page draws on many sources, but
         `Claim` carries one `meeting_id` and one turn range, so only the
-        newest source's is reported. `provenance_overlap_f1` will
-        therefore under-score this backend structurally: it can only ever
-        match a page against one of the meetings that page synthesises.
-        That is a property of comparing a page-shaped representation
-        under a claim-shaped judge, not a retrieval failure.
+        newest source's is reported; `search_hits()` returns all of them.
     """
     newest = page.newest_source()
     return Claim(

@@ -10,13 +10,14 @@ COPY services/turn-assembler ./services/turn-assembler
 COPY services/window-buffer/pyproject.toml ./services/window-buffer/pyproject.toml
 COPY services/window-buffer/window_buffer ./services/window-buffer/window_buffer
 COPY services/ingest-forwarder/pyproject.toml ./services/ingest-forwarder/pyproject.toml
+COPY services/ingest-forwarder/constraints.txt ./services/ingest-forwarder/constraints.txt
 COPY services/ingest-forwarder/forwarder ./services/ingest-forwarder/forwarder
 COPY services/ingest-forwarder/tests ./services/ingest-forwarder/tests
 
-RUN pip install --no-cache-dir -e ./libs/text-similarity \
-    && pip install --no-cache-dir -e ./services/turn-assembler \
-    && pip install --no-cache-dir -e ./services/window-buffer \
-    && pip install --no-cache-dir -e "./services/ingest-forwarder[dev]"
+RUN pip install --no-cache-dir -c ./services/ingest-forwarder/constraints.txt -e ./libs/text-similarity \
+    && pip install --no-cache-dir -c ./services/ingest-forwarder/constraints.txt -e ./services/turn-assembler \
+    && pip install --no-cache-dir -c ./services/ingest-forwarder/constraints.txt -e ./services/window-buffer \
+    && pip install --no-cache-dir -c ./services/ingest-forwarder/constraints.txt -e "./services/ingest-forwarder[dev]"
 
 WORKDIR /app/services/ingest-forwarder
 CMD ["pytest", "-v"]

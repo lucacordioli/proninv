@@ -16,7 +16,7 @@ COPY apps/proninv/ui ./apps/proninv/ui
 COPY apps/proninv/tests/ui ./apps/proninv/tests/ui
 COPY experiments/architectural-validation ./experiments/architectural-validation
 
-RUN pip install --no-cache-dir pytest
+RUN pip install --no-cache-dir -c tests/constraints.txt pytest
 
 WORKDIR /app/tests
 ENV PYTHONPATH=/app/tests

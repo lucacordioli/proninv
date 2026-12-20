@@ -15,12 +15,8 @@ from typing import Optional
 
 from turn_assembler.models import ScreenTurn, SpeechTurn, Turn
 
-# The transcript tail carried on a situation update. The evaluation
-# harness has to shape its queries the same way, but services/memory is
-# server-side and never imports this capture-side package, so it reads
-# the same variable rather than importing this constant -- see
-# services/memory/memory/eval/query_shape.py. Set it in one place and
-# both move; leave it unset and both are 280.
+# The transcript tail carried on a situation update; 280 characters when
+# the variable is unset.
 DEFAULT_TRANSCRIPT_CHARS = int(os.environ.get("WINDOW_BUFFER_TRANSCRIPT_CHARS", "") or 280)
 
 

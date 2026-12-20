@@ -59,11 +59,22 @@ ones the study ran on by the names in their examples and by nothing else.
 - The repository was then reduced to what the paper shares: the core, the
   ProNInv implementation, the browser instantiation and the evaluation. The
   design documents, the exported copy of the prompts, the material of the
-  user study, the per-package READMEs and diagrams, and the check that
-  compared the code with the design documents were removed. Comments and
+  user study, the per-package READMEs and diagrams, the check that
+  compared the code with the design documents, the code that compared
+  memory designs offline (dataset loaders and evaluation, not reported in
+  the paper), and the memory backends the application does not use were
+  removed. Comments and
   docstrings, including those of core files, still name some of them
   (`docs/architecture/…`, `AGENTS.md`, `architecture.svg`); those names point
   at the development repository.
+- Last, still outside the core, what a fresh copy needs to run was put
+  right: the exact versions of each test image's dependencies were written
+  down (`constraints.txt` beside each `pyproject.toml`), the example settings
+  and the file that starts the services together were corrected, and the
+  build script of the desktop application no longer needs files that are
+  not here or that only the development Mac held: it fetches screenpipe's
+  source and every model itself, each pinned by digest, and was run from an
+  empty home folder to a working application.
 - The clean-up is a fixed list of textual substitutions; it adds and removes
   no line.
 - After the clean-up: `tools/manifest.py verify` reports "99 frozen core

@@ -6,12 +6,10 @@ from typing import Callable
 
 from .base import Segmenter
 from .event_boundary import EventBoundarySegmenter
-from .fixed_window import FixedWindowSegmenter
 from .slide_boundary import SlideBoundarySegmenter
 
 _REGISTRY: dict[str, Callable[[], Segmenter]] = {
     "event_boundary": EventBoundarySegmenter,
-    "fixed_window": FixedWindowSegmenter,
     "slide_boundary": SlideBoundarySegmenter,   # lectures: one episode per slide
 }
 

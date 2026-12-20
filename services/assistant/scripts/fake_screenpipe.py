@@ -1,6 +1,6 @@
 """A stand-in for screenpipe's `GET /search`, fed from a JSON seed.
 
-The tour (demo-course-tour.sh) runs the assistant in Docker, where no
+A scripted run has the assistant in Docker, where no
 screenpipe captures anything; scenarios marked `"raw": true` still need
 a raw store to answer "what was that game I was playing" and "what did
 she just say". This serves the seed rows the way screenpipe would:

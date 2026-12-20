@@ -9,12 +9,13 @@ WORKDIR /app
 COPY libs/text-similarity ./libs/text-similarity
 COPY services/turn-assembler ./services/turn-assembler
 COPY services/window-buffer/pyproject.toml ./services/window-buffer/pyproject.toml
+COPY services/window-buffer/constraints.txt ./services/window-buffer/constraints.txt
 COPY services/window-buffer/window_buffer ./services/window-buffer/window_buffer
 COPY services/window-buffer/tests ./services/window-buffer/tests
 
-RUN pip install --no-cache-dir -e ./libs/text-similarity \
-    && pip install --no-cache-dir -e ./services/turn-assembler \
-    && pip install --no-cache-dir -e "./services/window-buffer[dev]"
+RUN pip install --no-cache-dir -c ./services/window-buffer/constraints.txt -e ./libs/text-similarity \
+    && pip install --no-cache-dir -c ./services/window-buffer/constraints.txt -e ./services/turn-assembler \
+    && pip install --no-cache-dir -c ./services/window-buffer/constraints.txt -e "./services/window-buffer[dev]"
 
 WORKDIR /app/services/window-buffer
 CMD ["pytest", "-v"]

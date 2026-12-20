@@ -55,8 +55,7 @@ failure or a timeout; with neither, the call just never returns).
 
 Chunking: measured real episode lengths across AMI/QMSum/MeetingBank
 before deciding this was worth building -- MeetingBank's largest
-episode (one whole flattened meeting transcript, see
-datasource/meetingbank.py) is ~73.8k tokens, over half of
+episode (one whole flattened meeting transcript) is ~73.8k tokens, over half of
 gpt-4o-mini's 128k window and well past most smaller/local models'
 context entirely. `_chunk_text()` splits on sentence boundaries (falling
 back to word boundaries only if a single sentence itself exceeds
@@ -67,10 +66,8 @@ episode that already fits), there is exactly one "chunk" equal to the
 whole episode text, so behavior and cache keys are unchanged from
 before chunking existed. Known, accepted tradeoff: overlap means a
 claim near a boundary can be extracted from both neighboring chunks --
-not de-duplicated here, since the existing similarity-based subject
-matching in keyword_files/vector_only/hybrid (see
-store/subject_matcher.py, store/vector_only.py) already substantially
-self-resolves this downstream by superseding the near-duplicate. A bare
+not de-duplicated here, since similarity-based subject matching (see
+store/subject_matcher.py) substantially resolves this downstream. A bare
 `InMemoryStore` has no such resolution, so raw extractor output there
 can contain near-duplicates from overlapping chunks.
 """
@@ -493,7 +490,7 @@ class LLMClaimExtractor:
         return result.claims
 
     def _cache_key(self, text: str) -> str:
-        from memory.eval.llm import cache_salt  # MEMORY_LLM_CACHE_SALT: independent builds share one cache dir
+        from memory.config import cache_salt  # MEMORY_LLM_CACHE_SALT: independent builds share one cache dir
         return hashlib.sha256(f"{self.model}:{text}{cache_salt()}".encode()).hexdigest()
 
     def _read_cache(self, text: str) -> Optional[list[ClaimDraft]]:

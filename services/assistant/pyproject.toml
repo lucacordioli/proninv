@@ -33,6 +33,3 @@ include = ["assistant*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# `live` = live_tests/: the real model on the live memory. Never collected by a
-# plain `pytest` (testpaths); run with `pytest live_tests` when you mean to.
-markers = ["live: real model and live memory; run only on purpose (pytest live_tests)"]

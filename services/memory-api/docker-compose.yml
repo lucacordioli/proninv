@@ -5,9 +5,4 @@ services:
       # services/memory, a sibling of services/, not just under it.
       context: ../..
       dockerfile: services/memory-api/Dockerfile
-    volumes:
-      - memory-api-fastembed-cache:/tmp/fastembed_cache
     command: pytest -v
-
-volumes:
-  memory-api-fastembed-cache:

@@ -1,13 +1,11 @@
 [project]
 name = "memory"
 version = "0.1.0"
-description = "Plug-and-play memory pipeline harness (dataset / segmenter / store axes)."
+description = "The memory pipeline: segmenter and store are swappable axes."
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.6",
     "text-similarity",
-    "sqlite-vec>=0.1.9",
-    "fastembed>=0.8",
     "litellm>=1.98",
     # litellm.completion(num_retries=...) routes through
     # completion_with_retries(), which needs tenacity -- found the hard

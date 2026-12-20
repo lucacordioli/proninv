@@ -23,7 +23,7 @@ if [ -e "$DEST" ]; then
   exit 1
 fi
 
-git clone --quiet --depth 1 --branch "$TAG" "$UPSTREAM" "$DEST"
+git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$TAG" "$UPSTREAM" "$DEST"
 got="$(git -C "$DEST" rev-parse HEAD)"
 if [ "$got" != "$COMMIT" ]; then
   echo "tag $TAG is at $got, expected $COMMIT: the patch may not apply" >&2

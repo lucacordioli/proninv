@@ -1,10 +1,7 @@
-"""FIXED stage — shared across all three storage experiments (not a
-config-selectable axis). memory-architecture.svg: one LLM call per
+"""FIXED stage — shared by every store (not a config-selectable axis). memory-architecture.svg: one LLM call per
 episode ("what is being stated?"). The real one is
 `llm_claim_extractor.py`, and it is what `services/memory-api` runs.
-StubClaimExtractor remains the default for `run_pipeline()` -- a batch
-run over a corpus should be explicit about the paid calls it is about to
-make -- and is what every test uses, so the pipeline can be exercised
+StubClaimExtractor is what every test uses, so the pipeline can be exercised
 without an API key or network access; a real provider-backed extractor implements
 the same protocol later.
 """

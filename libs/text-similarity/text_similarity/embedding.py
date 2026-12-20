@@ -2,9 +2,8 @@
 
 Used by two services that both need "are these two pieces of text about
 the same thing" without pulling in a heavy ML dependency:
-services/memory (docs/architecture/memory-architecture.svg specifies
-BGE + sqlite-vec for the Claim index) and services/window-buffer (its
-situation-update change heuristic). Extracted here specifically so
+services/memory (the event-boundary segmenter) and services/window-buffer
+(its situation-update change heuristic). Extracted here specifically so
 neither service depends on the other — window-buffer is capture-side,
 memory is server-side, and the design keeps those separated, connected
 only through the (not-yet-built) HTTP Memory API.
@@ -22,8 +21,6 @@ import os
 # Hash-bucket count for the stand-in. Nothing persists these vectors --
 # both callers embed two strings and compare them in the same expression
 # -- so this can be changed freely; it is not a stored-vector format.
-# (The persisted embedding is services/memory/memory/store/_bge.py's real
-# BGE, configured by MEMORY_EMBEDDING_MODEL. Never conflate the two.)
 _EMBEDDING_DIM = int(os.environ.get("TEXT_SIMILARITY_EMBEDDING_DIM", "") or 256)
 
 # Bag-of-words similarity is dominated by common function words ("the",

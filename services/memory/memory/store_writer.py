@@ -5,12 +5,9 @@ The last step of DISTIL: take one closed episode, persist it, extract its
 claims, bind roles, and write each claim through the store. Everything
 before it in the diagram produces material; this is what commits it.
 
-It lives in its own module rather than inside `pipeline.py` because it is
-a box, and because it has two callers with nothing else in common:
-`pipeline.py`'s batch `run_pipeline()` over a corpus, and
-`services/memory-api`'s live incremental segmenter. Same distillation,
-different trigger -- that shared seam is what let the live path be built
-on top of the batch harness at all.
+It lives in its own module because it is a box. Its caller is
+`services/memory-api`'s live incremental segmenter, which hands it each
+episode as it closes.
 """
 
 from __future__ import annotations
@@ -30,9 +27,8 @@ def distill_episode(
     store: MemoryStore,
     episode_store: Optional[EpisodeStore] = None,
 ) -> None:
-    """The DISTIL -> Store writer step for one closed episode. Shared by
-    the batch `run_pipeline()` below and services/memory-api's live,
-    incremental segmentation — same distillation, different trigger.
+    """The DISTIL -> Store writer step for one closed episode, called by
+    services/memory-api's live, incremental segmentation.
 
     `episode_store`, when given, persists the episode BEFORE claim
     extraction -- durability-first, so the source text is on disk even

@@ -1,12 +1,11 @@
 """Episodes — "immutable text" in memory-architecture.svg. A separate,
-fixed store alongside whichever Claim-index backend is active (not part
-of the 3-way experiment axis).
+fixed store alongside whichever store backend is active (not one of the
+axes).
 
 Real from the start (`FileEpisodeStore`), not just a stub: the whole
 point is auditability -- being able to trace a Claim back to the exact
 Episode text it was distilled from, via `claim.episode_id`. Wired into
-`distill_episode()` (pipeline.py) by default, for both the batch
-pipeline and memory-api's live path, since that's the entire value of
+`distill_episode()` (store_writer.py) by default, since that's the entire value of
 the feature; there's no "opt-in" version of auditability.
 
 (memory-architecture.svg's diagram also shows a "Frames" box alongside
@@ -15,8 +14,7 @@ This system is text-first throughout: any future visual capture gets
 converted to text on the capture side, per architecture.md's own design
 (§4, video captioning), not stored as bytes anywhere near memory.)
 
-One plain JSON file per episode (not markdown+frontmatter like
-keyword_files' claims) -- an Episode has no free-text body distinct
+One plain JSON file per episode (not markdown+frontmatter) -- an Episode has no free-text body distinct
 from its structured fields the way a Claim does, so there's nothing
 frontmatter-style to separate out; a whole-object JSON dump is simplest
 and still perfectly human-inspectable (`cat`/`jq`).

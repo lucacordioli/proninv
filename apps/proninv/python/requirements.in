@@ -1,7 +1,6 @@
 # The Python runtime bundled in proninv.app runs four services:
 # memory-api, assistant, window-buffer, ingest-forwarder. Only what they
-# import at runtime; the vector/hybrid stores' fastembed and sqlite-vec are
-# lazy imports (services/memory/memory/store/_bge.py) and are not shipped.
+# import at runtime.
 # Compile with:  uv pip compile --generate-hashes python/requirements.in -o python/requirements.txt
 fastapi>=0.110
 uvicorn>=0.29

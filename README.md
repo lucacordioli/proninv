@@ -1,10 +1,5 @@
 # ProNInv
 
-Code accompanying the paper
-
-> L. Cordioli, F. Ates, M. Matera. *Architecting System Autonomy and Human
-> Control in Contextual AI Assistants.*
-
 ProNInv is a contextual desktop assistant for macOS. It captures on-screen
 text and audio, keeps a personal memory, and prepares informational and
 operational assistance that the user can ask for (Ask), release with one key
@@ -30,6 +25,7 @@ no paid API call is made by any test.
 | `experiments/architectural-validation/` | the freeze of the core, one record per scenario, the cost tables, and `run-all.sh` |
 | `tests/` | the check that no frozen core file changed |
 | `scripts/cost.py` | what the model calls of a running ProNInv cost, read from its ledger |
+| `paper/` | the supplementary material of the paper (PDF) |
 
 ## From the paper to the code
 
@@ -143,7 +139,8 @@ of every reported run.
 ## The tests of each package
 
 Each package has its own test image; run the command from the package's
-folder.
+folder. The Python dependencies of every image are pinned to exact versions
+in the package's `constraints.txt`.
 
 | Folder | Command |
 |---|---|
@@ -186,8 +183,10 @@ evidence is a page region or a profile entry.
   results on it (`services/assistant/validation/lifecycle/results/b0_*`).
   The `WITH_B0=1` switch of `run-all.sh` needs the development history and
   does not work here.
-- **The user study.** Its material and its data are not part of this
-  repository.
+- **The user study.** Its files (the scripted calls, the study runner, the
+  participants' data and the analysis scripts) are not part of this
+  repository. The supplementary material in `paper/` describes the study and
+  reports its results.
 - **A live capture run.** screenpipe needs native macOS and its permissions;
   `capture/docker*` only checks that the patched capture layer builds.
 
@@ -199,33 +198,84 @@ capture/fetch-screenpipe.sh     # screenpipe at the pinned tag, patched
 docker compose --env-file .env -f services/docker-compose.run.yml up -d --build
 ```
 
-The desktop application is built on macOS; versions and digests are pinned
-in `apps/proninv/scripts/versions.env`:
+The desktop application is built on an Apple-silicon Mac, on the Mac that
+will run it. It needs Xcode, Rust (through rustup), uv, Node.js 18 or later
+and CMake, and about 30 GB of free disk. A first build downloads about 13 GB
+(screenpipe's source, ffmpeg, Ollama, a Python runtime, the speech models and
+three local language models); the built application downloads nothing more.
+Every download is pinned by version and digest in
+`apps/proninv/scripts/versions.env`.
 
 ```sh
 cargo install tauri-cli --version "^2" --locked     # once
 cd apps/proninv
-scripts/make-identity.sh         # once: a local code-signing identity
-scripts/build-bundle.sh stage    # screenpipe build, ffmpeg and Ollama, the Python runtime and services, the models
-scripts/build-bundle.sh build    # the application bundle, signed
-scripts/build-bundle.sh verify   # signature, bundled Python imports, versions, models present
+ALLOW_ADHOC=1 scripts/build-bundle.sh all    # fetch, build, bundle and check everything
+scripts/smoke-bundle.sh                      # optional: start the built application without a window, press once, stop it
+open target/release/bundle/macos/proninv.app
 ```
+
+`build-bundle.sh all` fetches and builds screenpipe, fetches ffmpeg, Ollama
+and the models, builds the Python runtime with the services and the
+application around them, signs it and checks the result. Each step also
+runs by name (`preflight`, `screenpipe`, `ffmpeg`, `ollama`, `helper`,
+`python`, `models`, `seed`, `build`, `verify`); `stage` is every step before
+`build`. `SEED_MEMORY=<folder with wiki/ and episodes/>` ships a starting
+memory; without it the memory starts empty.
+
+`ALLOW_ADHOC=1` signs the application ad hoc, which needs nothing set up;
+macOS then asks for the microphone and screen-recording permissions again
+after each rebuild. To keep them across rebuilds, run
+`scripts/make-identity.sh` once (a local signing identity in the login
+keychain) and build without `ALLOW_ADHOC`. Either way the application is not
+notarised by Apple: a copy built on one Mac and sent to another can be
+stopped by Gatekeeper until it is allowed under System Settings, Privacy &
+Security.
+
+Capture is off at first launch; switching it on asks for the screen-recording
+and microphone permissions. Memory is written by a bundled local model and
+needs no account. The answer to a key press uses an Azure OpenAI deployment
+by default: enter its key and endpoint in Settings, or choose one of the
+bundled local models under Models (slower, and weaker at answering).
+
+ffmpeg comes from a site that keeps only its newest release. When the pinned
+release (9.1) is gone, the build takes the newest one, checks it against the
+digest the site publishes beside it and says so; `STRICT=1` stops instead.
 
 ## About this publication
 
 The repository was prepared from the development repository for sharing.
 Names of real people, organisations and mail domains that appeared in
 examples, prompts and tests were replaced by fictional ones, the same one
-everywhere, and comments lost personal attributions. No statement of code
-changed: `experiments/architectural-validation/freeze/PUBLICATION.md` says
-exactly what did and how it was checked.
+everywhere, and comments lost personal attributions. In the 99 core files no
+statement of code changed:
+`experiments/architectural-validation/freeze/PUBLICATION.md` says exactly
+what did and how it was checked.
 
-The design documents, the material of the user study and the per-package
-READMEs of the development repository are not part of this repository.
-Comments and docstrings still name some of them (`docs/architecture/…`,
-`AGENTS.md`, `architecture.svg`).
+The design documents, the files of the user study, the per-package
+READMEs, a browser console and the code that compared memory designs (its
+datasets, metrics and the stores the application does not use) are not part
+of this repository. Comments and docstrings still name some of them
+(`docs/architecture/…`, `AGENTS.md`, `architecture.svg`, `services/ui`,
+`services/memory/memory/eval/…`).
 
 ## Licence
 
 MIT, see `LICENSE`. Third-party material is listed in
 `THIRD-PARTY-NOTICES.md`.
+
+## Citation
+
+If you use this code, please cite the paper:
+
+> L. Cordioli, F. Ates, and M. Matera. "Architecting System Autonomy and
+> Human Control in Contextual AI Assistants." Submitted to IEEE Transactions
+> on Software Engineering, 2026.
+
+```bibtex
+@unpublished{cordioli2026architecting,
+  author = {Cordioli, Luca and Ates, Fatih and Matera, Maristella},
+  title  = {Architecting System Autonomy and Human Control in Contextual {AI} Assistants},
+  note   = {Submitted to IEEE Transactions on Software Engineering},
+  year   = {2026}
+}
+```

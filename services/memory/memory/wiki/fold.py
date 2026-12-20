@@ -616,7 +616,7 @@ class Folder:
         return parsed
 
     def _cache_key(self, system: str, user: str, schema_name: str, model: Optional[str] = None) -> str:
-        from memory.eval.llm import cache_salt  # local: eval imports wiki, not the reverse
+        from memory.config import cache_salt
         raw = f"{model or self.model}\x00{schema_name}\x00{system}\x00{user}{cache_salt()}".encode()
         return hashlib.sha256(raw).hexdigest()
 

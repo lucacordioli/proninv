@@ -1,16 +1,6 @@
 """The **Subject matcher** box (memory-architecture.svg: "compare with
-index"), lexical half.
-
-The box has two implementations on purpose, because "compare with index"
-means each backend uses whichever index it already has: this one is
-`keyword_files`' pure lexical token overlap, and `vector_only.py` holds
-the real-BGE version used by `vector_only`/`hybrid`. The decision that
-follows a match is shared and lives in `conflict_resolver.py`.
-
-Pure lexical token overlap, no embedding of any kind, matching
-this backend's identity as the pure-keyword baseline (vector_only/hybrid
-use real BGE embedding similarity for the same step instead -- see
-those modules' own docstrings, including their own known limitation).
+index"): pure lexical token overlap, no embedding of any kind. The wiki
+routes a new subject to an existing page with it.
 
 Token overlap, not exact string equality: a new claim's subject may be
 worded slightly differently from an existing claim about the same real
@@ -22,8 +12,8 @@ or embedding similarity to reliably tell "same subject, reworded" apart
 from "different subject that happens to share one word" (verified
 empirically before landing this: two-word slugs like "fact-a"/"fact-b"
 score the *same* token-overlap F1 as genuinely-related two-word pairs --
-see this module's tests and the store contract tests for the concrete
-threshold this is calibrated against).
+see this module's tests for the concrete threshold this is calibrated
+against).
 """
 
 from __future__ import annotations

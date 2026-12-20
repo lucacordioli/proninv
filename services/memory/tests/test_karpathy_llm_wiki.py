@@ -511,8 +511,7 @@ def test_search_can_include_source_summaries(wiki) -> None:
 
 def test_a_page_keeps_a_stable_id_across_runs(wiki) -> None:
     """A page is durable, unlike a freshly extracted claim whose id is a
-    fresh UUID every run — which was a real non-determinism bug in
-    keyword_files' ranking.
+    fresh UUID every run.
     """
     ep = episode("deploy moved")
     ids = []

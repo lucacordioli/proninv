@@ -7,6 +7,7 @@ FROM python:3.12-slim
 WORKDIR /app
 
 COPY pyproject.toml ./pyproject.toml
+COPY constraints.txt ./constraints.txt
 COPY assistant ./assistant
 COPY tests ./tests
 # Extensions (capabilities and initiative policies from outside the package,
@@ -15,7 +16,7 @@ COPY tests ./tests
 COPY extensions ./extensions
 ENV PYTHONPATH=/app
 
-RUN pip install --no-cache-dir -e ".[dev]"
+RUN pip install --no-cache-dir -c constraints.txt -e ".[dev]"
 
 # A real run with no output until the end is indistinguishable from a
 # hang -- learned in services/memory, applies just as much to a daemon.

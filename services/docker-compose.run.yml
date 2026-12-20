@@ -5,8 +5,10 @@
 # drains window-buffer's outbox and pushes to memory-api, which does
 # live incremental segmentation + distillation + storage.
 #
-# Usage (from services/):
-#   docker compose -f docker-compose.run.yml up
+# Usage (from the repository root):
+#   docker compose --env-file .env -f services/docker-compose.run.yml up -d --build
+# `--env-file .env` is what lets the ${...} below (the published host ports,
+# screenpipe's address) follow .env; without it their defaults apply.
 #
 # CONFIGURATION. Every service reads the repo-root .env through
 # `env_file`, the same way services/memory/docker-compose.yml already
@@ -52,7 +54,9 @@ services:
         required: false
     environment:
       CAPTURE_STATE_DIR: /state
-      MEMORY_SERVER_BASE_URL: ${MEMORY_SERVER_BASE_URL:-http://memory-api:8000}
+      # Service-name DNS, and not taken from .env: its localhost:8000 is
+      # this container itself.
+      MEMORY_SERVER_BASE_URL: http://memory-api:8000
     volumes:
       - capture-state:/state
     restart: unless-stopped
@@ -69,7 +73,6 @@ services:
       - path: ../.env
         required: false
     environment:
-      MEMORY_DATASET: stub  # unused by memory-api (live ingest, not batch datasource) — kept for MemoryConfig defaults
       # Container paths. These must override .env, whose values are
       # host-relative (./data/memory, ./.local/cache) and meaningless here.
       MEMORY_DATA_DIR: /data/memory
@@ -81,7 +84,6 @@ services:
     volumes:
       - memory-api-state:/state
       - memory-api-data:/data/memory
-      - memory-api-fastembed-cache:/tmp/fastembed_cache
     restart: unless-stopped
 
   # The recall path. Depends on memory-api for both of its inputs: claims
@@ -96,17 +98,15 @@ services:
       - path: ../.env
         required: false
     environment:
-      # Service-name DNS: .env's localhost:8000 is the container itself.
-      ASSISTANT_MEMORY_API_BASE_URL: ${ASSISTANT_MEMORY_API_BASE_URL:-http://memory-api:8000}
-      # The browser calls this API from the UI's origin, which is a *host*
-      # port — so it has to track UI_HOST_PORT, not the container's 5173.
-      ASSISTANT_CORS_ORIGINS: ${ASSISTANT_CORS_ORIGINS:-http://localhost:${UI_HOST_PORT:-5173}}
+      # Service-name DNS, and not taken from .env: its localhost:8000 is
+      # this container itself.
+      ASSISTANT_MEMORY_API_BASE_URL: http://memory-api:8000
       ASSISTANT_PORT: "8100"
-      # The raw store (pipeline/raw_memory.py): screenpipe on the Mac, or the
-      # tour's fake on the same host port (scripts/fake_screenpipe.py). Same
+      # The raw store (pipeline/raw_memory.py): screenpipe on the Mac, or a
+      # stand-in on the same host port (scripts/fake_screenpipe.py). Same
       # default as window-buffer's, so a .env without the line still works.
+      # SCREENPIPE_API_KEY comes from .env through env_file.
       SCREENPIPE_BASE_URL: ${SCREENPIPE_BASE_URL:-http://host.docker.internal:3030}
-      SCREENPIPE_API_KEY: ${SCREENPIPE_API_KEY:-}
     ports:
       - "${ASSISTANT_HOST_PORT:-8100}:8100"
     restart: unless-stopped
@@ -117,4 +117,3 @@ volumes:
   capture-state:
   memory-api-state:
   memory-api-data:
-  memory-api-fastembed-cache:

@@ -64,7 +64,7 @@ class SpeakerRef(BaseModel):
 class RecordSource(BaseModel):
     """Where the record came from -- modality-agnostic provenance."""
 
-    system: str = "transcript"        # screenpipe | qmsum | ami | meetingbank | transcript
+    system: str = "transcript"        # screenpipe | transcript
     engine: Optional[str] = None      # whisper | deepgram | apple-ocr | ax-tree
     provider: Optional[str] = None
     model: Optional[str] = None
