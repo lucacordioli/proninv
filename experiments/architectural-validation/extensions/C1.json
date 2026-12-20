@@ -1,0 +1,60 @@
+{
+ "id": "C1",
+ "kind": "capability",
+ "scenario": "Checklist",
+ "files_added": [
+  "services/assistant/extensions/checklist.py",
+  "apps/proninv/src/skills/reminders.rs"
+ ],
+ "registration": [
+  {
+   "file": "services/assistant/extensions/checklist.py",
+   "lines": 2
+  },
+  {
+   "file": "apps/proninv/src/skills/mod.rs",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.checklist"
+ },
+ "tests_added": [
+  "services/assistant/extensions/tests/test_checklist.py",
+  "services/assistant/validation/extensions/test_c1_checklist.py",
+  "apps/proninv/tests/ui/adapters/checklist.test.js"
+ ],
+ "fixtures_generated": [
+  "apps/proninv/tests/ui/adapters/checklist.capabilities.json"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed",
+ "contract_suite_run": "COMPOSE_PROJECT_NAME=val docker compose run --rm -e ASSISTANT_EXTENSIONS=extensions.checklist assistant-test python -m pytest tests/contracts -q -rs: 102 passed, 4 skipped (the four skips are the policy contract's keep_alive cases of the built-in policies)",
+ "acceptance": [
+  {
+   "criterion": "a request produces a checklist proposal",
+   "met": true,
+   "evidence": "validation/extensions/test_c1_checklist.py::test_a_typed_request_becomes_a_checklist_when_the_reader_names_the_skill (POST /press); also ::test_when_the_reader_names_no_skill_the_routers_verb_makes_it_a_checklist, ::test_without_a_reading_the_cue_word_and_the_routers_verb_still_make_a_checklist, ::test_a_checklist_with_no_items_goes_back_to_the_model"
+  },
+  {
+   "criterion": "items can be edited",
+   "met": true,
+   "evidence": "validation/extensions/test_c1_checklist.py::test_the_items_are_edited_and_approval_runs_exactly_the_edited_items_once (POST /confirm with edited_content), ::test_an_edit_that_breaks_an_item_is_not_an_approval; in the app's card, with no change to ui/card.js: apps/proninv/tests/ui/adapters/checklist.test.js 'items are ticked, reworded, taken out and added, and the approval carries exactly the rows left'"
+  },
+  {
+   "criterion": "approval saves exactly the approved items, once",
+   "met": true,
+   "evidence": "validation/extensions/test_c1_checklist.py::test_the_items_are_edited_and_approval_runs_exactly_the_edited_items_once (one execution record holding the edited content after three approvals; GET /outcomes lists one execution, of revision 2), ::test_an_untouched_checklist_is_approved_as_it_stands_once, ::test_a_rejected_checklist_saves_nothing; on the Mac: apps/proninv/src/skills/reminders.rs tests (one reminder per item, the count returned checked against the count asked), compiled and run in a scratch crate, 22 passed of which 6 are new"
+  }
+ ],
+ "outcome": "no core change",
+ "verified": {
+  "extension_tests": "python -m pytest extensions/tests/test_checklist.py validation/extensions/test_c1_checklist.py -q: 18 passed",
+  "full_suite_without_the_extension": "757 passed, 4 skipped at the last run (752 at the freeze; the five more are the conformance check's cases, one per file added under extensions/ by then)",
+  "full_suite_with_the_extension": "748 passed, 17 failed, 4 skipped at the last run. None of the 17 is a contract test. 6 pin the registry to the four built-in capabilities (tests/test_capabilities_route.py x5, tests/test_capability_metadata.py x1); 11 script the reader's reply by the class RequestReading / ProactiveReading of the built-in registry, and the app asks for the class made from the five registered names (tests/test_request_reader.py x7, tests/test_study_mode.py x3, tests/test_study_dry_run.py x1). Any capability loaded through ASSISTANT_EXTENSIONS fails the same tests; existing tests were not edited.",
+  "ui": "apps/proninv/scripts/check-ui.sh: 74 passed, 0 failed (it runs tests/ui/adapters/ too; 6 of them are tests/ui/adapters/checklist.test.js: the card renders, edits and collects the nested list from the description exported from the real registry; ui/card.js has no line for it)",
+  "rust": "scratch crate that includes apps/proninv/src/skills/mod.rs by #[path], cargo test --offline: 22 passed (6 new). The app crate itself was not compiled; no AppleScript was run against Reminders.app.",
+  "manifest": "no core file changed by this scenario (at the time: 95 frozen core files; none differ). The files manifest.py verify lists now are the escapes of C2 and A2."
+ },
+ "notes": "The registration in Rust is two lines, not one (the mod declaration and the entry in all()). The end-to-end tests cannot live in extensions/tests/ as the protocol says: they need create_app, and the conformance check holds every file under extensions/ to assistant.extension_api, which exports no app factory and no scripted model, so they are in validation/extensions/. With a capability loaded through the environment the service's own suite is not green (17 tests assume the four built-in skills). The generic card shows the items on one comma-joined line with '(done)' after a ticked one, where the baseline showed one item per line with tick marks: that layout would need card.js or a view."
+}

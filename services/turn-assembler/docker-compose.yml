@@ -1,0 +1,6 @@
+services:
+  turn-assembler-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: pytest -v

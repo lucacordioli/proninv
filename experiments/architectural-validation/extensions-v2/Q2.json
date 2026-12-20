@@ -1,0 +1,42 @@
+{
+ "id": "Q2",
+ "set": "held-out",
+ "kind": "preparation policy",
+ "scenario": "Preparation budget",
+ "files_added": [
+  "services/assistant/extensions/preparation_budget.py"
+ ],
+ "lines": {
+  "services/assistant/extensions/preparation_budget.py": 34
+ },
+ "registration": [
+  {
+   "file": "services/assistant/extensions/preparation_budget.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.preparation_budget",
+  "ASSISTANT_PREPARATION_POLICIES": "preparation_budget",
+  "ASSISTANT_PREPARATIONS_PER_HOUR": "6"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_held_out.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed (117 passed, 9 skipped)",
+ "acceptance": [
+  {
+   "criterion": "after N readings in an hour no further reading is made until the hour has passed",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_q2_after_n_readings_in_an_hour_no_more_until_the_hour_has_passed"
+  },
+  {
+   "criterion": "a press is served as before",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_q2_after_n_readings_in_an_hour_no_more_until_the_hour_has_passed"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": ""
+}

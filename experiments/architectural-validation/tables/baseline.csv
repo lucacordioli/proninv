@@ -1,0 +1,4 @@
+id,scenario,before: existing files changed,before: lines + in existing files,before: lines - in existing files,before: new files,before: new lines,after: core files changed,after: registration lines,after: new files,after: production lines
+C1,Checklist,13,61,18,4,371,0,4,2,140
+P1,Time window,3,106,5,2,190,0,2,1,69
+A1,Table view,2,66,2,2,203,0,1,1,128

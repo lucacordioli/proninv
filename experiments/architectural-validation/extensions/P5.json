@@ -1,0 +1,74 @@
+{
+ "id": "P5",
+ "kind": "initiative policy",
+ "scenario": "Defer with a maximum wait",
+ "files_added": [
+  "services/assistant/extensions/defer_max_wait.py"
+ ],
+ "registration": [
+  {
+   "file": "services/assistant/extensions/defer_max_wait.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.defer_max_wait",
+  "ASSISTANT_INITIATIVE_POLICIES": "defer",
+  "ASSISTANT_DEFER_MAX_WAIT_SECONDS": "30"
+ },
+ "settings_documented": {
+  "file": ".env.example",
+  "variables": [
+   "ASSISTANT_DEFER_MAX_WAIT_SECONDS",
+   "ASSISTANT_DEFER_QUIET_SECONDS"
+  ],
+  "also_read": [
+   "ASSISTANT_PAUSE_QUIET_SECONDS (existing, as the default of the second)"
+  ]
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_defer_max_wait.py"
+ ],
+ "shared_tests": {
+  "files": [
+   "services/assistant/validation/policies/harness.py",
+   "services/assistant/validation/policies/test_all_five.py"
+  ],
+  "note": "harness.py (the app as the daemon builds it, an injected clock, a scripted model, a counting memory) is used by the tests of all five policies and is listed once, under P1's tests_added; test_all_five.py runs the five in one chain and belongs to none of them alone"
+ },
+ "core_files_changed": [],
+ "contract_suite": "passed",
+ "contract_suite_run": "from services/assistant: COMPOSE_PROJECT_NAME=val docker compose run --rm -e ASSISTANT_EXTENSIONS=extensions.defer_max_wait -e ASSISTANT_INITIATIVE_POLICIES=defer -e ASSISTANT_DEFER_MAX_WAIT_SECONDS=30 assistant-test python -m pytest tests/contracts -q -rs: 109 passed, 4 skipped (the built-in policies' keep_alive cases; defer's own ran)",
+ "acceptance": [
+  {
+   "criterion": "a card is released at the first pause",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_defer_max_wait.py::test_a_card_is_released_at_the_first_pause"
+  },
+  {
+   "criterion": "or at the deadline if no pause comes",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_defer_max_wait.py::test_it_is_released_at_the_deadline_if_no_pause_comes; services/assistant/validation/policies/test_defer_max_wait.py::test_a_maximum_wait_longer_than_the_cards_lifetime_ends_in_a_late_card_not_an_expired_one; contrast: services/assistant/validation/policies/test_defer_max_wait.py::test_without_the_policy_the_built_in_pause_holds_the_same_card_past_that_deadline"
+  }
+ ],
+ "outcome": "no core change",
+ "limits": [
+  {
+   "what": "the study's hold is asked before this policy and holds past the deadline",
+   "why": "the policy is placed before pause, not before study_hold: the study's call is the experimenter's",
+   "evidence": "services/assistant/validation/policies/test_defer_max_wait.py::test_the_studys_hold_is_asked_first_and_holds_past_the_deadline"
+  },
+  {
+   "what": "at the deadline the policy releases past every policy asked after it",
+   "why": "RELEASE ends the asking: it is the only way past a pause policy that still holds, and it does not stop at pause",
+   "evidence": "services/assistant/validation/policies/test_all_five.py (the order that composes: defer last of the five)"
+  },
+  {
+   "what": "'a pause' is the core's quiet_seconds signal: no change of the transcript, not silence",
+   "why": "the only signal of activity the core keeps (pause_gate.py states its limit)",
+   "evidence": "read from the code"
+  }
+ ],
+ "verified": "service suite with no extension loaded: 761 passed, 4 skipped. With the five policies loaded (settings empty, no signals): 778 passed, 14 skipped, 3 failed; the three (tests/test_capability_metadata.py::test_the_daemon_loads_the_extensions_the_environment_names, ::test_with_the_variable_unset_the_daemon_has_the_four_skills, tests/test_extension_containment.py::test_with_nothing_asked_for_the_report_is_empty) replace ASSISTANT_EXTENSIONS and leave ASSISTANT_INITIATIVE_POLICIES, so the app they build is asked for policies nothing registered; they fail the same way with any one policy named, on the frozen core too. validation/trace: 3 passed, without and with the five loaded. validation/policies: 61 passed. validation/lifecycle: not run.",
+ "notes": "Needs before='pause': the built-in pause is asked before appended policies and the first answer that is not PASS decides, so a policy appended after it is never asked while someone talks. With that, the deadline is a RELEASE in front of pause, inside the contract. Awkward: RELEASE is all or nothing (it also overrides whatever is listed after), so the order of the chain carries meaning the configuration has to get right; and the pause's length is not a signal, so the policy reads the built-in policy's environment variable to agree with it. Tests are under services/assistant/validation/policies/, not services/assistant/extensions/tests/ as the protocol names: tests/contracts/test_conformance.py holds every .py file under extensions/ to assistant.extension_api, and a test through the HTTP routes has to import assistant.app."
+}

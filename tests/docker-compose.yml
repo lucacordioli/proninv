@@ -1,0 +1,10 @@
+services:
+  # The name is kept from the development repository, where this image also
+  # ran the check of the code against the design documents. Here it runs the
+  # freeze check only.
+  architecture-map-test:
+    build:
+      # Repo root: the frozen core spans several packages.
+      context: ..
+      dockerfile: tests/Dockerfile
+    command: pytest -v

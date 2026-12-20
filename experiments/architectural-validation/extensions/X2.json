@@ -1,0 +1,51 @@
+{
+ "id": "X2",
+ "kind": "composition",
+ "scenario": "Source-linked answer x After meeting x Spoken answers (C2 x P2 x A2)",
+ "files_added": [],
+ "registration": [],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.source_linked_answer,extensions.after_meeting",
+  "ASSISTANT_INITIATIVE_POLICIES": "after_meeting"
+ },
+ "configuration": {
+  "env": {
+   "ASSISTANT_EXTENSIONS": "extensions.source_linked_answer,extensions.after_meeting",
+   "ASSISTANT_INITIATIVE_POLICIES": "after_meeting"
+  },
+  "host_signal": "call_active, reported by POST /initiative/signals (true while the call is on, false at its end)",
+  "policy_order": [
+   "study_hold",
+   "after_meeting",
+   "pause"
+  ],
+  "view_order": "ui/adapters/index.js as shipped (table, spoken, source_linked_answer); x2.test.js tries every order",
+  "order_sensitivity": "none found for the result: ASSISTANT_EXTENSIONS in either order and after_meeting after study_hold or before it (policies=after_meeting or after_meeting<study_hold) hold and release the same card with its sources; every order of the three views speaks once and opens the sources. With the built-in pause on and someone talking when the call ends, release waits for the first 4 s pause."
+ },
+ "tests_added": [
+  "services/assistant/validation/compositions/test_x2_sourced_answer_after_meeting_spoken.py",
+  "apps/proninv/tests/ui/compositions/x2.test.js"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "not applicable (a composition adds no extension; the contract suites ran on each extension in C2, P2, A2)",
+ "acceptance": [
+  {
+   "criterion": "a source-linked answer prepared during a call is held (with its sources, not shown, not expiring while the call lasts)",
+   "met": true,
+   "evidence": "services/assistant/validation/compositions/test_x2_sourced_answer_after_meeting_spoken.py::test_a_source_linked_answer_nobody_asked_for_prepared_during_a_call_is_held_with_its_sources"
+  },
+  {
+   "criterion": "released at its end (the same candidate and revision, its sources, nothing asked again)",
+   "met": true,
+   "evidence": "services/assistant/validation/compositions/test_x2_sourced_answer_after_meeting_spoken.py::test_at_the_end_of_the_call_it_is_shown_as_the_same_candidate_and_revision_with_its_sources_and_nothing_asked_again"
+  },
+  {
+   "criterion": "spoken once",
+   "met": true,
+   "evidence": "apps/proninv/tests/ui/compositions/x2.test.js :: the released answer is spoken exactly once, wherever and however often its card is drawn; apps/proninv/tests/ui/compositions/x2.test.js :: whichever order the three views are listed in, the answer is spoken once and its sources open"
+  }
+ ],
+ "outcome": "no core change",
+ "verified": "see X1: the same runs (compositions+hostile 64 passed; check-ui 98 passed).",
+ "notes": "Nothing needed an edit. The call signal comes from a script, not the app, as in P2: the app has no extension point to report a call, so 'during a call' is a POST in the test."
+}

@@ -1,0 +1,15 @@
+rule,before: verdict,before: sequences,before: steps,before: shortest violating sequence,after: verdict,after: sequences,after: steps
+I1.executed,violated,123,1020,prepare_requested(kind='email') -> view(interface='A') -> evidence_update(which=0) -> approve(interface='A'),holds,247,4198
+I1.presented,violated,128,605,prepare_unsolicited(kind='email') -> evidence_update(which=0) -> view(interface='A'),holds,264,4072
+I2,violated,281,4362,"prepare_requested(kind='email') -> view(interface='A') -> view(interface='B') -> edit(interface='A', how='said') -> approve(interface='B') [known sequence]",holds,281,4078
+I3,violated,166,1541,prepare_requested(kind='email') -> view(interface='A') -> approve(interface='A') -> approve(interface='A'),holds,262,4203
+I4,unsupported,263,4132,,holds,258,3985
+I5,holds,252,4052,,holds,276,4263
+I6.expired,holds,263,4235,,holds,276,4226
+I6.rejected,violated,269,3914,"prepare_requested(kind='email') -> view(interface='A') -> view(interface='B') -> edit(interface='A', how='said') -> reject(interface='A') -> approve(interface='B') [known sequence]",holds,262,4230
+I6.superseded,violated,187,2450,prepare_requested(kind='email') -> view(interface='A') -> supersede(kind='email') -> approve(interface='A'),holds,236,3764
+I6.withdrawn,violated,281,4269,prepare_unsolicited(kind='email') -> view(interface='A') -> withdraw(candidate='c1') -> approve(interface='A') [known sequence],holds,248,3927
+I7,holds,252,4014,,holds,236,3896
+"total, before",,2465,34594,,,,
+"total, after",,2846,44842,,,,
+two interfaces approve at once,executions per candidate {'2': 200},200,,,executions per candidate {'1': 200},200,

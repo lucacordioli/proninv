@@ -1,0 +1,120 @@
+# Long-running daemons (not tests — see each service's own
+# docker-compose.yml for that): the full capture-to-memory chain.
+# window-buffer polls screenpipe running natively on the host
+# (AGENTS.md: real capture needs macOS, not Docker); ingest-forwarder
+# drains window-buffer's outbox and pushes to memory-api, which does
+# live incremental segmentation + distillation + storage.
+#
+# Usage (from services/):
+#   docker compose -f docker-compose.run.yml up
+#
+# CONFIGURATION. Every service reads the repo-root .env through
+# `env_file`, the same way services/memory/docker-compose.yml already
+# does. That is why there is no line-per-variable list below any more:
+# adding a setting to .env is enough, and a provider other than Azure
+# (OPENAI_API_KEY, ANTHROPIC_API_KEY, ...) reaches the container without
+# editing this file. `environment:` is now reserved for values that are
+# true of the *container* and must beat whatever .env says -- paths
+# inside the image, in-container ports, service-name URLs. Note that
+# `environment` wins over `env_file`, so a pass-through entry of the form
+# `FOO: ${FOO:-}` would blank out .env's FOO: do not reintroduce one.
+#
+# Published host ports are ${*_HOST_PORT} so two checkouts (or a study
+# laptop already running something on 8000) can coexist. The port inside
+# each container stays fixed.
+services:
+  window-buffer:
+    build:
+      context: ..
+      dockerfile: services/window-buffer/Dockerfile
+    command: ["python", "-m", "window_buffer"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # host.docker.internal reaches screenpipe running natively on the
+      # Mac; a plain localhost in .env would resolve to the container.
+      SCREENPIPE_BASE_URL: ${SCREENPIPE_BASE_URL:-http://host.docker.internal:3030}
+      CAPTURE_STATE_DIR: /state
+    volumes:
+      - capture-state:/state
+    restart: unless-stopped
+
+  # ingest-forwarder and window-buffer share `capture-state` because
+  # the forwarder reads the exact outbox files window-buffer writes.
+  ingest-forwarder:
+    build:
+      context: ..
+      dockerfile: services/ingest-forwarder/Dockerfile
+    command: ["python", "-m", "forwarder"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      CAPTURE_STATE_DIR: /state
+      MEMORY_SERVER_BASE_URL: ${MEMORY_SERVER_BASE_URL:-http://memory-api:8000}
+    volumes:
+      - capture-state:/state
+    restart: unless-stopped
+    depends_on:
+      - window-buffer
+      - memory-api
+
+  memory-api:
+    build:
+      context: ..
+      dockerfile: services/memory-api/Dockerfile
+    command: ["python", "-m", "memory_api"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      MEMORY_DATASET: stub  # unused by memory-api (live ingest, not batch datasource) — kept for MemoryConfig defaults
+      # Container paths. These must override .env, whose values are
+      # host-relative (./data/memory, ./.local/cache) and meaningless here.
+      MEMORY_DATA_DIR: /data/memory
+      MEMORY_API_STATE_DIR: /state
+      MEMORY_LLM_CACHE_DIR: /data/memory/llm-cache
+      MEMORY_API_PORT: "8000"
+    ports:
+      - "${MEMORY_API_HOST_PORT:-8000}:8000"
+    volumes:
+      - memory-api-state:/state
+      - memory-api-data:/data/memory
+      - memory-api-fastembed-cache:/tmp/fastembed_cache
+    restart: unless-stopped
+
+  # The recall path. Depends on memory-api for both of its inputs: claims
+  # via GET /search, and the current situation via GET /situation/latest.
+  assistant:
+    build:
+      # Own directory: this service imports no other package in the repo.
+      context: assistant
+      dockerfile: Dockerfile
+    command: ["python", "-m", "assistant"]
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      # Service-name DNS: .env's localhost:8000 is the container itself.
+      ASSISTANT_MEMORY_API_BASE_URL: ${ASSISTANT_MEMORY_API_BASE_URL:-http://memory-api:8000}
+      # The browser calls this API from the UI's origin, which is a *host*
+      # port — so it has to track UI_HOST_PORT, not the container's 5173.
+      ASSISTANT_CORS_ORIGINS: ${ASSISTANT_CORS_ORIGINS:-http://localhost:${UI_HOST_PORT:-5173}}
+      ASSISTANT_PORT: "8100"
+      # The raw store (pipeline/raw_memory.py): screenpipe on the Mac, or the
+      # tour's fake on the same host port (scripts/fake_screenpipe.py). Same
+      # default as window-buffer's, so a .env without the line still works.
+      SCREENPIPE_BASE_URL: ${SCREENPIPE_BASE_URL:-http://host.docker.internal:3030}
+      SCREENPIPE_API_KEY: ${SCREENPIPE_API_KEY:-}
+    ports:
+      - "${ASSISTANT_HOST_PORT:-8100}:8100"
+    restart: unless-stopped
+    depends_on:
+      - memory-api
+
+volumes:
+  capture-state:
+  memory-api-state:
+  memory-api-data:
+  memory-api-fastembed-cache:

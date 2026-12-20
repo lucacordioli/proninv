@@ -1,0 +1,25 @@
+services:
+  web-assistant-test:
+    build:
+      # Repository root: the instance imports the core (services/assistant).
+      context: ../..
+      dockerfile: services/web-assistant/Dockerfile
+    command: python -m pytest -q
+    # The working tree over the image's copy, as services/assistant does: a
+    # test run must see the code as it is now.
+    volumes:
+      - ./web_assistant:/app/web_assistant
+      - ./fixture_site:/app/fixture_site
+      - ./tests:/app/tests
+      - ./web_validation:/app/web_validation
+      - ../assistant/assistant:/core/assistant:ro
+      # The first validation's lifecycle rules and harness, run here unchanged on this instance.
+      - ../assistant/validation:/core/validation
+      # ProNInv's extensions, loaded unmodified (scenario W-P3), and its contract suites.
+      - ../assistant/extensions:/core/extensions:ro
+      - ../assistant/tests:/core/tests:ro
+      # The desktop app's card and its view registry, loaded unmodified in the page.
+      - ../../apps/proninv/ui:/app/proninv_ui:ro
+    environment:
+      # True of the container: where the mounted code is imported from.
+      PYTHONPATH: /app:/core

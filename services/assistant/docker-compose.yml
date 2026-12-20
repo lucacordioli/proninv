@@ -1,0 +1,24 @@
+services:
+  assistant-test:
+    build:
+      # Own directory: this service imports no other package in the repo.
+      context: .
+      dockerfile: Dockerfile
+    command: pytest -v
+    # The working tree over the image's copy (2026-10-13): the image COPYs the
+    # code at build time, and a day's test runs on an unrebuilt image passed
+    # code they had never seen -- five real failures hid behind "483 passed".
+    volumes:
+      - ./assistant:/app/assistant
+      - ./tests:/app/tests
+      - ./scripts:/app/scripts
+      # The architectural validation (2026-11-15): its tests live outside tests/
+      # and run only when named (`python -m pytest validation`).
+      - ./validation:/app/validation
+      # Extensions (assistant/extension_api.py): outside the package, loaded by
+      # name (`extensions.<module>` in ASSISTANT_EXTENSIONS), which the
+      # contract suites in tests/contracts then run on.
+      - ./extensions:/app/extensions
+    environment:
+      # True of the container: where the mounted extensions are imported from.
+      PYTHONPATH: /app

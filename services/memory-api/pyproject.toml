@@ -1,0 +1,27 @@
+[project]
+name = "memory-api"
+version = "0.1.0"
+description = "HTTP gateway for the memory pipeline (\"the only way in or out\"): receives Ingest/Situation-update events, runs live incremental segmentation + distillation, serves search."
+requires-python = ">=3.11"
+dependencies = [
+    "memory",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["memory_api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

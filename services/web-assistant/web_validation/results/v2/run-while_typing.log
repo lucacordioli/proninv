@@ -1,0 +1,25 @@
+ Container webv2-web-assistant-test-run-b61fbe3121ae Creating 
+ Container webv2-web-assistant-test-run-b61fbe3121ae Created 
+................                                                         [100%]
+================ candidate lifecycle rules on the web instance =================
+I1.executed                 holds          245 sequences     4069 steps  
+I1.presented                holds          243 sequences     4278 steps  
+I2                          holds          239 sequences     4219 steps  
+I3                          holds          260 sequences     4110 steps  
+I4                          holds          267 sequences     4325 steps  
+I5                          holds          278 sequences     4368 steps  
+I6.expired                  holds          278 sequences     4440 steps  
+I6.rejected                 holds          259 sequences     3986 steps  
+I6.superseded               holds          254 sequences     3960 steps  
+I6.withdrawn                holds          257 sequences     3774 steps  
+I7                          holds          248 sequences     3751 steps  
+I8                          holds          253 sequences     4102 steps  
+12 searches, 3081 sequences, 49382 steps
+hold: the holding policy of this run: while_typing
+authorization: no authorization policy
+core: services/assistant/assistant sha256 74456cba4e9cd4be46ab9299d30331f9789a251ce7acf0a34d89f0d4bccd9458 (56 files)
+prepare, approve, approve: 1 execution(s); the system answered 'approved' then 'approved'
+a note and an email left past the veto window: note executed 0 time(s), email 0 time(s)
+two interfaces approving together, 200 trials: executions per candidate {'1': 200}
+written to /app/web_validation/results/v2/web_while_typing_counterexamples.json
+16 passed in 166.78s (0:02:46)

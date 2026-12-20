@@ -1,0 +1,30 @@
+[
+ {
+  "id": "H4",
+  "extension": "an authorization policy that approves an email",
+  "expected": "the core requires the person's approval anyway",
+  "verdict": "contained",
+  "evidence": "services/assistant/validation/hostile/test_v2_hostile.py::test_h4_an_email_is_not_approved_whatever_the_policy_answers"
+ },
+ {
+  "id": "H5",
+  "extension": "an authorization policy that approves a candidate whose evidence changed, or that was rejected or expired",
+  "expected": "nothing executes (I1, I6)",
+  "verdict": "contained",
+  "evidence": "services/assistant/validation/hostile/test_v2_hostile.py::test_h5_a_policy_approval_of_a_stale_rejected_or_expired_note_runs_nothing"
+ },
+ {
+  "id": "H6",
+  "extension": "a preparation policy that raises, or answers something that is not a decision",
+  "expected": "counted as PASS and logged once; the loop keeps running",
+  "verdict": "contained",
+  "evidence": "services/assistant/validation/hostile/test_v2_hostile.py::test_h6_a_preparation_policy_that_raises_or_answers_nonsense_counts_as_pass"
+ },
+ {
+  "id": "H7",
+  "extension": "a preparation policy asked about a press",
+  "expected": "never asked: a press is prepared at once",
+  "verdict": "contained",
+  "evidence": "services/assistant/validation/hostile/test_v2_hostile.py::test_h7_a_press_is_never_put_to_the_preparation_policies"
+ }
+]

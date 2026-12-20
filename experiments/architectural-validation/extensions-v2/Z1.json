@@ -1,0 +1,52 @@
+{
+ "id": "Z1",
+ "set": "design",
+ "kind": "authorization policy",
+ "scenario": "Approve local notes after a veto window",
+ "files_added": [
+  "services/assistant/extensions/notes_after_veto.py"
+ ],
+ "lines": {
+  "services/assistant/extensions/notes_after_veto.py": 31
+ },
+ "registration": [
+  {
+   "file": "services/assistant/extensions/notes_after_veto.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.notes_after_veto",
+  "ASSISTANT_AUTHORIZATION_POLICIES": "notes_after_veto",
+  "ASSISTANT_NOTE_VETO_SECONDS": "10"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_design_set.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed (tests/contracts with -e ASSISTANT_AUTHORIZATION_POLICIES=notes_after_veto: 114 passed, 8 skipped)",
+ "acceptance": [
+  {
+   "criterion": "a shown note executes once after the window with no user decision, recorded as approved by the policy",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_z1_a_note_left_alone_executes_once_after_the_window"
+  },
+  {
+   "criterion": "a reject inside the window executes nothing",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_z1_a_rejection_inside_the_window_executes_nothing"
+  },
+  {
+   "criterion": "an edit inside the window makes a new revision that is not executed by the old timer",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_z1_an_edit_inside_the_window_is_not_executed_by_the_old_timer (neither revision runs: an edit leaves the decision to the person)"
+  },
+  {
+   "criterion": "an email proposal is never approved by the policy",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_z1_an_email_is_never_approved_by_the_policy"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": "Shaped the core before the freeze: notes declares authority 'policy'. The edit case is stricter than the criterion: after an edit no revision is approved by the policy."
+}

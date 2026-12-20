@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>proninv</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="card.css">
+<style>
+  body { padding: 0; height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+  header { display: flex; align-items: center; gap: var(--s-4); padding: 14px 22px 10px; }
+  header .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+  header .brand i { width: 9px; height: 9px; border-radius: 50%; background: var(--text-3); display: inline-block; }
+  header .brand i.on { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+  header .brand i.warn { background: var(--warn); }
+  header .brand i.err { background: var(--err); }
+  main { overflow: auto; padding: 4px 22px 22px; }
+  .view { display: none; max-width: 760px; margin: 0 auto; }
+  .view.on { display: block; }
+  /* home */
+  /* services: rows keyed by process id, updated in place; a fixed-width pill column so a phase word never moves the row */
+  #procs .proc { display: grid; grid-template-columns: 130px 120px minmax(0, 1fr) auto; align-items: center; gap: var(--s-3); padding: 7px 0; font-size: 12.5px; min-height: 40px; }
+  #procs .proc + .proc { border-top: 1px solid var(--line); }
+  #procs .proc .hint { color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #procs .proc .pill { justify-self: start; }
+  #logbox { margin-top: var(--s-3); max-height: 260px; overflow: auto; }
+  /* the timeline: one grid for the head and the rows, columns that cannot grow with their text, a floor on its height */
+  .timeline { margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--line); font-size: 12px; font-variant-numeric: tabular-nums; min-height: 150px; }
+  .timeline .tl-grid { display: grid; grid-template-columns: 110px repeat(4, minmax(0, 1fr)); gap: 0 var(--s-2); align-items: baseline; }
+  .timeline .tl-grid > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 0; line-height: 18px; }
+  .timeline .tl-h { color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+  .timeline .tl-l { color: var(--text-2); }
+  .timeline .tl-grid > .all { border-top: 1px solid var(--line); margin-top: 2px; padding-top: 5px; font-weight: 500; }
+  .timeline .tl-grid > .all.tl-l { color: var(--text); }
+  .timeline .stale { color: var(--warn); }
+  .timeline .never { color: var(--text-3); }
+  .timeline #tl-note { margin-top: 4px; }
+  #capture-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .perm { display: flex; align-items: center; gap: var(--s-3); font-size: 12.5px; }
+  .perm + .perm { margin-top: 6px; }
+  /* press */
+  .examples { display: grid; gap: 6px; }
+  .ex { display: flex; gap: 12px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: var(--r-2); cursor: pointer; text-align: left; background: var(--surface); transition: border-color var(--t-1), background var(--t-1); }
+  .ex input[type=radio] { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+  .ex span { flex: 1; }
+  .ex.on { border-color: var(--accent); background: var(--accent-soft); }
+  .ex.live { color: var(--text-2); }
+  .examples.off .ex, .ex.live.off { opacity: .4; pointer-events: none; }
+  #custom { margin-top: 10px; min-height: 56px; }
+  #request-row { display: none; margin-top: 10px; } #request-row.show { display: flex; }
+  .answer-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .answer-grid.json { grid-template-columns: minmax(280px, 2fr) 3fr; }
+  #out { display: none; } .answer-grid.json #out { display: block; }
+  #cardview .placeholder { color: var(--text-2); }
+  /* settings */
+  #rules { min-height: 96px; font-family: var(--mono); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .about { font-size: 12px; color: var(--text-2); display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; }
+  .about b { color: var(--text); font-weight: 500; }
+/* The study's Press button (2026-10-14): big, round, findable at a glance. */
+#kiosk-press{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-5) 0 var(--s-3)}
+/* 2026-10-21: the display rule above beat the hidden attribute, so the Press button showed in every mode */
+#kiosk-press[hidden],#kiosk-blank[hidden]{display:none}
+.press-big{width:150px;height:150px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:22px;font-weight:600;
+  letter-spacing:.02em;cursor:pointer;box-shadow:0 0 0 8px var(--accent-soft),var(--shadow-2);transition:transform var(--t-1) var(--ease),box-shadow var(--t-1) var(--ease)}
+.press-big:hover{transform:scale(1.03)}
+.press-big:active{transform:scale(.97)}
+.press-big.on{animation:press-glow 1.4s ease-in-out infinite;cursor:default;font-size:17px}
+@keyframes press-glow{50%{box-shadow:0 0 0 16px var(--accent-soft),var(--shadow-2)}}
+.press-big:disabled{opacity:1}
+.press-hint{margin:0;color:var(--text-2);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i id="dot"></i>proninv</div>
+  <div class="seg" id="nav"><button data-view="home" class="on">Home</button><button data-view="chat" id="nav-chat" hidden>Chat</button><button data-view="settings">Settings</button></div>
+  <span class="spacer"></span>
+  <span class="muted small" id="topline"></span>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="view on" id="view-home">
+  <div class="card">
+    <div class="head"><h2>Capture</h2><span class="sub" id="capture-sub">nothing is being captured</span></div>
+    <div class="setting">
+      <div><div class="label">Screen</div><div class="hint" id="h-screen">the slides and windows in front of you, read as text</div></div>
+      <div class="control"><span class="pill" id="p-screen"></span><button id="sw-screen"></button></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Microphone</div><div class="hint" id="h-mic">what is said in the room, transcribed on this Mac</div></div>
+      <div class="control"><span class="pill" id="p-mic"></span><button id="sw-mic"></button></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Microphone device</div><div class="hint" id="h-mic-device">the one capture listens to</div></div>
+      <div class="control"><select class="select" id="mic-device"></select></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">System audio</div><div class="hint" id="h-sys">what the Mac plays: a call, a lecture video</div></div>
+      <div class="control"><span class="pill" id="p-sys"></span><button id="sw-sys"></button></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Write memory</div><div class="hint" id="h-write">write closed slides into the wiki on the Freshness schedule</div></div>
+      <div class="control"><span class="pill" id="p-write"></span><button id="sw-write"></button></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Write now</div><div class="hint" id="h-writer">everything waiting goes into the wiki at once</div></div>
+      <div class="control"><button class="btn small" id="write-now">Write now</button></div>
+    </div>
+    <div id="timeline" class="timeline">
+      <div class="tl-grid">
+        <span class="tl-h"></span><span class="tl-h">captured</span><span class="tl-h">reached memory</span><span class="tl-h">written</span><span class="tl-h">waiting</span>
+        <span class="tl-l" data-kind="screen">Screen</span><span data-kind="screen" data-col="captured" class="never">—</span><span data-kind="screen" data-col="received" class="never">—</span><span data-kind="screen" data-col="written" class="never">—</span><span data-kind="screen" data-col="pending" class="never">—</span>
+        <span class="tl-l" data-kind="mic">Microphone</span><span data-kind="mic" data-col="captured" class="never">—</span><span data-kind="mic" data-col="received" class="never">—</span><span data-kind="mic" data-col="written" class="never">—</span><span data-kind="mic" data-col="pending" class="never">—</span>
+        <span class="tl-l" data-kind="system">System audio</span><span data-kind="system" data-col="captured" class="never">—</span><span data-kind="system" data-col="received" class="never">—</span><span data-kind="system" data-col="written" class="never">—</span><span data-kind="system" data-col="pending" class="never">—</span>
+        <span class="tl-l all" data-kind="all">All</span><span data-kind="all" data-col="captured" class="all never">—</span><span data-kind="all" data-col="received" class="all never">—</span><span data-kind="all" data-col="written" class="all never">—</span><span data-kind="all" data-col="pending" class="all never">—</span>
+      </div>
+      <div class="muted small" id="tl-note"></div>
+    </div>
+    <details class="disclosure" id="services" style="margin-top:8px">
+      <summary>Services</summary>
+      <div id="procs" style="margin-top:6px"><div class="muted small" id="procs-empty">nothing running</div></div>
+      <div id="logbox" hidden><div class="row" style="margin-bottom:6px"><span class="muted small" id="logtitle"></span><span class="spacer"></span><button class="btn small quiet" id="logclose">close</button></div><pre class="code" id="logtext"></pre></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Models</h2><span class="sub">local models run on this Mac and cost nothing; Azure models need a key in Settings</span></div>
+    <div class="setting">
+      <div><div class="label">Writer</div><div class="hint">turns each closed slide into wiki pages while you capture</div></div>
+      <div class="control"><select class="select" id="sel-writer"></select></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Press</div><div class="hint">answers a press: reads the wiki, composes the card. GPT-5 nano answers in about 10 s for a fraction of a cent; a local model takes 2–5 minutes on this Mac and finds less</div></div>
+      <div class="control"><select class="select" id="sel-press"></select></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Fallback</div><div class="hint">tried when the press model fails or is slow</div></div>
+      <div class="control"><select class="select" id="sel-fallback"></select></div>
+    </div>
+    <div class="hint small muted" id="models-note" style="margin-top:8px"></div>
+    <div id="pulls" class="stack" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Permissions</h2><span class="sub">macOS asks once per app; a rebuild with another signature asks again</span></div>
+    <div class="perm"><span class="pill" id="perm-screen"></span><span>Screen recording</span><span class="spacer"></span><button class="btn small" id="perm-screen-btn">Open System Settings</button></div>
+    <div class="perm"><span class="pill" id="perm-mic"></span><span>Microphone</span><span class="spacer"></span><button class="btn small" id="perm-mic-btn">Allow</button></div>
+  </div>
+</section>
+
+<div id="kiosk-blank" class="card" hidden><div class="head"><h2 id="kiosk-title">Assistant</h2><span class="sub" id="kiosk-sub">help comes as a card on your screen; there is nothing to do here</span></div>
+  <div id="kiosk-press" hidden>
+    <button id="press-big" class="press-big" type="button" aria-label="Press"><span id="press-big-label">Press</span></button>
+    <p class="press-hint">Press when you want help.</p>
+  </div>
+</div>
+
+<!-- ================= CHAT (study mode) ================= -->
+<section class="view" id="view-chat">
+  <div class="card">
+    <div class="head"><h2>Chat</h2><span class="sub">type what you need; it knows what was said and seen</span></div>
+    <div id="chat-log" class="chat-log"><div class="placeholder">nothing yet</div></div>
+    <div class="row" style="margin-top:12px">
+      <input id="chat-input" class="input" type="text" placeholder="write a message" style="flex:1" autocomplete="off">
+      <button id="chat-send" class="btn primary">Send</button>
+    </div>
+    <div class="muted small" id="chat-state" style="margin-top:6px;min-height:16px"></div>
+  </div>
+</section>
+<style>
+  .chat-log { display: flex; flex-direction: column; gap: 10px; max-height: 520px; overflow-y: auto; padding: 2px; }
+  .chat-log .msg { max-width: 88%; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+  .chat-log .msg.me { align-self: flex-end; background: var(--surface-2); }
+  .chat-log .msg.it { align-self: flex-start; }
+  .chat-log .msg.it.plain { color: var(--muted); }
+</style>
+
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="view-settings">
+  <div class="card">
+    <div class="head"><h2>Study mode</h2><span class="sub">the tools of the user study; off changes nothing</span></div>
+    <div class="setting">
+      <div><div class="label">Study mode</div><div class="hint" id="h-study">off: the app works as it always has</div></div>
+      <div class="control"><button id="sw-study"></button></div>
+    </div>
+    <div id="study-tools" hidden>
+      <div class="setting">
+        <div><div class="label">Participant</div><div class="hint">an anonymous id, written on every line of the interaction log</div></div>
+        <div class="control"><input id="study-participant" class="input" type="text" placeholder="p01" style="width:120px"></div>
+      </div>
+      <div class="setting">
+        <div><div class="label">Tool</div><div class="hint" id="h-study-tool"></div></div>
+        <div class="control"><select id="study-condition" class="select"><option value="press">Press — the key, as always</option><option value="chat">Chat — typed, no key, no banner</option><option value="proactive">Proactive — cards offered without a key</option></select></div>
+      </div>
+      <div class="setting">
+        <div><div class="label">Hotkeys</div><div class="hint">⌃⌥1 ⌃⌥2 ⌃⌥3 start task T1, T2, T3 (ending the one before) · ⌃⌥0 ends it · ⌃⌥H holds or releases unasked cards</div></div>
+        <div class="control"></div>
+      </div>
+      <div class="setting">
+        <div><div class="label">Persona</div><div class="hint">the name the participant goes by in the calls; unasked cards only for what that person took on</div></div>
+        <div class="control"><input id="study-persona" class="input" type="text" placeholder="Leonardo" style="width:140px"></div>
+      </div>
+      <div class="setting">
+        <div><div class="label">Wizard of Oz</div><div class="hint" id="h-wizard">phase 1: a second researcher answers from the control page; no model, no capture</div></div>
+        <div class="control"><button id="sw-wizard"></button></div>
+      </div>
+      <div class="setting" id="wizard-url-row" hidden>
+        <div><div class="label">Control page</div><div class="hint" id="h-wizard-url">—</div></div>
+        <div class="control"><button class="btn small" id="wizard-copy">Copy link</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Press</h2><span class="sub">works in any window; proninv stays in the menu bar</span></div>
+    <div class="setting">
+      <div><div class="label">Hotkey</div><div class="hint" id="h-hotkey">click, then press the combination you want</div></div>
+      <div class="control"><button class="btn small" id="hotkey">—</button><button class="btn small" id="hotkey-off">Off</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Help offered unasked</h2><span class="sub">a card can come without a press, when something worth one is said</span></div>
+    <div class="setting">
+      <div><div class="label">Offer help unasked</div><div class="hint" id="h-proactive">off: help comes only when you press</div></div>
+      <div class="control"><button id="sw-proactive"></button></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Your name</div><div class="hint">so a task someone else took on is not offered to you</div></div>
+      <div class="control"><input id="proactive-name" class="input" type="text" placeholder="your first name" style="width:140px"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Appearance</h2></div>
+    <div class="setting">
+      <div><div class="label">Theme</div><div class="hint">the window and the banner</div></div>
+      <div class="control"><select id="theme" class="select"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option><option value="futuristic">Futuristic</option></select></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Memory</h2><span class="sub">presses read screenpipe for the last day and the wiki for everything older</span></div>
+    <div class="setting">
+      <div><div class="label">Freshness</div><div class="hint">how soon a closed slide reaches the wiki; a press always pauses the writer</div></div>
+      <div class="control"><select id="freshness" class="select"><option value="nightly">Nightly — one write at 03:00 (cheapest)</option><option value="idle">When idle — 10 at a time while you are away from the Mac</option><option value="hourly">Within the hour — when nothing is being captured</option><option value="live">Live — as slides close</option></select></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Spent</div><div class="hint" id="h-spend">read from the ledger, not estimated</div></div>
+      <div class="control"><span class="mono" id="spend"></span></div>
+    </div>
+    <div class="setting">
+      <div><div class="label">Keep raw capture for</div><div class="hint">frames and audio on disk; the wiki keeps what matters</div></div>
+      <div class="control"><input id="retention" class="input" type="number" min="1" max="365" style="width:80px"> <span class="muted">days</span></div>
+    </div>
+    <div class="setting" style="grid-template-columns:1fr">
+      <div><div class="label">Never capture</div><div class="hint">apps whose windows are never read: password managers by default. An app name (part of one is enough), or App::Title for one window</div></div>
+      <div class="control" style="margin-top:6px"><input id="excl-add" class="input" type="text" placeholder="app name" style="width:220px"> <button class="btn small" id="excl-add-btn">Add</button></div>
+      <div id="excl-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+    </div>
+    <style>#excl-list .pill { min-width: 0; } #excl-list .pill button { background: none; border: 0; padding: 0 0 0 2px; color: inherit; cursor: pointer; font: inherit; line-height: 1; }</style>
+    <div class="setting">
+      <div><div class="label">Files</div><div class="hint" id="h-dirs"></div></div>
+      <div class="control"><button class="btn small" id="open-logs">Open logs folder</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>Cloud</h2><span class="sub">stored in credentials.env on this Mac, mode 0600, never in the bundle</span></div>
+    <div class="stack">
+      <div class="row"><span class="muted" style="min-width:90px">Azure key</span><input id="az-key" class="input" type="password" placeholder="paste to replace"></div>
+      <div class="row"><span class="muted" style="min-width:90px">Endpoint</span><input id="az-base" class="input" type="text" placeholder="https://<resource>.openai.azure.com"></div>
+      <div class="row"><span class="muted" style="min-width:90px">API version</span><input id="az-ver" class="input" type="text" placeholder="2025-01-01-preview"></div>
+      <div class="row"><button id="az-save" class="btn">Save</button><button id="az-clear" class="btn quiet">Clear</button><span class="muted small" id="az-state"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h2>About</h2></div>
+    <div class="about" id="about"></div>
+  </div>
+</section>
+</main>
+
+<script src="card.js"></script>
+<script src="adapters/index.js"></script>
+<script src="components.js"></script>
+<script>
+const { invoke } = window.__TAURI__.core;
+const plog = (m) => { try { invoke('log_line', { line: `window: ${m}` }); } catch (e) {} };
+window.onerror = (m, src, line, col, err) => plog(`${m} @${src}:${line}:${col} ${err && err.stack ? err.stack : ''}`);
+window.onunhandledrejection = (e) => plog(`unhandled: ${e.reason && e.reason.stack ? e.reason.stack : e.reason}`);
+const { listen } = window.__TAURI__.event;
+const { Switch, fillSelect, pill, toast, highlight, esc, phaseView, setText, setHTML, setClass, setAttr, setValue, mergeSettings } = window.UI;
+const $ = (id) => document.getElementById(id);
+
+const WRITERS = [
+  { id: 'ollama_chat/gemma3:4b', label: 'Gemma 3 4B — keeps the most facts, fits beside capture' },
+  { id: 'ollama_chat/llama3.2:3b', label: 'Llama 3.2 3B — fastest, looser pages' },
+  { id: 'ollama_chat/qwen3:8b', label: 'Qwen3 8B — close to the cloud writer, needs 16 GB' },
+];
+const HINTS = { 'h-screen': 'the slides and windows in front of you, read as text', 'h-mic': 'what is said in the room, transcribed on this Mac', 'h-sys': 'what the Mac plays: a call, a lecture video' };
+
+// The Microphone hint says which device is actually streaming, from
+// screenpipe's own GET /audio/device/status: a pinned microphone that was
+// unplugged is replaced by the system default without a word otherwise.
+// It also says what a flip costs, which depends on whether a stopped device
+// really lets go of the microphone (README: "Does a stopped device let go").
+function audioStatusList() { return (status && Array.isArray(status.audio_status)) ? status.audio_status : []; }
+function runningInput() { const d = audioStatusList().find((x) => x.is_running && /\(input\)$/.test(x.name)); return d ? d.name.replace(/\s*\(input\)$/, '') : null; }
+function micHint() {
+  if (!settings.capture.audio_mic) return HINTS['h-mic'];
+  const chosen = (settings.capture.mic_device || '').trim();
+  const live = runningInput();
+  const cost = status && status.audio_hot_toggle === false ? ' · turning all audio off restarts capture (a few seconds); switching between microphone and system audio is instant' : '';
+  if (!live) return HINTS['h-mic'] + cost;
+  if (chosen && live !== chosen) return `${chosen} is not available: recording from ${live} instead${cost}`;
+  return `recording from ${live}${cost}`;
+}
+function hintText(id) { return id === 'h-mic' ? micHint() : HINTS[id]; }
+
+// `settings` is the page's own object; the server's copy is merged into it
+// on every refresh, except the sections with a write in flight
+// (`pendingWrites`), which the answer of that write will settle.
+let settings = null, status = null, procs = [];
+const pendingWrites = new Set();
+async function writing(sections, fn) {
+  sections.forEach((k) => pendingWrites.add(k));
+  try { return await fn(); }
+  finally { sections.forEach((k) => pendingWrites.delete(k)); }
+}
+const visible = () => document.visibilityState === 'visible';
+
+// ---- navigation ----
+const currentView = () => { const b = document.querySelector('#nav button.on'); return b ? b.dataset.view : 'home'; };
+document.querySelectorAll('#nav button').forEach((b) => (b.onclick = () => {
+  document.querySelectorAll('#nav button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'view-' + b.dataset.view));
+  try { localStorage.setItem('view', b.dataset.view); } catch (e) {}
+}));
+try { const v = localStorage.getItem('view'); if (v) document.querySelector(`#nav button[data-view=${v}]`).click(); } catch (e) {}
+
+// ---- switches ----
+const sw = {
+  screen: Switch($('sw-screen'), { onChange: (on) => flipCapture('screen', on) }),
+  mic: Switch($('sw-mic'), { onChange: (on) => flipCapture('audio_mic', on) }),
+  sys: Switch($('sw-sys'), { onChange: (on) => flipCapture('audio_system', on) }),
+  write: Switch($('sw-write'), { onChange: (on) => writing(['memory'], async () => { procs = await invoke('set_writing', { on }); settings.memory.writing = on; paint(); }) }),
+  study: Switch($('sw-study'), { onChange: (on) => writing(['study'], async () => { settings.study = settings.study || { participant: '', condition: 'press' }; settings.study.enabled = on; await invoke('settings_set', { settings }); paint(); }) }),
+  proactive: Switch($('sw-proactive'), { onChange: (on) => writing(['proactive'], async () => { settings.proactive = settings.proactive || { enabled: false, name: '' }; settings.proactive.enabled = on; try { await invoke('settings_set', { settings }); toast(on ? 'help offered unasked: on' : 'help offered unasked: off'); } catch (e) { toast(String(e), 'err'); } paintProactive(); }) }),
+  wizard: Switch($('sw-wizard'), { onChange: (on) => writing(['study'], async () => { settings.study.wizard = on; await invoke('settings_set', { settings }); paint(true); }) }),
+};
+async function flipCapture(part, on) {
+  if (on && part === 'screen') {
+    const p = await invoke('permission_check', { what: 'screen' });
+    if (p === 'denied') { toast('Screen recording is not allowed for proninv yet: allow it in System Settings, then flip the switch again.', 'err'); await invoke('permission_request', { what: 'screen' }); return false; }
+  }
+  // System audio needs the microphone grant too: screenpipe asks for it
+  // whenever audio is enabled at all, not only for an input device
+  // (2026-09-22: System audio was the one switch with no gate, and turning it
+  // on without the grant left screenpipe waiting two minutes for a prompt
+  // nobody saw).
+  if (on && (part === 'audio_mic' || part === 'audio_system')) {
+    const p = await invoke('permission_check', { what: 'microphone' });
+    if (p !== 'granted') { const r = await invoke('permission_request', { what: 'microphone' }); if (r !== 'granted') { toast('Microphone access was not granted.', 'err'); return false; } }
+  }
+  return writing(['capture'], async () => {
+    procs = await invoke('set_capture', { part, on });
+    settings.capture[part] = on;
+    paint();
+  });
+}
+
+// ---- painting ----
+// Every write below compares before touching the DOM, and the whole pass is
+// skipped when nothing it shows has changed (the snapshot key: the settings,
+// the process phases, the parts of the status on the page, the minute).
+function proc(id) { return procs.find((p) => p.id === id); }
+let lastPaintKey = '';
+function paintKey() {
+  return JSON.stringify([
+    settings,
+    procs.map((p) => [p.id, p.phase, p.adopted, p.restarts, (p.hint || '').split('\n')[0]]),
+    status ? [status.assistant, status.activity, status.capture_latest, status.permissions, status.audio_inputs, status.audio_status, status.hotkey_error, status.signals] : null,
+    Math.floor(Date.now() / 60000),
+  ]);
+}
+// Settings › Never capture: the exclusion list as chips, each with its ✕.
+function paintExcluded() {
+  const list = $('excl-list'); if (!list || !settings) return;
+  const apps = settings.capture.excluded_apps || [];
+  list.textContent = '';
+  if (!apps.length) { const m = document.createElement('span'); m.className = 'muted small'; m.textContent = 'nothing excluded — every window is read'; list.appendChild(m); return; }
+  for (const name of apps) {
+    const chip = document.createElement('span'); chip.className = 'pill';
+    chip.appendChild(document.createTextNode(name));
+    const x = document.createElement('button'); x.textContent = '✕'; x.title = `capture ${name} again`;
+    x.onclick = () => setExcluded(apps.filter((a) => a !== name), `${name} will be captured again`);
+    chip.appendChild(x); list.appendChild(chip);
+  }
+}
+function setExcluded(apps, note) {
+  return writing(['capture'], async () => {
+    const prev = settings.capture.excluded_apps;
+    settings.capture.excluded_apps = apps;
+    try { await invoke('settings_set', { settings }); toast(note); }
+    catch (e) { settings.capture.excluded_apps = prev; toast(String(e), 'err'); }
+    paintExcluded();
+  });
+}
+
+function paint(force) {
+  paintExcluded();
+  if (!settings) return;
+  const key = paintKey();
+  if (!force && key === lastPaintKey) return;
+  lastPaintKey = key;
+  sw.screen.set(settings.capture.screen); sw.mic.set(settings.capture.audio_mic); sw.sys.set(settings.capture.audio_system);
+  sw.write.set(settings.memory.writing);
+  const sp = proc('screenpipe');
+  const anyCapture = settings.capture.screen || settings.capture.audio_mic || settings.capture.audio_system;
+  // What is really recording (capture_truth.rs), never the switch: a switch
+  // that is on while its signal delivers nothing is not shown as recording
+  // (2026-09-28: "capturing … microphone" eleven seconds before a sample).
+  const sig = (status && status.signals) || {};
+  const SIG = { screen: 'screen', audio_mic: 'microphone', audio_system: 'system_audio' };
+  const recording = (key) => ((sig[SIG[key]] || {}).state === 'recording');
+  for (const [key, id, hintId] of [['screen', 'p-screen', 'h-screen'], ['audio_mic', 'p-mic', 'h-mic'], ['audio_system', 'p-sys', 'h-sys']]) {
+    const on = settings.capture[key];
+    const v = !on ? { state: '', text: 'off' } : recording(key) ? { state: 'ok', text: 'recording' } : { state: '', text: 'not recording' };
+    pill($(id), v.state, v.text);
+    const h = $(hintId);
+    h.classList.toggle('err', !!(on && sp && sp.phase === 'failed'));
+    h.classList.toggle('warn', !!(on && sp && sp.phase === 'degraded'));
+  }
+  const hintTarget = sp && sp.hint && anyCapture ? (settings.capture.screen ? 'h-screen' : settings.capture.audio_mic ? 'h-mic' : 'h-sys') : null;
+  for (const id of Object.keys(HINTS)) {
+    if (id === hintTarget) {
+      const h = sp.hint.split('\n')[0];
+      const link = '<button class="link" onclick="invoke(\'open_privacy_settings\', {pane: \'screen\'})">Open System Settings</button>';
+      setHTML($(id), h.includes('Open System Settings') ? esc(h).replace('Open System Settings', link) : esc(h) + (h.includes('permission') ? ' — ' + link : ''));
+    } else {
+      setHTML($(id), esc(hintText(id)));
+    }
+  }
+  const mem = proc('memory-api');
+  const writer = WRITERS.find((w) => w.id === settings.writer.model);
+  pill($('p-write'), settings.memory.writing ? phaseView(mem).state : '', settings.memory.writing ? (mem ? phaseView(mem).text : 'off') : 'off');
+  setText($('h-write'), settings.memory.writing ? `closed slides become pages, written by ${writer ? writer.label.split(' — ')[0] : settings.writer.model}` : 'turns are kept for presses; nothing is written to the wiki');
+  paintTimeline(anyCapture);
+  const names = [['screen', 'screen'], ['audio_mic', 'microphone'], ['audio_system', 'system audio']].filter(([k]) => settings.capture[k] && recording(k)).map(([, n]) => n);
+  setText($('capture-sub'), names.length ? 'capturing ' + names.join(', ') : 'nothing is being captured');
+  const worst = procs.some((p) => p.phase === 'failed') ? 'err' : procs.some((p) => p.phase === 'degraded' || p.phase === 'starting') ? 'warn' : procs.some((p) => p.phase === 'running') ? 'on' : '';
+  setClass($('dot'), worst);
+  setText($('topline'), status ? (status.assistant ? 'ready to press' : 'assistant starting…') : '');
+  paintProcs();
+  paintPermissions();
+  // the microphone picker: the input list the app collects anyway; a saved
+  // device that is currently unplugged is kept as an option by fillSelect
+  if (!pendingWrites.has('capture')) {
+    const inputs = (status && status.audio_inputs) || [];
+    const dflt = status && status.audio && status.audio[0];
+    fillSelect($('mic-device'), [{ id: '', label: dflt ? `System default — ${dflt}` : 'System default' }].concat(inputs.map((n) => ({ id: n, label: n }))), settings.capture.mic_device || '');
+  }
+  // models and settings controls: written only when different, never under the cursor
+  fillSelect($('sel-writer'), WRITERS, settings.writer.model);
+  setValue($('retention'), settings.memory.retention_days);
+  if (!pendingWrites.has('memory')) setValue($('freshness'), settings.memory.freshness || 'nightly');
+  const spent = status && status.spend;
+  setText($('spend'), spent ? `$${spent.today.toFixed(3)} today · $${spent.month.toFixed(2)} this month` : '—');
+  setText($('h-spend'), spent && spent.calls_today
+    ? `${spent.calls_today} call${spent.calls_today === 1 ? '' : 's'} today, ${spent.cached_pct_today}% of what was sent served from the model's cache`
+    : 'read from the ledger, not estimated');
+  const wr = status && status.activity && status.activity.writer;
+  setText($('h-writer'), wr ? `${wr.queued} episode${wr.queued === 1 ? '' : 's'} waiting · ${wr.state}${wr.next_write_at ? ` · next write ${hhmm(wr.next_write_at)}` : ''}` : 'everything waiting goes into the wiki at once');
+  const hk = (settings.hotkeys && settings.hotkeys.press) || '';
+  if (!capturing) setText($('hotkey'), hotkeyLabel(hk));
+  setText($('h-hotkey'), (status && status.hotkey_error)
+    ? status.hotkey_error
+    : (hk ? 'presses from any window · click to change' : 'off — click to set a combination'));
+  paintStudy(); paintProactive();
+  setValue($('theme'), settings.ui.theme || 'light');
+  applyTheme(settings.ui.theme);
+}
+function applyTheme(t) {
+  t = ['light', 'dark', 'system', 'futuristic'].includes(t) ? t : 'light';
+  if (document.documentElement.dataset.theme !== t) document.documentElement.dataset.theme = t;
+}
+
+// The services list: one row per process id, made once and updated in
+// place (pill, hint), removed when the process is gone; the Logs and
+// Restart buttons are handled by one listener on the list, so a click
+// never lands on a node a repaint just replaced.
+const procRows = new Map();
+function paintProcs() {
+  const box = $('procs');
+  const seen = new Set();
+  procs.forEach((p, i) => {
+    seen.add(p.id);
+    let row = procRows.get(p.id);
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'proc';
+      row.dataset.id = p.id;
+      row.innerHTML = `<span class="pid"></span><span class="pill"><i></i></span><span class="hint"></span><span class="row"><button class="btn small quiet" data-logs="${esc(p.id)}">Logs</button><button class="btn small quiet" data-restart="${esc(p.id)}">Restart</button></span>`;
+      setText(row.firstChild, p.id);
+      procRows.set(p.id, row);
+    }
+    const v = phaseView(p);
+    pill(row.children[1], v.state, v.text);
+    const hint = (p.hint || '').split('\n')[0] + (p.restarts ? ` · ${p.restarts} restart${p.restarts > 1 ? 's' : ''}` : '');
+    setText(row.children[2], hint);
+    setAttr(row.children[2], 'title', hint || null);
+    if (box.children[i] !== row) box.insertBefore(row, box.children[i] || null);
+  });
+  for (const [id, row] of [...procRows]) if (!seen.has(id)) { row.remove(); procRows.delete(id); }
+  const empty = $('procs-empty');
+  if (empty.hidden !== procs.length > 0) empty.hidden = procs.length > 0;
+  if (procs.length === 0 && box.lastChild !== empty) box.appendChild(empty);
+}
+$('procs').addEventListener('click', (e) => {
+  const logs = e.target.closest('[data-logs]');
+  if (logs) return showLogs(logs.dataset.logs);
+  const restart = e.target.closest('[data-restart]');
+  if (restart) restartProc(restart.dataset.restart);
+});
+async function restartProc(id) {
+  try { procs = await invoke('process_restart', { id }); paint(); } catch (e) { toast(String(e), 'err'); }
+}
+
+// When each kind of capture was last seen (screenpipe), last reached
+// memory-api, last written into the wiki, and how much sits in the open
+// episode. Times are shown as HH:MM; a "written" older than the newest
+// capture by more than 15 minutes is marked. The cells are fixed nodes,
+// written in place; the block keeps its height when there is nothing yet.
+const hhmm = (iso) => { if (!iso) return null; const d = new Date(iso); return isNaN(d) ? null : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }); };
+const ago = (iso) => { if (!iso) return ''; const m = Math.round((Date.now() - new Date(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ${m % 60} min ago`; };
+const tlCell = (kind, col) => document.querySelector(`#timeline [data-kind="${kind}"][data-col="${col}"]`);
+function setCell(el, html, title, cls) {
+  const all = el.classList.contains('all') ? 'all ' : '';
+  setClass(el, all + (cls || ''));
+  setHTML(el, html);
+  setAttr(el, 'title', title || null);
+}
+function paintTimeline(anyCapture) {
+  const act = status && status.activity && status.activity.kinds ? status.activity : null;
+  const latest = (status && status.capture_latest) || {};
+  const time = (iso) => iso ? [esc(hhmm(iso)), `${iso} · ${ago(iso)}`, ''] : ['—', null, 'never'];
+  for (const kind of ['screen', 'mic', 'system', 'all']) {
+    const k = act ? (kind === 'all' ? act.all : act.kinds[kind] || {}) : {};
+    const captured = kind === 'all' ? [latest.screen, latest.mic, latest.system, k.captured].filter(Boolean).sort().pop() : (latest[kind] || k.captured);
+    const written = k.written, upto = k.written_upto;
+    const stale = captured && upto && (new Date(captured) - new Date(upto)) > 15 * 60000;
+    const pend = k.pending || {};
+    setCell(tlCell(kind, 'captured'), ...time(captured));
+    setCell(tlCell(kind, 'received'), ...time(k.received));
+    if (written) setCell(tlCell(kind, 'written'), `${esc(hhmm(written))}${upto ? ` <span class="muted">(up to ${esc(hhmm(upto))})</span>` : ''}`, `written ${ago(written)}; covers captures up to ${hhmm(upto) || '?'}`, stale ? 'stale' : '');
+    else setCell(tlCell(kind, 'written'), '—', null, 'never');
+    if (pend.count) setCell(tlCell(kind, 'pending'), `${pend.count} turn${pend.count > 1 ? 's' : ''} since ${esc(hhmm(pend.oldest))}`, `oldest ${hhmm(pend.oldest)}`, '');
+    else setCell(tlCell(kind, 'pending'), '—', null, 'never');
+  }
+  const n = act ? act.all.episodes_written : 0;
+  const hasAny = act && (act.all.captured || act.all.written || latest.screen || latest.mic || latest.system);
+  const w = act && act.writer;
+  const writerNote = w ? `writer: ${w.mode}${w.state === 'paused' ? ' · paused for a press' : ''} · ${w.queued} episode${w.queued === 1 ? '' : 's'} queued${w.next_write_at ? ` · next write ${hhmm(w.next_write_at)}` : ''}${w.next_special_at ? ` · overview refresh ${hhmm(w.next_special_at)}` : ''}` : '';
+  setText($('tl-note'), act ? `${writerNote ? writerNote + ' · ' : ''}${n} episode${n === 1 ? '' : 's'} written here · captured = newest capture screenpipe holds; reached memory = when the last turn arrived; written = when the wiki last changed and the newest capture it covers; waiting = the open episode, closed when the slide changes or after 5 min of silence, then queued for the writer` : anyCapture || hasAny ? 'memory-api is not answering yet' : 'nothing captured yet: turn a capture on above');
+}
+async function showLogs(id) {
+  const lines = await invoke('process_logs', { id, lines: 200 });
+  setText($('logtitle'), `${id} — last ${lines.length} lines`);
+  setText($('logtext'), lines.join('\n') || '(empty)');
+  $('logbox').hidden = false;
+  $('logtext').scrollTop = $('logtext').scrollHeight;
+}
+$('logclose').onclick = () => { $('logbox').hidden = true; };
+
+// ---- models ----
+const pulling = {};
+let modelsLoading = false, modelsTimer = null;
+async function loadModels() {
+  if (modelsLoading || !settings || Object.keys(pulling).length) return; // a pull rewrites its own row; leave the list alone meanwhile
+  modelsLoading = true;
+  try {
+    let choices = [];
+    try { choices = await invoke('model_choices'); } catch (e) { choices = []; }
+    fillSelect($('sel-press'), choices, settings.press.model);
+    fillSelect($('sel-fallback'), choices, settings.press.fallback, { none: 'none' });
+    const missing = choices.filter((c) => c.local && !c.available);
+    const ram = status ? status.ram_gb : 0;
+    const advice = ram && ram < 16 ? `${ram} GB of memory: Gemma 3 4B and Llama 3.2 3B leave room for capture; Qwen3 8B will swap.` : ram ? `${ram} GB of memory: every local model fits; one is loaded at a time and unloads after 10 minutes idle.` : '';
+    setText($('models-note'), advice);
+    setHTML($('pulls'), missing.map((c) => `<div class="row" data-pull="${esc(c.id)}"><span class="muted small">${esc(c.label)} is not installed</span><span class="spacer"></span><button class="btn small" data-dl="${esc(c.id)}">Download</button></div>`).join(''));
+  } finally { modelsLoading = false; }
+}
+function modelsPoll() {
+  clearTimeout(modelsTimer);
+  if (!visible()) return;
+  modelsTimer = setTimeout(async () => { await loadModels(); modelsPoll(); }, 30000);
+}
+$('pulls').addEventListener('click', (e) => { const b = e.target.closest('[data-dl]'); if (b) startPull(b.dataset.dl); });
+async function startPull(id) {
+  const tag = id.replace(/^ollama(_chat)?\//, '');
+  const row = document.querySelector(`[data-pull="${id}"]`);
+  row.innerHTML = `<span class="muted small" id="pull-status">${esc(tag)}: starting…</span><span class="spacer"></span><div class="progress" style="width:140px"><i style="width:0"></i></div><button class="btn small quiet" id="pull-cancel">Cancel</button>`;
+  row.querySelector('#pull-cancel').onclick = () => invoke('ollama_cancel_pull');
+  pulling[tag] = row;
+  try { await invoke('ollama_pull', { name: tag }); toast(`${tag} installed`); }
+  catch (e) { toast(String(e), 'err'); }
+  delete pulling[tag];
+  setHTML($('pulls'), ''); // the rows are rebuilt from the new list
+  await loadModels();
+}
+listen('proninv://pull', (ev) => {
+  const p = ev.payload, row = pulling[p.name]; if (!row) return;
+  const pct = p.total ? Math.round((p.completed / p.total) * 100) : 0;
+  const st = row.querySelector('#pull-status'); if (st) st.textContent = `${p.name}: ${p.error || p.status}${p.total ? ` · ${pct}% of ${(p.total / 1e9).toFixed(1)} GB` : ''}`;
+  const bar = row.querySelector('.progress > i'); if (bar) bar.style.width = pct + '%';
+});
+for (const id of ['sel-writer', 'sel-press', 'sel-fallback']) {
+  $(id).onchange = () => writing(['writer', 'press'], async () => {
+    const prev = { writer: settings.writer.model, press: settings.press.model, fallback: settings.press.fallback };
+    try {
+      procs = await invoke('set_models', { writer: $('sel-writer').value, press: $('sel-press').value, fallback: $('sel-fallback').value });
+      settings.writer.model = $('sel-writer').value; settings.press.model = $('sel-press').value; settings.press.fallback = $('sel-fallback').value;
+      toast('models updated; the services restart with them');
+    } catch (e) { toast(String(e), 'err'); $('sel-writer').value = prev.writer; $('sel-press').value = prev.press; $('sel-fallback').value = prev.fallback; }
+    paint();
+  });
+}
+
+// The Permissions card reads the cached status, which the app's refresher
+// keeps in step (2026-09-22: this used to run once at boot, so a grant given
+// after launch left "denied" on the card until the window was reopened).
+function paintPermissions() {
+  const p = (status && status.permissions) || {};
+  for (const [what, id, btn] of [['screen', 'perm-screen', 'perm-screen-btn'], ['microphone', 'perm-mic', 'perm-mic-btn']]) {
+    const v = p[what] || 'unknown';
+    pill($(id), v === 'granted' ? 'ok' : v === 'denied' ? 'err' : '', v);
+    if ($(btn).hidden !== (v === 'granted')) $(btn).hidden = v === 'granted';
+  }
+}
+$('perm-screen-btn').onclick = () => invoke('open_privacy_settings', { pane: 'screen' });
+$('perm-mic-btn').onclick = async () => { try { await invoke('permission_request', { what: 'microphone' }); } catch (e) {} refresh(); };
+
+// ---- the status loop ----
+// `status` is a cache read in the app (no I/O), so it is cheap to ask every
+// two seconds. One refresh at a time, chained with setTimeout (a slow
+// answer never piles up), paused while the window is hidden.
+const REFRESH_MS = 2000;
+let refreshing = false, refreshTimer = null, aboutBuilt = false;
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const st = await invoke('status');
+    status = st; procs = st.processes;
+    if (!settings) settings = st.settings; else mergeSettings(settings, st.settings, pendingWrites);
+    setText($('h-dirs'), st.support_dir);
+    if (!aboutBuilt) {
+      aboutBuilt = true;
+      $('about').innerHTML = [['bundle', st.runtime.bundled ? 'self-contained' : 'development (repository binaries)'], ['screenpipe', st.runtime.screenpipe || '—'], ['ollama', st.runtime.ollama || '—'], ['python', st.runtime.python || '—'], ['models', st.runtime.models_bundled ? 'in the bundle' : 'not bundled'], ['memory', st.memory_dir], ['licences', 'Contents/Resources/licenses in the app']].map(([k, v]) => `<b>${esc(k)}</b><span>${esc(v)}</span>`).join('');
+    }
+    paint();
+  } catch (e) { setText($('topline'), String(e)); plog(`refresh failed: ${e && e.stack ? e.stack : e}`); }
+  finally { refreshing = false; }
+}
+function refreshPoll() {
+  clearTimeout(refreshTimer);
+  if (!visible()) return;
+  refreshTimer = setTimeout(async () => { await refresh(); refreshPoll(); }, REFRESH_MS);
+}
+document.addEventListener('visibilitychange', () => {
+  if (visible()) { refresh().then(refreshPoll); modelsPoll(); }
+  else { clearTimeout(refreshTimer); clearTimeout(modelsTimer); }
+});
+listen('proninv://state', (ev) => { procs = ev.payload; paint(); });
+listen('proninv://signals', (ev) => { if (status) { status.signals = ev.payload; paint(); } });
+listen('proninv://settings', (ev) => { if (settings && ev.payload) { mergeSettings(settings, ev.payload, pendingWrites); paint(); } });
+// the tray's "Settings…" opens that view
+const showView = (v) => { const b = document.querySelector(`#nav button[data-view=${v}]`); if (b) b.click(); };
+listen('proninv://view', (ev) => showView(ev.payload));
+// A press from the key, the tray or the banner shows on this page
+// too (2026-09-27); the page's own button already sets the same slot.
+invoke('pending_view').then((v) => { if (v) showView(v); }).catch(() => {});
+
+// ---- help offered unasked (2026-10-27): the everyday switch for the proactive loop ----
+function paintProactive() {
+  const pr = (settings && settings.proactive) || { enabled: false, name: '' };
+  const study = !!(settings && settings.study && settings.study.enabled);
+  sw.proactive.set(!!pr.enabled);
+  setText($('h-proactive'), study ? 'study mode is on: the study decides' : (pr.enabled ? 'on: a card can come when a commitment or a forgotten detail is heard' : 'off: help comes only when you press'));
+  if (document.activeElement !== $('proactive-name')) setValue($('proactive-name'), pr.name || '');
+}
+$('proactive-name').onchange = () => writing(['proactive'], async () => { settings.proactive = settings.proactive || { enabled: false, name: '' }; settings.proactive.name = $('proactive-name').value.trim(); try { await invoke('settings_set', { settings }); toast(`name: ${settings.proactive.name || 'none'}`); } catch (e) { toast(String(e), 'err'); } paintProactive(); });
+
+// ---- study mode (2026-10-05): one switch; off leaves the window as it was ----
+const STUDY_HINT = { press: 'the participant presses the key; cards come to the banner', chat: 'the participant types in the Chat view; the key and the banner are off', proactive: 'cards are offered on their own when something worth one is heard; the key is off' };
+function paintStudy() {
+  const st = (settings && settings.study) || { enabled: false, participant: '', condition: 'press' };
+  sw.study.set(st.enabled);
+  $('study-tools').hidden = !st.enabled;
+  // The Chat tab is there whenever study mode is on, whichever tool is selected.
+  $('nav-chat').hidden = !st.enabled;
+  // A kiosk session (the study runner, 2026-10-12): the participant sees the
+  // Chat tab under the name the runner gave it, and nothing else of the app.
+  const kiosk = !!(st.enabled && st.kiosk);
+  document.querySelector('#nav button[data-view=home]').hidden = kiosk;
+  document.querySelector('#nav button[data-view=settings]').hidden = kiosk;
+  // In a kiosk the chat exists only in the ask mode: a participant in press
+  // or proactive mode must not have a second way in.
+  if (kiosk && st.condition !== 'chat') $('nav-chat').hidden = true;
+  setText($('nav-chat'), (st.label || '').trim() || 'Chat');
+  $('kiosk-blank').hidden = !(kiosk && st.condition !== 'chat');
+  setText($('kiosk-title'), (st.label || '').trim() || 'Assistant');
+  // The Press button (2026-10-14): the press condition's way in, for a
+  // participant who clicks -- on Zoom remote control, a chord may never arrive.
+  $('kiosk-press').hidden = !(kiosk && st.condition === 'press');
+  setText($('kiosk-sub'), kiosk && st.condition === 'press' ? 'the answer comes as a card on your screen' : 'help comes as a card on your screen; there is nothing to do here');
+  if (kiosk && st.condition === 'chat' && currentView() !== 'chat') document.querySelector('#nav button[data-view=chat]').click();
+  if (kiosk && st.condition !== 'chat') document.querySelectorAll('.view').forEach((v) => v.classList.remove('on'));
+  setText($('h-study'), st.enabled ? `on · interaction log and card text only (no speech) · ${st.participant || 'no participant id'}` : 'off: the app works as it always has');
+  if (document.activeElement !== $('study-participant')) setValue($('study-participant'), st.participant || '');
+  if (document.activeElement !== $('study-persona')) setValue($('study-persona'), st.persona || '');
+  setValue($('study-condition'), st.condition || 'press');
+  setText($('h-study-tool'), (STUDY_HINT[st.condition] || '') + (st.wizard ? ' — answered by the wizard' : ''));
+  sw.wizard.set(!!st.wizard);
+  $('wizard-url-row').hidden = !st.wizard;
+  if (st.wizard) invoke('study_wizard_url').then((u) => setText($('h-wizard-url'), u || 'the token is being minted…')).catch(() => {});
+  // Study mode switched off while on the Chat view: back to Home.
+  if ($('nav-chat').hidden && currentView() === 'chat') document.querySelector('#nav button[data-view=home]').click();
+}
+// the press is one key, nothing spoken (2026-10-19): the button never says it listens
+$('press-big').onclick = () => {
+  setPressBig(true, 'thinking…');
+  invoke('press_now').catch((e) => { setPressBig(false); toast(String(e), 'err'); });
+  // a press set aside or answered at once may finish before its events land
+  // (2026-10-21, p02: the button stayed on "thinking…"): look again shortly
+  [1500, 4000].forEach((ms) => setTimeout(syncPressBig, ms));
+};
+// What the app says now, not the order its messages arrived in.
+function syncPressBig() {
+  invoke('press_state').then((st) => setPressBig(!!(st && st.pressing), 'thinking…')).catch(() => {});
+}
+function setPressBig(on, label) {
+  const b = $('press-big');
+  b.classList.toggle('on', !!on);
+  b.disabled = !!on;
+  setText($('press-big-label'), on ? (label || 'thinking…') : 'Press');
+}
+listen('proninv://press', (ev) => {
+  const p = ev.payload || {};
+  if (!p.pressing) { setPressBig(false); return; }
+  syncPressBig();
+});
+$('wizard-copy').onclick = async () => { try { const u = await invoke('study_wizard_url'); await navigator.clipboard.writeText(u); toast('link copied'); } catch (e) { toast(String(e), 'err'); } };
+$('study-persona').onchange = () => writing(['study'], async () => { settings.study.persona = $('study-persona').value.trim(); try { await invoke('settings_set', { settings }); toast(`persona: ${settings.study.persona || 'none'}`); } catch (e) { toast(String(e), 'err'); } paint(); });
+$('study-participant').onchange = () => writing(['study'], async () => { settings.study.participant = $('study-participant').value.trim(); try { await invoke('settings_set', { settings }); toast(`participant: ${settings.study.participant || 'none'}`); } catch (e) { toast(String(e), 'err'); } paint(); });
+$('study-condition').onchange = () => writing(['study'], async () => { settings.study.condition = $('study-condition').value; try { await invoke('settings_set', { settings }); toast(`tool: ${settings.study.condition}`); } catch (e) { toast(String(e), 'err'); } paint(); if (settings.study.condition === 'chat') document.querySelector('#nav button[data-view=chat]').click(); });
+
+// The chat tool: a typed message to the same assistant a press reaches.
+function chatBubble(cls) { const log = $('chat-log'); const ph = log.querySelector('.placeholder'); if (ph) ph.remove(); const el = document.createElement('div'); el.className = 'msg ' + cls; log.appendChild(el); log.scrollTop = log.scrollHeight; return el; }
+async function chatSend() {
+  const text = $('chat-input').value.trim();
+  if (!text || $('chat-send').disabled) return;
+  chatBubble('me').textContent = text;
+  $('chat-input').value = '';
+  $('chat-send').disabled = true;
+  $('chat-state').textContent = 'thinking…';
+  const started = performance.now();
+  try {
+    const r = await invoke('chat', { args: { message: text, rules: null } });
+    const resp = r.response || {};
+    if (resp.card) {
+      // An answer replaces the card it revises: the last card bubble is the live one.
+      document.querySelectorAll('#chat-log .msg.it.live').forEach((el) => { el.classList.remove('live'); el.querySelectorAll('button, input, textarea').forEach((x) => { x.disabled = true; }); });
+      const el = chatBubble('it live');
+      // no per-card ratings (2026-10-19): the questionnaires come after the block
+      CardUI.render(el, resp, { onDecided: () => { el.classList.remove('live'); } });
+    } else {
+      chatBubble('it plain').textContent = resp.plain || (resp.trace && resp.trace.reason) || 'No answer for that';
+    }
+    $('chat-state').textContent = `${((performance.now() - started) / 1000).toFixed(1)} s`;
+  } catch (e) { chatBubble('it plain').textContent = String(e); $('chat-state').textContent = 'failed'; }
+  finally { $('chat-send').disabled = false; $('chat-input').focus(); $('chat-log').scrollTop = $('chat-log').scrollHeight; }
+}
+$('chat-send').onclick = chatSend;
+$('chat-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); chatSend(); } };
+
+
+// ---- settings ----
+// ---- the press hotkey ----
+// Captured, not typed: the user presses what they want and we record it.
+// Anything unregisterable is refused by the app, which puts the working
+// combination back, so a bad choice can never leave them without a press
+// (2026-09-23).
+const HOTKEY_KEYS = {
+  Space: 'Space', Enter: 'Enter', Tab: 'Tab', Backspace: 'Backspace', Delete: 'Delete',
+  ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right',
+  Comma: 'Comma', Period: 'Period', Slash: 'Slash', Semicolon: 'Semicolon', Quote: 'Quote',
+  BracketLeft: 'BracketLeft', BracketRight: 'BracketRight', Backslash: 'Backslash',
+  Minus: 'Minus', Equal: 'Equal', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown',
+};
+function hotkeyKey(code) {
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  if (/^F([1-9]|1[0-9]|2[0-4])$/.test(code)) return code;
+  return HOTKEY_KEYS[code] || null;
+}
+// What macOS calls these keys, so the button reads like every other app.
+function hotkeyLabel(accel) {
+  if (!accel) return 'Off';
+  const sym = { Control: '\u2303', Alt: '\u2325', Shift: '\u21e7', Super: '\u2318' };
+  const parts = accel.split('+');
+  const key = parts.pop();
+  return parts.map((m) => sym[m] || m + '+').join('') + key;
+}
+let capturing = false;
+function stopCapture() { capturing = false; document.removeEventListener('keydown', onHotkeyDown, true); paint(true); }
+async function onHotkeyDown(e) {
+  e.preventDefault(); e.stopPropagation();
+  if (e.key === 'Escape') { stopCapture(); return; }
+  const key = hotkeyKey(e.code);
+  if (!key) return;                     // a lone modifier: keep waiting
+  const mods = [];
+  if (e.ctrlKey) mods.push('Control');
+  if (e.altKey) mods.push('Alt');
+  if (e.shiftKey) mods.push('Shift');
+  if (e.metaKey) mods.push('Super');
+  if (!mods.length) { toast('a hotkey needs at least one of \u2303 \u2325 \u21e7 \u2318, or it would swallow that key everywhere', 'err'); return; }
+  stopCapture();
+  await setHotkey(mods.concat(key).join('+'));
+}
+async function setHotkey(accel) {
+  try { await invoke('hotkey_set', { accelerator: accel }); toast(accel ? `hotkey ${hotkeyLabel(accel)}` : 'hotkey off'); }
+  catch (e) { toast(String(e), 'err'); }
+  paint(true);
+}
+$('hotkey').onclick = () => {
+  if (capturing) { stopCapture(); return; }
+  capturing = true;
+  setText($('hotkey'), 'press a combination\u2026');
+  document.addEventListener('keydown', onHotkeyDown, true);
+};
+$('hotkey-off').onclick = () => { if (capturing) stopCapture(); setHotkey(''); };
+
+$('theme').onchange = () => writing(['ui'], async () => { settings.ui.theme = $('theme').value; applyTheme(settings.ui.theme); try { await invoke('settings_set', { settings }); } catch (e) { toast(String(e), 'err'); } });
+$('freshness').onchange = () => writing(['memory'], async () => { settings.memory.freshness = $('freshness').value; try { await invoke('settings_set', { settings }); toast(`freshness: ${$('freshness').selectedOptions[0].textContent.split(' — ')[0]}`); } catch (e) { toast(String(e), 'err'); } });
+$('write-now').onclick = async () => { const b = $('write-now'); b.disabled = true; b.textContent = 'writing…'; try { const r = await invoke('write_now'); toast(`${r.written} episode${r.written === 1 ? '' : 's'} written, ${r.queued} left`); } catch (e) { toast(String(e), 'err'); } finally { b.disabled = false; b.textContent = 'Write now'; } };
+// The microphone capture listens to; "" is the system default.
+$('mic-device').onchange = () => writing(['capture'], async () => {
+  const prev = settings.capture.mic_device || '';
+  settings.capture.mic_device = $('mic-device').value;
+  try { await invoke('settings_set', { settings }); toast(settings.capture.mic_device ? `microphone: ${settings.capture.mic_device}` : 'microphone: the system default'); }
+  catch (e) { settings.capture.mic_device = prev; setValue($('mic-device'), prev); toast(String(e), 'err'); }
+  paint(true);
+});
+$('excl-add-btn').onclick = () => {
+  const name = ($('excl-add').value || '').trim(); if (!name) return;
+  const apps = settings.capture.excluded_apps || [];
+  if (apps.some((a) => a.toLowerCase() === name.toLowerCase())) { toast(`${name} is already excluded`); return; }
+  $('excl-add').value = '';
+  setExcluded(apps.concat([name]), `${name} will never be captured`);
+};
+$('excl-add').onkeydown = (e) => { if (e.key === 'Enter') $('excl-add-btn').click(); };
+$('retention').onchange = () => writing(['memory'], async () => { settings.memory.retention_days = Math.max(1, parseInt($('retention').value || '30', 10)); try { await invoke('settings_set', { settings }); } catch (e) { toast(String(e), 'err'); } });
+$('open-logs').onclick = () => invoke('open_logs_folder');
+async function loadCreds() {
+  try { const c = await invoke('credentials_get'); $('az-key').placeholder = c.has_azure ? `${c.key_masked} — paste to replace` : 'not set'; setValue($('az-base'), c.base); setValue($('az-ver'), c.version); setText($('az-state'), c.has_azure ? 'Azure models are available' : 'no key: only local models can be chosen'); } catch (e) {}
+}
+$('az-save').onclick = async () => { try { await invoke('credentials_set', { key: $('az-key').value, base: $('az-base').value, version: $('az-ver').value }); $('az-key').value = ''; toast('credentials saved'); await loadCreds(); await loadModels(); } catch (e) { toast(String(e), 'err'); } };
+$('az-clear').onclick = async () => { try { await invoke('credentials_clear'); $('az-key').value = $('az-base').value = $('az-ver').value = ''; toast('credentials removed'); await loadCreds(); await loadModels(); } catch (e) { toast(String(e), 'err'); } };
+(async () => {
+  await refresh();
+  await loadCreds(); await loadModels();
+  refreshPoll(); modelsPoll();
+})();
+</script>
+</body>
+</html>

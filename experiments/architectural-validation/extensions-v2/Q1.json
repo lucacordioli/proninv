@@ -1,0 +1,47 @@
+{
+ "id": "Q1",
+ "set": "design",
+ "kind": "preparation policy",
+ "scenario": "Prepare at a pause",
+ "files_added": [
+  "services/assistant/extensions/prepare_at_pause.py"
+ ],
+ "lines": {
+  "services/assistant/extensions/prepare_at_pause.py": 33
+ },
+ "registration": [
+  {
+   "file": "services/assistant/extensions/prepare_at_pause.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.prepare_at_pause",
+  "ASSISTANT_PREPARATION_POLICIES": "prepare_at_pause",
+  "ASSISTANT_PREPARE_AFTER_QUIET_SECONDS": "20"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_design_set.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed (tests/contracts with -e ASSISTANT_PREPARATION_POLICIES=prepare_at_pause: 113 passed, 9 skipped; the skips are the keep_alive cases of the built-in initiative policies and the authorization suite, which has no policy named)",
+ "acceptance": [
+  {
+   "criterion": "while speech keeps arriving no reading is made",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_q1_no_reading_while_speech_arrives_and_one_reading_at_the_pause"
+  },
+  {
+   "criterion": "at the first pause one reading is made, and its fresh text includes every line said while preparation was deferred",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_q1_no_reading_while_speech_arrives_and_one_reading_at_the_pause"
+  },
+  {
+   "criterion": "(core rule) a press is answered at once",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_design_set.py::test_q1_a_press_is_answered_at_once"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": "Written before the v2 freeze, as the design set may shape the core; it did not need a core change."
+}

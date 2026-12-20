@@ -1,0 +1,41 @@
+[project]
+name = "memory"
+version = "0.1.0"
+description = "Plug-and-play memory pipeline harness (dataset / segmenter / store axes)."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "text-similarity",
+    "sqlite-vec>=0.1.9",
+    "fastembed>=0.8",
+    "litellm>=1.98",
+    # litellm.completion(num_retries=...) routes through
+    # completion_with_retries(), which needs tenacity -- found the hard
+    # way (real run failed before this was added; no tests caught it
+    # since every test mocks litellm.completion directly, bypassing
+    # this internal routing entirely).
+    "tenacity>=8.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["memory*"]
+
+# The conventions variants are data next to the code (wiki/conventions-*.md).
+# setuptools ships only .py unless told; without this line the bundle had no
+# conventions-lecture.md and memory-api crashed at start on any FRESH wiki
+# (2026-09-27: "FileNotFoundError: lecture"), while a wiki that already had
+# its conventions.md hid it.
+[tool.setuptools.package-data]
+memory = ["wiki/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

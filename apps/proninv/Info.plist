@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>proninv starts screenpipe, which listens to the microphone to capture what is said.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>proninv starts screenpipe, which captures the screen to read the slides.</string>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>proninv adds confirmed proposals to Calendar, Mail and Messages on your behalf.</string>
+  <!-- A menu bar app: no Dock icon, the window opens from the menu bar item. -->
+  <key>LSUIElement</key>
+  <true/>
+  <key>NSAudioCaptureUsageDescription</key>
+  <string>proninv starts screenpipe, which captures system audio.</string>
+</dict>
+</plist>

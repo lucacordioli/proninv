@@ -1,0 +1,73 @@
+{
+ "id": "P4",
+ "kind": "initiative policy",
+ "scenario": "Do not disturb",
+ "files_added": [
+  "services/assistant/extensions/do_not_disturb.py",
+  "services/assistant/extensions/host/report-do-not-disturb.sh"
+ ],
+ "registration": [
+  {
+   "file": "services/assistant/extensions/do_not_disturb.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.do_not_disturb",
+  "ASSISTANT_INITIATIVE_POLICIES": "do_not_disturb"
+ },
+ "settings_documented": {
+  "file": ".env.example",
+  "variables": [],
+  "note": "no setting; the host signal do_not_disturb and its reporter are named there"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_do_not_disturb.py"
+ ],
+ "shared_tests": {
+  "files": [
+   "services/assistant/validation/policies/harness.py",
+   "services/assistant/validation/policies/test_all_five.py"
+  ],
+  "note": "harness.py (the app as the daemon builds it, an injected clock, a scripted model, a counting memory) is used by the tests of all five policies and is listed once, under P1's tests_added; test_all_five.py runs the five in one chain and belongs to none of them alone"
+ },
+ "core_files_changed": [],
+ "contract_suite": "passed",
+ "contract_suite_run": "from services/assistant: COMPOSE_PROJECT_NAME=val docker compose run --rm -e ASSISTANT_EXTENSIONS=extensions.do_not_disturb -e ASSISTANT_INITIATIVE_POLICIES=do_not_disturb -e 'POLICY_CONTRACT_SIGNALS=[{\"do_not_disturb\": true}, {\"do_not_disturb\": false}]' assistant-test python -m pytest tests/contracts -q -rs: 109 passed, 4 skipped (the built-in policies' keep_alive cases; do_not_disturb's own ran)",
+ "acceptance": [
+  {
+   "criterion": "cards are held while the signal is on",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_do_not_disturb.py::test_cards_are_held_while_the_signal_is_on; services/assistant/validation/policies/test_do_not_disturb.py::test_a_card_already_waiting_when_it_goes_on_is_held_too; services/assistant/validation/policies/test_do_not_disturb.py::test_someone_talking_while_it_is_on_does_not_let_a_held_card_expire; services/assistant/validation/policies/test_do_not_disturb.py::test_only_a_reported_true_holds"
+  },
+  {
+   "criterion": "and released when it goes off",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_do_not_disturb.py::test_they_are_released_when_it_goes_off_as_made_and_nothing_is_asked_again (in order, as made, no model call, no memory search; the signal is posted to POST /initiative/signals and the release is read from GET /queue)"
+  }
+ ],
+ "outcome": "no core change",
+ "limits": [
+  {
+   "what": "after the release, a card behind the first has one lifetime to reach the screen (as P2)",
+   "why": "the queue restarts a kept card's lifetime once, when the hold ends",
+   "evidence": "services/assistant/validation/policies/test_after_meeting.py::test_a_card_behind_the_first_has_one_lifetime_from_the_end_of_the_call (the same queue behaviour)"
+  },
+  {
+   "what": "the release is seen at the next read of the queue (the app polls every second); the signal itself is as fresh as the reporter's round (5 s by default)",
+   "why": "no push in either direction",
+   "evidence": "read from the code"
+  },
+  {
+   "what": "signals live in the assistant's memory: after a restart do-not-disturb is unknown, and nothing is held, until the reporter posts again (it repeats every 60 s)",
+   "why": "Signals is a dict in the process",
+   "evidence": "read from initiative.py; the reporter's repeat was checked with a stub"
+  }
+ ],
+ "not_verified": [
+  "extensions/host/report-do-not-disturb.sh was NOT run against the Mac's real Focus state: it reads ~/Library/DoNotDisturb/DB/Assertions.json (needs Full Disk Access; a Focus switched on by a schedule may be recorded elsewhere) and was checked with bash -n, a stub file and a stub curl only",
+  "the policy was tested with the signal posted to POST /initiative/signals by the test, with the body the reporter posts"
+ ],
+ "verified": "service suite with no extension loaded: 761 passed, 4 skipped. With the five policies loaded (settings empty, no signals): 778 passed, 14 skipped, 3 failed; the three (tests/test_capability_metadata.py::test_the_daemon_loads_the_extensions_the_environment_names, ::test_with_the_variable_unset_the_daemon_has_the_four_skills, tests/test_extension_containment.py::test_with_nothing_asked_for_the_report_is_empty) replace ASSISTANT_EXTENSIONS and leave ASSISTANT_INITIATIVE_POLICIES, so the app they build is asked for policies nothing registered; they fail the same way with any one policy named, on the frozen core too. validation/trace: 3 passed, without and with the five loaded. validation/policies: 61 passed. validation/lifecycle: not run.",
+ "notes": "The policy is 8 lines; the scenario's cost is the host side. The assistant runs in a container and cannot see the Mac's Focus, a host signal reaches the core only through POST /initiative/signals, and the Mac app has no extension point for reporting one (apps/proninv/src is core), so the honest minimum is a script beside the policy that somebody has to start. Registered before the built-in pause for the reason given under P2. A key does not bring a held card up, on purpose. Tests are under services/assistant/validation/policies/, not services/assistant/extensions/tests/ as the protocol names: tests/contracts/test_conformance.py holds every .py file under extensions/ to assistant.extension_api, and a test through the HTTP routes has to import assistant.app."
+}

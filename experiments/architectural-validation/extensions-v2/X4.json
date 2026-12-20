@@ -1,0 +1,28 @@
+{
+ "id": "X4",
+ "set": "composition",
+ "kind": "Z1 x P1",
+ "scenario": "A note held outside the hours, then approved after the veto window",
+ "files_added": [],
+ "lines": {},
+ "registration": [],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.time_window,extensions.notes_after_veto",
+  "ASSISTANT_INITIATIVE_POLICIES": "time_window",
+  "ASSISTANT_AUTHORIZATION_POLICIES": "notes_after_veto"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_held_out.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "not applicable (composition)",
+ "acceptance": [
+  {
+   "criterion": "a note prepared outside the window is held, shown when it opens, and executed once after the veto window",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_x4_a_note_prepared_outside_the_window_is_shown_when_it_opens_and_runs_once"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": "While held it is never approved: the window starts when the queue puts it in front of the person."
+}

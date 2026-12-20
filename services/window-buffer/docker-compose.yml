@@ -1,0 +1,8 @@
+services:
+  window-buffer-test:
+    build:
+      # Repo root: also needs libs/text-similarity, a sibling of
+      # services/, not just other things under services/.
+      context: ../..
+      dockerfile: services/window-buffer/Dockerfile
+    command: pytest -v

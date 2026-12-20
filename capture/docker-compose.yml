@@ -1,0 +1,29 @@
+services:
+  screenpipe-check:
+    # x86_64 avoids an upstream ggml/whisper.cpp build bug with GCC 12's
+    # aarch64 fp16 NEON intrinsics (vaddq_f16/vfmaq_f16 "target specific
+    # option mismatch") that otherwise breaks whisper-rs-sys on arm64 hosts.
+    platform: linux/amd64
+    build:
+      context: ./docker
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    volumes:
+      - ./screenpipe:/workspace
+      - screenpipe-cargo-registry:/usr/local/cargo/registry
+      - screenpipe-cargo-git:/usr/local/cargo/git
+      - screenpipe-target:/workspace/target
+      - screenpipe-rustup:/usr/local/rustup
+      - screenpipe-build-cache:/root/.cache
+    # Sanity-check build: only the crates adopted as the capture path
+    # (screenpipe-engine pulls in screen/audio/a11y/core/capture/config/db
+    # as path deps; excludes the mac-only screenpipe-rfdetr-mlx and the
+    # optional screenpipe-apple-intelligence, and the Tauri app shell).
+    command: cargo check -p screenpipe-engine
+
+volumes:
+  screenpipe-cargo-registry:
+  screenpipe-cargo-git:
+  screenpipe-target:
+  screenpipe-rustup:
+  screenpipe-build-cache:

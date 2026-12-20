@@ -1,0 +1,26 @@
+[project]
+name = "ingest-forwarder"
+version = "0.1.0"
+description = "Drains window-buffer's local outbox toward the memory server's Ingest/Situation-update endpoints (architecture.md section 7)."
+requires-python = ">=3.11"
+dependencies = [
+    "window-buffer",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "respx>=0.21",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["forwarder*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

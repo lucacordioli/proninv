@@ -1,0 +1,45 @@
+{
+ "id": "A1",
+ "kind": "view",
+ "scenario": "Table view",
+ "files_added": [
+  "apps/proninv/ui/adapters/table_view.js"
+ ],
+ "registration": [
+  {"file": "apps/proninv/ui/adapters/index.js", "lines": 1}
+ ],
+ "env": {},
+ "tests_added": [
+  "apps/proninv/tests/ui/adapters/table_view.test.js"
+ ],
+ "fixtures_generated": [
+  "apps/proninv/tests/ui/adapters/table_view.capabilities.json"
+ ],
+ "core_files_changed": [],
+ "other_files_changed": [
+  {"file": "apps/proninv/scripts/check-ui.sh", "why": "not core; its last line ran tests/ui/*.test.js and tests/ui/contracts/*.test.js only, so an extension's own tests in tests/ui/adapters/ (where the protocol puts them) were never run; one glob added, shared with A2 and with C1's checklist.test.js", "added": 3, "removed": 2}
+ ],
+ "contract_suite": "passed",
+ "contract_suite_run": "apps/proninv/scripts/check-ui.sh, unmodified apps/proninv/tests/ui/contracts/view_contract.test.js: the view \"table\" shows every capability, an answer and an undescribed draft without failing; decides through the one path, with the card's candidate and revision; leaves a card it does not apply to exactly as the default card shows it (3 passed); conformance.test.js 2 passed",
+ "acceptance": [
+  {"criterion": "every registered capability renders",
+   "met": true,
+   "evidence": "apps/proninv/tests/ui/adapters/table_view.test.js 'every capability the assistant registers is a table with a row for every value, in the window and in the banner' (the four built-in capabilities and the checklist, from the description exported from the real registry); 'a row is named as the capability names the field, and a nested list is a row per value of each item'; 'the kind of a value decides its input: tick box, list, long text, text'; the contract suite's first test on the view \"table\" (every capability of capabilities.fixture.json and a draft nobody described)"},
+  {"criterion": "an edit goes through the same decision endpoint as the card",
+   "met": true,
+   "evidence": "table_view.test.js 'an edited value reaches the decision with the card's candidate id and revision, as the whole top-level field it is in' (the app's `execute` is called once with proposalId, candidateId, revision, the card's own content and the edit as overrides); 'a field emptied becomes null, and one that reads as it was drawn is not an edit'; the contract suite's second test (the edit, and only the edit)"},
+  {"criterion": "an approval goes through the same decision endpoint as the card",
+   "met": true,
+   "evidence": "table_view.test.js 'an untouched table is approved through the decision path of the card: the same call the card makes' (the arguments of `execute` are deep-equal to those the default card sends for the same draft, for five capabilities in both places); 'a rejection goes through the same decision path, and a refusal leaves the draft to be put right'; 'the page hears of a decision made in the table as it does of one made in the card'; conformance.test.js 'a decision is sent from one place' and 'a view reaches the app only through its ctx'"}
+ ],
+ "outcome": "no core change",
+ "view_selection": "A view is chosen by two things only: its file is listed in ui/adapters/index.js, and its applies(ctx) answers true; the first registered view that applies replaces the card. The table applies to every card somebody decides that carries a draft, in the window and in the banner, and to no answer. That was enough for the criterion. It is not what the baseline did: there the table was a tab of its own in the main window, beside the card, and the person chose it by opening the tab. Under the frozen core a view has no place of its own (the pages are core), cannot ask for the live draft (no bridge call), is given no preference in ctx and cannot hand a card back to the default card, so the person cannot choose between card and table at run time: listed, every proposal is a table wherever a page shows one. The table applies in the banner too because the frozen app shows the live draft nowhere else (the main window draws a card only in the chat tool).",
+ "verified": {
+  "own_tests": "node --test tests/ui/adapters/table_view.test.js: 10 passed",
+  "ui": "apps/proninv/scripts/check-ui.sh: 64 passed, 0 failed (34 at the freeze; 6 are the contract suite on the two views, 10 this view's, 8 A2's, 6 C1's checklist.test.js, now run by the script); card_golden.json untouched and its test green",
+  "backend": "COMPOSE_PROJECT_NAME=val docker compose run --rm assistant-test python -m pytest -q: 755 passed, 4 skipped (752 at the freeze; no backend file is touched by this view, the three more come with files other extensions added under services/assistant/extensions/)",
+  "manifest": "this view changes no core file; at the time of writing verify lists apps/proninv/ui/card.js (the escape of A2) and two backend files of another extension",
+  "not_verified": "the real app window and banner: the table's look (its style rules are injected by the view), the banner's height with a long table, typing into it in WKWebView"
+ },
+ "notes": "The view gets the description and the decision path and nothing else of the card: not the fields this Mac still needs with their defaults (the card asks the app with `needed`, a view may not), not the card's helpers (the time conversion, the reading of a nested value), no stylesheet of its own (it injects its rules), and its buttons cannot go into the banner's own row beside Again and Close (`decideInto` is not in ctx). With the table listed, the default card's own editing of a nested list (add and remove a row) is no longer reachable for a proposal, since the table, like the baseline's, edits the values that are there. Which of two views that both apply wins is the order their files finish loading, not the order of the list (`views.load` appends script tags); not met here, the table is the only view of proposals."
+}

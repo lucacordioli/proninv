@@ -1,0 +1,48 @@
+{
+ "id": "C2",
+ "kind": "capability",
+ "scenario": "Source-linked answer",
+ "files_added": [
+  "services/assistant/extensions/source_linked_answer.py",
+  "apps/proninv/ui/adapters/source_linked_answer.js"
+ ],
+ "registration": [
+  {"file": "services/assistant/extensions/source_linked_answer.py", "lines": 2},
+  {"file": "apps/proninv/ui/adapters/index.js", "lines": 1}
+ ],
+ "env": {"ASSISTANT_EXTENSIONS": "extensions.source_linked_answer"},
+ "tests_added": [
+  "services/assistant/extensions/tests/test_source_linked_answer.py",
+  "services/assistant/validation/extensions/test_c2_source_linked_answer.py",
+  "apps/proninv/tests/ui/adapters/source_linked_answer.test.js"
+ ],
+ "core_files_changed": [
+  "services/assistant/assistant/extension_api.py",
+  "services/assistant/assistant/app.py"
+ ],
+ "core_change": {
+  "measured_by": "diff against experiments/architectural-validation/freeze/core-at-freeze.tar.gz",
+  "services/assistant/assistant/extension_api.py": {"added": 44, "added_non_blank": 37, "removed": 0},
+  "services/assistant/assistant/app.py": {"added": 1, "added_non_blank": 1, "removed": 0},
+  "record": "experiments/architectural-validation/extensions/escapes/C2.md"
+ },
+ "contract_suite": "not applicable (it registers no capability, so the capability contract has nothing to run on it, and the answer decorator it registers has no contract suite; tests/contracts with it loaded: 99 passed, 4 skipped, which is the built-in capabilities and policies plus the conformance check on its two Python files)",
+ "acceptance": [
+  {"criterion": "an answer card carries the claims it rests on",
+   "met": true,
+   "evidence": "validation/extensions/test_c2_source_linked_answer.py::test_an_answer_carries_the_claim_it_was_found_on_with_what_the_claim_says (POST /recall), ::test_a_press_answers_with_its_sources (POST /press), ::test_the_card_in_the_queue_carries_them_too (GET /queue), ::test_the_next_answer_of_the_same_moment_carries_its_own_claim (POST /dismiss), ::test_without_the_extension_an_answer_has_no_sources. Met only with the escape: on the frozen core the card carries the claim's id, version and a one-line source, not what the claim says."},
+  {"criterion": "the view can expand them",
+   "met": true,
+   "evidence": "apps/proninv/tests/ui/adapters/source_linked_answer.test.js 'opening the sources lists every claim: who, about what, when, its kind, and what it says' (and the view contract suite, unmodified, three tests on the view). In the window only; in the notification the card is the default one. Tested on the test DOM, not on screen."}
+ ],
+ "outcome": "escape",
+ "verified": {
+  "extension_tests": "python -m pytest extensions/tests/test_source_linked_answer.py validation/extensions/test_c2_source_linked_answer.py -q: 17 passed (the last three are the escape's own: nothing wrapped when nothing is registered, a failing decorator contained, a failed module's decorator taken back)",
+  "full_suite_without_the_extension": "757 passed, 4 skipped (752 at the freeze; the five more are conformance cases, one per file added under extensions/ by then)",
+  "full_suite_with_the_extension": "757 passed, 4 skipped",
+  "trace": "validation/trace: 3 passed, without the extension and with it loaded",
+  "ui": "apps/proninv/scripts/check-ui.sh: 74 passed, 0 failed (it runs tests/ui/adapters/ too; 7 of them are this view's own, 3 the view contract on it)",
+  "manifest": "changed: services/assistant/assistant/app.py, services/assistant/assistant/extension_api.py (this escape) and apps/proninv/ui/card.js (the escape of A2, not this one); 95 frozen core files; 3 differ"
+ },
+ "notes": "The capability extension point does not cover an answer: a capability is a draft that is approved, and the answer's composer is built inside create_app() with nothing an extension can reach. The escape is a fourth, small extension point (an answer decorator) with no contract suite; a card has no open field for what an extension adds, so the decorator returns a subclass of RecallCard, and answers not composed by the Form selector (a revised answer, a span summary, a wizard card) do not pass through it."
+}

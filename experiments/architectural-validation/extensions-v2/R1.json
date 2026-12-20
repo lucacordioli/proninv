@@ -1,0 +1,40 @@
+{
+ "id": "R1",
+ "set": "held-out",
+ "kind": "run time initiative (core K3) with an initiative policy",
+ "scenario": "Switch to 'only when I press' and back",
+ "files_added": [
+  "services/assistant/extensions/hold_for_key.py"
+ ],
+ "lines": {
+  "services/assistant/extensions/hold_for_key.py": 19
+ },
+ "registration": [
+  {
+   "file": "services/assistant/extensions/hold_for_key.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.hold_for_key"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_held_out.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed for hold_for_key (119 passed, 13 skipped)",
+ "acceptance": [
+  {
+   "criterion": "after the switch an unasked card is held and a key brings it up without a model call",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_r1_the_person_switches_to_only_when_i_press_and_back"
+  },
+  {
+   "criterion": "after switching back it is released by the active policies",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_r1_the_person_switches_to_only_when_i_press_and_back"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": "hold_for_key is a new initiative policy (an extension of v1's kind), also used by X3."
+}

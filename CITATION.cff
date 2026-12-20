@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper it accompanies."
+title: "ProNInv: an extensible architecture for contextual AI assistance"
+type: software
+license: MIT
+authors:
+  - family-names: Cordioli
+    given-names: Luca
+    affiliation: Politecnico di Milano
+  - family-names: Ates
+    given-names: Fatih
+    affiliation: Politecnico di Milano
+  - family-names: Matera
+    given-names: Maristella
+    affiliation: Politecnico di Milano
+preferred-citation:
+  type: article
+  title: "Architecting System Autonomy and Human Control in Contextual AI Assistants"
+  status: submitted
+  authors:
+    - family-names: Cordioli
+      given-names: Luca
+    - family-names: Ates
+      given-names: Fatih
+    - family-names: Matera
+      given-names: Maristella
+  year: 2026
