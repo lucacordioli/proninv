@@ -1,0 +1,52 @@
+system,year,N,P,I,E
+SpeechLess,2026,explicit,n.d.,user,none
+ProactiveVA,2025,inferred,n.d.,system,none
+Memoro,2024,both,on-demand,user,none
+LlamaPIE,2025,inferred,on-demand,system,none
+Galaxy,2025,both,both,both,mixed
+PASK,2026,inferred,on-demand,system,none
+Just-In-Time Objectives,2026,both,on-demand,user,none
+PriVis,2026,inferred,on-demand,both,user-auth
+Pro2Assist,2026,inferred,anticipatory,system,none
+Need Help?,2025,both,both,both,user-auth
+WIRL,2025,inferred,on-demand,system,autonomous
+AInsight,2025,inferred,on-demand,system,none
+ProAgent,2025,inferred,anticipatory,system,none
+ArticulatePro,2025,both,on-demand,both,none
+Context-Aware Screen Assistance System,2026,both,on-demand,both,none
+SocialMind,2025,inferred,anticipatory,system,none
+Beyond RAG,2026,inferred,both,both,none
+Nexa,2025,both,on-demand,user,user-auth
+OrchestrAI,2026,inferred,anticipatory,system,mixed
+Proactive assistant for procedural tasks,2026,both,on-demand,both,none
+AwareLLM,2026,both,n.d.,both,none
+MailAI,2026,explicit,on-demand,user,user-auth
+Vigil,2026,inferred,anticipatory,system,none
+ProMemAssist,2025,inferred,anticipatory,system,none
+SMART-ASSISTANT outpatient documentation,2026,inferred,on-demand,system,none
+ParseJargon,2026,inferred,anticipatory,system,none
+LLM-Driven Proactive Interface for e-commerce,2026,both,on-demand,both,user-auth
+Anticipatory Prompts in RAG conversational systems,2026,both,both,both,none
+VIA-Agent,2026,both,on-demand,both,none
+Sensing What Surveys Miss,2026,explicit,on-demand,system,none
+Digital Avatar Coach for gameplay,2026,inferred,on-demand,both,none
+Edge meeting intelligence with agentic task automation,2026,both,on-demand,both,autonomous
+DataDive,2024,inferred,on-demand,user,none
+Codellaborator,2025,both,on-demand,both,mixed
+CodingGenie,2025,both,both,both,none
+AToM CoWriter,2026,both,both,both,user-auth
+Visual Captions,2023,inferred,both,both,mixed
+Talk to the Hand,2025,both,on-demand,both,none
+ShadowPen,2026,inferred,anticipatory,system,autonomous
+VO.I.C.E. FIRST,2023,inferred,on-demand,system,none
+InsightToast,2026,inferred,on-demand,system,none
+Serendipity Wall,2024,inferred,on-demand,system,none
+EchoMind,2025,inferred,on-demand,both,autonomous
+Real-Time Adaptive Visual Backgrounds,2025,inferred,on-demand,system,none
+Proactive scouting agents in team meetings,2026,both,anticipatory,both,none
+Satori,2025,both,anticipatory,both,none
+Context-aware support for Color Vision Deficiency,2024,both,on-demand,user,none
+ARGESTUREAID,2026,both,on-demand,both,none
+ECHO,2026,both,on-demand,both,none
+EngageSync,2025,inferred,on-demand,both,none
+SousCoder,2026,inferred,on-demand,system,none
