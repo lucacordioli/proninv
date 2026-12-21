@@ -183,7 +183,10 @@ evidence is a page region or a profile entry.
   (`experiments/architectural-validation/baseline/`), and the lifecycle
   results on it (`services/assistant/validation/lifecycle/results/b0_*`).
   The `WITH_B0=1` switch of `run-all.sh` needs the development history and
-  does not work here.
+  does not work here. For the same reason `tools/tables.py` does not
+  recompute the refactoring table (what the first refactoring changed in
+  the core): it keeps the recorded `tables/refactoring.*` and says so in a
+  warning.
 - **The user study.** Its files (the scripted calls, the study runner, the
   participants' data and the analysis scripts) are not part of this
   repository. The supplementary material in `paper/` describes the study and

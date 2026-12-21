@@ -2,6 +2,8 @@
 
 Written on 15 November 2026, before any refactoring of the code (the base is the code as it was, the study version). The list is fixed here so that the scenarios cannot be chosen after the outcome is known.
 
+Note added on 21 December 2026: the six scenarios of the held-out set below (C2, P2 to P5, A2) were held out at this first freeze. Their results were known when the final core was designed, so the paper and its supplementary material list them under "used to develop the core". The held-out set of the final core is in `SCENARIOS-v2.md`.
+
 ## Rules
 
 - **Design set.** These three scenarios may shape the refactoring that introduces the extension points.
