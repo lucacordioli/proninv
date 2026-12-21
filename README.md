@@ -26,6 +26,7 @@ no paid API call is made by any test.
 | `tests/` | the check that no frozen core file changed |
 | `scripts/cost.py` | what the model calls of a running ProNInv cost, read from its ledger |
 | `paper/` | the supplementary material of the paper (PDF) |
+| `data/` | the coding data of the systematic mapping: the codes of the 51 systems, per coder and resolved |
 
 ## From the paper to the code
 
