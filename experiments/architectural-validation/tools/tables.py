@@ -21,7 +21,9 @@ SUMMARY.md with all of them:
                       all nine are development scenarios; its own held-out
                       scenarios are in SUMMARY-v2.md)
     baseline          C1, P1, A1: before the refactoring vs as an extension
-    refactoring       what the refactoring itself changed (base commit -> freeze)
+    refactoring       what the refactoring itself changed (base commit -> freeze);
+                      kept as recorded where the base commit, the study version,
+                      is not in the repository
     core_changes      what changed in the core after the freeze, by scenario
     lifecycle         each rule on the code before and after
     ablation          which rule breaks with each guard off      (when recorded)
@@ -106,6 +108,27 @@ def at_base(path: str, base: str) -> str | None:
     return done.stdout.decode(errors="replace") if done.returncode == 0 else None
 
 
+def base_exists(base: str) -> bool:
+    """Whether the commit the refactoring started from is in this repository.
+    It is the study version, which only the development history holds; without
+    it `at_base` answers None for every file and each would count as added."""
+    try:
+        done = subprocess.run(["git", "-C", str(REPO), "cat-file", "-e", f"{base}^{{commit}}"], capture_output=True)
+    except OSError:
+        return False
+    return done.returncode == 0
+
+
+def recorded(name: str) -> tuple[list[str], list[list]] | None:
+    """The table of that name as it was last written under tables/."""
+    path = OUT / f"{name}.csv"
+    if not path.is_file():
+        return None
+    with path.open(newline="") as fh:
+        head, *rows = list(csv.reader(fh))
+    return head, rows
+
+
 def records() -> list[dict]:
     out = []
     for ident in ORDER:
@@ -175,8 +198,13 @@ def table_baseline(recs: list[dict], ext_rows: list[list]) -> tuple[list[str], l
     return head, rows
 
 
-def table_refactoring() -> tuple[list[str], list[list]]:
+def table_refactoring() -> tuple[list[str], list[list]] | None:
     base = manifest().get("git_head_at_freeze", "HEAD")
+    if not base_exists(base):
+        kept = recorded("refactoring")
+        warnings.append(f"refactoring: the study version (commit {base[:7]}) is not in this repository, so the table "
+                        "cannot be recomputed; " + ("the recorded one is kept" if kept else "it is left out"))
+        return kept
     frozen = frozen_files()
     groups: dict[str, list[int]] = {}
     for path, text in frozen.items():
@@ -339,7 +367,9 @@ def main() -> int:
     ext_head, ext_rows = table_extensions(recs)
     write("extensions", ext_head, ext_rows, summary)
     write("baseline", *table_baseline(recs, ext_rows), summary)
-    write("refactoring", *table_refactoring(), summary)
+    refactoring = table_refactoring()
+    if refactoring:
+        write("refactoring", *refactoring, summary)
     write("core_changes", *table_core_changes(recs), summary)
     write("lifecycle", *table_lifecycle(), summary)
     ablation = table_ablation()

@@ -2,6 +2,8 @@
 
 Written on 7 December 2026, before any change to the code for v2 (base: the frozen core of v1). The list is fixed here so that the scenarios cannot be chosen after the outcome is known. It follows the rules of `SCENARIOS.md`; what differs is said below.
 
+Corrected on 21 December 2026: the study counts in the origin of R1 now match the paper (6 and 6; the list had 5 and 8). No scenario changed.
+
 ## Why v2
 
 A systematic mapping of 51 published contextual assistants characterizes their autonomy on four dimensions: who states the need (N), when assistance is prepared relative to the decision to show it (P), who opens the interaction (I), and who authorizes its effects (E). Requirements derived from it (`writing/requirements.md` in the paper repository) show what v1 does not cover:
@@ -39,7 +41,7 @@ Notes is the one built-in capability whose authority changes in K2 (a local, pri
 | Q2 | preparation | Preparation budget: at most N unasked preparations per hour | Oh et al. 2026 (temporal allocation of compute) | after N readings in an hour no further reading is made until the hour has passed; a press is served as before |
 | Q3 | preparation | Prepare only in listed applications: unasked assistance is prepared only while a listed application is in front (e.g. a meeting client) | Screen Assistance System (application exclusions); Arora et al. 2026 ("information and memory" in the delegation policy) | no reading while another application is in front; readings resume when a listed one is in front |
 | Z2 | authorization | No unattended execution during a call: while the host reports a call, a policy that would approve after a veto window requires the user instead | study participants (no unprompted help during meetings, especially while sharing the screen); Pochampally et al. (confirmation for actions visible to others) | during a call a note proposal waits for the user; after the call ends a new note proposal is approved after the window |
-| R1 | run time initiative (K3) | The user switches from "show unasked help" to "only when I press" and back | study: 11 of 18 participants preferred to decide when help appears, 5 the system; 8 accept unasked help after a meeting but not during it | after the switch an unasked card is held and a key brings it up without a model call; after switching back it is released by the active policies |
+| R1 | run time initiative (K3) | The user switches from "show unasked help" to "only when I press" and back | study: 11 of 18 participants preferred to decide when help appears, 6 the system; 6 accept unasked help after a meeting but not during it | after the switch an unasked card is held and a key brings it up without a model call; after switching back it is released by the active policies |
 
 ## Compositions
 
