@@ -386,7 +386,7 @@ def test_a_candidate_the_composer_refuses_does_not_count_as_an_answer() -> None:
     assert queue.advance(str(third.id)) is None, "and the fourth press is the one that is spent"
 
 
-# --- revise: Again with words about the card (2026-09-27) --------------------
+# --- revise: Regenerate with words about the card (2026-09-27) --------------------
 
 def test_revise_keeps_the_rank_and_the_remaining_candidates() -> None:
     queue = SurfaceQueue(pause_gate=PauseGate(quiet_seconds=0.0), advance_on_dismiss=True)

@@ -44,6 +44,23 @@ prompt or a schema description); `commitment_detector.py` and
 `recall_trigger.py` hold a message. The prompts therefore differ from the
 ones the study ran on by the names in their examples and by nothing else.
 
+## A label renamed after publication (21 December 2026)
+
+The card's button that asks for another answer was labelled "Again"; the
+paper calls it "Regenerate", and the label now says so. The word was replaced
+wherever it named the button: the two labels (`apps/proninv/ui/banner.html`,
+`apps/proninv/src/tray.rs`), one line of the experimenter's page
+(`pipeline/wizard.html`), and the comments, docstrings and test names that
+called a second press "an Again". Identifiers (`next`, `again`) are unchanged.
+
+Thirteen core files hold the word, so the same substitution was applied to
+the two archives and the manifests were re-hashed, as for the renames above.
+In the seven Python files among them only comments and docstrings changed
+(the syntax tree without docstrings is identical); no line was added or
+removed; no text sent to the model contains the word, so the recorded
+model-call trace is untouched. `tools/manifest.py verify` reports "99 frozen
+core files; none differ" and the interface tests pass.
+
 ## How it was checked
 
 - Every core file of the development checkout hashed to the development

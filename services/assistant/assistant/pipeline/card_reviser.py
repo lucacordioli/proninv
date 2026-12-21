@@ -2,9 +2,9 @@
 both diagrams (not yet drawn; the spec is in SERVICES.md, "Diagram changes
 needed"), architecture.md section 8.
 
-An Again with words said to the card. 2026-09-27: a card read
+A Regenerate with words said to the card. 2026-09-27: a card read
 "There are 32 Action Units in total and five intensity levels"; he said
-"remove 32 and write 48" and pressed Again; the card came back as the
+"remove 32 and write 48" and pressed Regenerate; the card came back as the
 same sentence with "; change 32 to 48 in the notes." appended. The spine
 could not do better: the words went in as a new question, the answer
 prompt forbids the conversation as a source of fact, and the card itself
@@ -200,7 +200,7 @@ def shared_with_card(card: Surfaceable, said: str) -> list[str]:
     """What the words said and the card have in common: the numbers said
     that are on the card, and the content words. Pure. When it is not
     empty the words are about the card whatever a model samples -- the
-    first live Again with words (2026-09-27, "Change 32 to 48." to a card
+    first live Regenerate with words (2026-09-27, "Change 32 to 48." to a card
     holding 32) came back "not about this card" from the model."""
     data = card.model_dump(mode="json")
     if data.get("kind") == "action_proposal":

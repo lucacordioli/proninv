@@ -104,7 +104,7 @@
   .sk .ln.t { height: 16px; width: 58%; margin-bottom: 2px; }
   .sk .ln.s { width: 82%; }
   .sk .ln.x { width: 40%; }
-  /* A card that is up while an Again runs: the same light passes over it;
+  /* A card that is up while a Regenerate runs: the same light passes over it;
      its buttons wait. */
   .banner.pending .body, .banner.pending .actions { opacity: .55; }
   .banner.pending::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.10) 50%, transparent 65%); background-size: 220% 100%; animation: shimmer 1.6s linear infinite; }
@@ -138,7 +138,7 @@ const shown = new Map();       // key -> element
 // A key the user has dismissed or decided. Without this the 1 s poll
 // rebuilds the banner in the instant before /queue catches up.
 const suppressed = new Set();
-// An Again this page sent and is still waiting on: pressing, before the
+// A Regenerate this page sent and is still waiting on: pressing, before the
 // app's own count has been read back (the event usually beats the poll).
 let localPressing = false;
 // A decision that failed after its card had gone (the error, shown as a
@@ -147,7 +147,7 @@ let localNotice = null;
 // Cards taken off the screen at a Confirm, kept (with whatever was typed into
 // them) until the app answers: a draft the Mac refuses comes back as it was.
 const parked = new Map();      // key -> element
-// The cards up when a press began: an Again keeps its card, dimmed, until
+// The cards up when a press began: a Regenerate keeps its card, dimmed, until
 // the answer replaces it -- never the first-press skeleton in between.
 let pressHold = null;
 
@@ -170,13 +170,13 @@ function bannerFor(key, kind, live, layout) {
   // Next first, so Confirm can be appended beside it on the same row.
   const actions = el.querySelector('.actions');
   // One word, the same on every card (2026-09-27: the person never
-  // learns whether a card was recall or action). "Again" is what it does:
+  // learns whether a card was recall or action). "Regenerate" is what it does:
   // press again, hearing what you said since the card appeared first.
-  // No Again in a study session (2026-10-20): the card is the
+  // No Regenerate in a study session (2026-10-20): the card is the
   // answer for its task; a second press in the task brings the same card.
-  actions.innerHTML = studyOn ? '' : `<button class="next">Again</button>`;
+  actions.innerHTML = studyOn ? '' : `<button class="next">Regenerate</button>`;
   if (!studyOn) actions.querySelector('.next').onclick = () => next(kind, key);
-  // Study mode: the three ratings first; Again, Confirm and Close wait for them.
+  // Study mode: the three ratings first; Regenerate, Confirm and Close wait for them.
   const gate = rateOn && !CardUI.rated(live.id);
   if (gate) { const b = actions.querySelector('.next'); if (b) { b.disabled = true; b.setAttribute('data-gated', ''); } }
   CardUI.render(el.querySelector('.body'), { card: live, layout }, { compact: true, decideInto: actions, rate: rateOn, gateScope: el,
@@ -321,7 +321,7 @@ function wireMore(el) {
   blk.insertAdjacentElement('afterend', btn);
 }
 
-// A card that is up while an Again runs: the light passes over it and its
+// A card that is up while a Regenerate runs: the light passes over it and its
 // buttons wait. Nothing on it changes.
 function markPending(el, pending) {
   el.classList.toggle('pending', !!pending);
@@ -384,7 +384,7 @@ async function refreshNow() {
   // What should be on screen, and which dismissed keys the queue still
   // holds: decided in banner_state.js (tested), built here.
   const plan = BannerState.plan(q, { quiet, notice, suppressed, pressing, phase, hold: pressing ? pressHold : null, alert: localNotice });
-  // Remember the cards up while a press runs (an Again); forget them when it ends.
+  // Remember the cards up while a press runs (a Regenerate); forget them when it ends.
   const cards = plan.want.filter((w) => w.live);
   pressHold = pressing ? (cards.length ? cards : pressHold) : null;
   const want = plan.want.map((w) => [w.key, w.pressing ? () => pressingFor() : w.notice != null ? () => noticeFor(w.key, w.notice) : () => bannerFor(w.key, w.kind, w.live, w.layout), w]);

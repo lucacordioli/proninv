@@ -388,7 +388,7 @@ def test_the_correction_is_answered_on_top_of_the_minute_the_card_answered() -> 
     assert "on top of the minute the card answered" in second["trace"]["transcript_source"]
 
 
-# --- Again with words about the card revises it (2026-09-27) ----------------
+# --- Regenerate with words about the card revises it (2026-09-27) ----------------
 
 
 from assistant.pipeline.card_reviser import CardReviser, RecallRevision, check_revision, proposal_revision, shared_with_card  # noqa: E402
@@ -549,7 +549,7 @@ def test_the_press_phase_is_listening_while_the_window_collects_and_idle_after()
 
 
 def test_words_that_share_a_number_with_the_card_are_about_it_whatever_the_model_says() -> None:
-    """The first live Again with words (2026-09-27): "Change 32 to 48." to
+    """The first live Regenerate with words (2026-09-27): "Change 32 to 48." to
     a card holding 32, and the model answered "not about this card". The
     overlap is decided in code; the model is asked once more, told so."""
     assert shared_with_card(_au_card(), "speaker 1: Change 32 to 48.") == ["32"]
@@ -610,7 +610,7 @@ def test_a_source_line_the_model_writes_into_the_card_is_stripped() -> None:
     assert rev.related is True and "Source" not in rev.text
 
 
-# --- the words decide the path, on a first press and on an Again (2026-09-28) --
+# --- the words decide the path, on a first press and on a Regenerate (2026-09-28) --
 
 from assistant.recall.span_summary import SpanDigest  # noqa: E402
 

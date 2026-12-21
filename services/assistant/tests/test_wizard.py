@@ -136,7 +136,7 @@ def test_an_unasked_push_lands_in_the_queue_as_not_user_initiated(tmp_path) -> N
 
 
 def test_a_press_while_a_card_is_up_is_set_aside_and_a_bad_card_is_refused(tmp_path) -> None:
-    """2026-10-20: in a session the key is not "Again" -- a press with a
+    """2026-10-20: in a session the key is not "Regenerate" -- a press with a
     card on screen is logged and set aside, and the card stays."""
     client, log, wizard = build(tmp_path)
     client.post("/wizard/task", json={"task": "T1", "action": "start"}, headers={"X-Wizard-Token": TOKEN})

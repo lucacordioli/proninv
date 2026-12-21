@@ -66,7 +66,7 @@ pub(crate) struct AppState {
     pub(crate) pull_cancel: Arc<std::sync::atomic::AtomicBool>,
     /// A line for the banner when a press could not answer (and when).
     pub(crate) notice: Mutex<Option<(String, Instant)>>,
-    /// Presses in flight (a hotkey press and an Again can overlap) and when
+    /// Presses in flight (a hotkey press and a Regenerate can overlap) and when
     /// the first of them began. Every press path holds a `press::PressGuard`
     /// (2026-09-27: 28 s passed with nothing on screen).
     pub(crate) pressing: std::sync::atomic::AtomicU32,

@@ -80,7 +80,7 @@ test('a card is not pending once the press has ended', () => {
   assert.ok(!want.some((w) => w.pressing), 'no row either');
 });
 
-test('an Again whose card left the queue keeps that card up, dimmed, not the skeleton', () => {
+test('a Regenerate whose card left the queue keeps that card up, dimmed, not the skeleton', () => {
   const held = [{ key: 'action:7', kind: 'action', live: { id: 7 }, layout: null, pending: false }];
   const { want } = plan(q(null, null), { suppressed: new Set(), pressing: true, phase: 'thinking', hold: held });
   assert.deepEqual(want.map((w) => w.key), ['action:7']);

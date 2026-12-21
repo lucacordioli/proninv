@@ -37,7 +37,7 @@ class Situation(BaseModel):
     window_name: Optional[str] = None
     active_speaker_ids: list[int] = []
     recent_transcript: str = ""
-    # When the moment began (the press window's start, or for an Again the
+    # When the moment began (the press window's start, or for a Regenerate the
     # original press's). What the person said since then is the question,
     # never evidence for its answer (2026-09-28).
     since: Optional[datetime] = None

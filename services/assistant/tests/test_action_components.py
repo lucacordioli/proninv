@@ -443,7 +443,7 @@ def test_an_address_and_no_named_tool_is_an_email_draft_when_the_model_names_not
 
 
 def test_a_draft_never_narrates_the_request() -> None:
-    """2026-09-28, the 16:15 Again: the event came back with its request
+    """2026-09-28, the 16:15 Regenerate: the event came back with its request
     written into it."""
     from assistant.action.slot_filling import strip_narration
     notes = ("Requested time change to 16:15. Participants: Kerem Tan. Subject: Kush deployment to Nord Bankası. "
@@ -468,7 +468,7 @@ def test_a_time_said_with_a_dot_is_found_written_with_a_colon() -> None:
 
 
 def test_whispers_spoken_address_grounds_the_real_one() -> None:
-    """2026-09-28 replay of 21:25: an Again's fresh draft lost the attendee
+    """2026-09-28 replay of 21:25: a Regenerate's fresh draft lost the attendee
     because "kerem.tan at brimtech.com.tr" did not count as said."""
     from assistant.action.slot_filling import _named, _squash
     ev = "you: Now create a calendar invite to send it out to kerem.tan at brimtech.com.tr It is about by Kush."
