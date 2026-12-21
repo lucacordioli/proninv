@@ -98,8 +98,8 @@ def test_every_field_of_an_event_is_the_models_to_fill() -> None:
     the fields, not only title and subject"."""
     now = datetime(2026, 9, 29, 16, 0, tzinfo=IST)
     bare = CalendarEvent(title="Stock project kickoff")
-    found = problems(bare, request="create a calendar invite with onuç.altunanetacmetech.com.tr about the stock project",
-                     said="calendar invite with onuç.altunanetacmetech.com.tr", evidence="", now=now)
+    found = problems(bare, request="create a calendar invite with tunç.korukanetbrimtech.com.tr about the stock project",
+                     said="calendar invite with tunç.korukanetbrimtech.com.tr", evidence="", now=now)
     for field in ("`start` is empty", "`location` is empty", "`notes` is empty", "`attendees` is empty"):
         assert any(p.startswith(field) for p in found), field
     assert "Every field of the draft is yours, and every one is filled" in SYSTEM_PROMPT
@@ -247,30 +247,30 @@ def test_an_address_nobody_said_or_remembered_goes_back_to_the_model_then_out() 
 
 
 def test_an_address_said_with_its_at_run_in_or_lost_is_supported() -> None:
-    """2026-09-29: whisper wrote "onuç.altunanetacmetech.com.tr" and
-    "serdar.aydemir.com.tr"; the model may rebuild the address from them."""
+    """2026-09-29: whisper wrote "tunç.korukanetbrimtech.com.tr" and
+    "levent.bilgen.com.tr"; the model may rebuild the address from them."""
     now = datetime(2026, 9, 29, 16, 0, tzinfo=IST)
-    heard = "you: calendar invite with onuç.altunanetacmetech.com.tr\nyou: email to the serdar.aydemir.com.tr"
-    ok = CalendarEvent(title="Kickoff", start=now, end=now + timedelta(hours=1), attendees=["onuc.altunan@acmetech.com.tr"], location="Online", notes="n")
+    heard = "you: calendar invite with tunç.korukanetbrimtech.com.tr\nyou: email to the levent.bilgen.com.tr"
+    ok = CalendarEvent(title="Kickoff", start=now, end=now + timedelta(hours=1), attendees=["tunc.korukan@brimtech.com.tr"], location="Online", notes="n")
     assert problems(ok, request="", said="", evidence=heard, now=now) == []
-    mail = EmailDraft(to=["serdar@aydemir.com.tr"], subject="s", body="Hi Serdar,")
+    mail = EmailDraft(to=["levent@bilgen.com.tr"], subject="s", body="Hi Levent,")
     assert problems(mail, request="", said="", evidence=heard, now=now) == []
-    remembered = heard + "\n- selman.kara@acmetech.com.tr runs the Heron deployment"
-    colleague = EmailDraft(to=["serdar.aydemir@acmetech.com.tr"], subject="s", body="Hi Serdar,")
+    remembered = heard + "\n- kerem.tan@brimtech.com.tr runs the Heron deployment"
+    colleague = EmailDraft(to=["levent.bilgen@brimtech.com.tr"], subject="s", body="Hi Levent,")
     assert problems(colleague, request="", said="", evidence=remembered, now=now) == [], "the name said, the domain remembered"
-    as_heard = EmailDraft(to=["serdar.aydemir.com.tr"], subject="s", body="Hi Serdar,")
+    as_heard = EmailDraft(to=["levent.bilgen.com.tr"], subject="s", body="Hi Levent,")
     assert any("as speech recognition wrote it" in p for p in problems(as_heard, request="", said="", evidence=heard, now=now))
-    country = EmailDraft(to=["serdar.aydemir@com.tr"], subject="s", body="Hi Serdar,")
+    country = EmailDraft(to=["levent.bilgen@com.tr"], subject="s", body="Hi Levent,")
     assert any("only a country ending" in p for p in problems(country, request="", said="", evidence=heard, now=now))
-    said_company = EmailDraft(to=["serdar.aydemir@stockbrothers.com.tr"], subject="s", body="Hi Serdar,")
-    assert problems(said_company, request="", said="", evidence=heard + "\nyou: it is about stockbrothers", now=now) == [], \
+    said_company = EmailDraft(to=["levent.bilgen@harborlines.com.tr"], subject="s", body="Hi Levent,")
+    assert problems(said_company, request="", said="", evidence=heard + "\nyou: it is about harborlines", now=now) == [], \
         "a domain made of words said (the model's right guess, refused on 29 Sep)"
-    accented = CalendarEvent(title="Kickoff", start=now, end=now + timedelta(hours=1), attendees=["onuç.altunan@acmetech.com.tr"], location="Online", notes="n")
+    accented = CalendarEvent(title="Kickoff", start=now, end=now + timedelta(hours=1), attendees=["tunç.korukan@brimtech.com.tr"], location="Online", notes="n")
     assert any("letters no address has" in p for p in problems(accented, request="", said="", evidence=heard, now=now))
-    run_in = CalendarEvent(title="Kickoff", start=now, end=now + timedelta(hours=1), attendees=["onuc@altunanetacmetech.com.tr"], location="Online", notes="n")
-    doubled = EmailDraft(to=["serdar.aydemir@serdar.aydemir.com.tr"], subject="s", body="Hi Serdar,")
+    run_in = CalendarEvent(title="Kickoff", start=now, end=now + timedelta(hours=1), attendees=["tunc@korukanetbrimtech.com.tr"], location="Online", notes="n")
+    doubled = EmailDraft(to=["levent.bilgen@levent.bilgen.com.tr"], subject="s", body="Hi Levent,")
     assert any("repeats the name in the domain" in p for p in problems(doubled, request="", said="", evidence=heard, now=now))
-    assert any("the spoken \"et\"" in p and "acmetech.com.tr" in p for p in problems(run_in, request="", said="", evidence=heard, now=now))
+    assert any("the spoken \"et\"" in p and "brimtech.com.tr" in p for p in problems(run_in, request="", said="", evidence=heard, now=now))
     invented = EmailDraft(to=["matthew@polyme.it"], subject="s", body="Hi,")
     assert any("not what was said or remembered" in p for p in problems(invented, request="", said="", evidence=heard, now=now))
 
@@ -425,7 +425,7 @@ def test_an_ambiguous_or_verbless_request_still_asks_the_model() -> None:
 
 
 def test_an_address_and_no_named_tool_is_an_email_draft_when_the_model_names_nothing() -> None:
-    """2026-09-28 20:01: "… to selman.kara at acmetech.com.tr … so create it".
+    """2026-09-28 20:01: "… to kerem.tan at brimtech.com.tr … so create it".
     The model still decides first (it may read an invite); only when it
     names nothing does the address alone make an email draft."""
     from assistant.action.skill_router import SkillChoice, SkillRouter
@@ -435,20 +435,20 @@ def test_an_address_and_no_named_tool_is_an_email_draft_when_the_model_names_not
         return Intent(kind="action", situation=Situation(as_of=datetime.now(timezone.utc), recent_transcript="x"), payload={"request": request})
 
     silent = SkillRouter(_router_registry(), llm=FakeLLM({}))
-    assert silent(intent("create it to selman.kara@acmetech.com.tr about the deployment")).payload["skill"] == "email"
-    assert silent(intent("the nord bank so create it for selman.kara at acmetech.com.tr")).payload["skill"] == "email"
+    assert silent(intent("create it to kerem.tan@brimtech.com.tr about the deployment")).payload["skill"] == "email"
+    assert silent(intent("the nord bank so create it for kerem.tan at brimtech.com.tr")).payload["skill"] == "email"
     assert silent(intent("create it about the deployment")) is None, "no address, no verb: nothing is guessed"
     chooses = SkillRouter(_router_registry(), llm=FakeLLM({SkillChoice: SkillChoice(skill="calendar")}))
-    assert chooses(intent("create it with selman.kara@acmetech.com.tr on friday")).payload["skill"] == "calendar"
+    assert chooses(intent("create it with kerem.tan@brimtech.com.tr on friday")).payload["skill"] == "calendar"
 
 
 def test_a_draft_never_narrates_the_request() -> None:
     """2026-09-28, the 16:15 Again: the event came back with its request
     written into it."""
     from assistant.action.slot_filling import strip_narration
-    notes = ("Requested time change to 16:15. Participants: Selman Kara. Subject: Kush deployment to Nord Bankası. "
+    notes = ("Requested time change to 16:15. Participants: Kerem Tan. Subject: Kush deployment to Nord Bankası. "
              "Ensure alignment with NORD Bankası deployment discussion and confirm details before sending.")
-    assert strip_narration(notes) == "Participants: Selman Kara. Subject: Kush deployment to Nord Bankası."
+    assert strip_narration(notes) == "Participants: Kerem Tan. Subject: Kush deployment to Nord Bankası."
     body = "I’m drafting a note about the Heron deployment. Key points to include: scope and dates.\nThe rollout starts Monday."
     assert strip_narration(body) == "The rollout starts Monday."
     assert strip_narration("I requested the slides last week. Could you send them?") == \
@@ -469,25 +469,25 @@ def test_a_time_said_with_a_dot_is_found_written_with_a_colon() -> None:
 
 def test_whispers_spoken_address_grounds_the_real_one() -> None:
     """2026-09-28 replay of 21:25: an Again's fresh draft lost the attendee
-    because "selman.kara at acmetech.com.tr" did not count as said."""
+    because "kerem.tan at brimtech.com.tr" did not count as said."""
     from assistant.action.slot_filling import _named, _squash
-    ev = "you: Now create a calendar invite to send it out to selman.kara at acmetech.com.tr It is about by Kush."
-    assert _named("selman.kara@acmetech.com.tr", ev, _squash(ev))
+    ev = "you: Now create a calendar invite to send it out to kerem.tan at brimtech.com.tr It is about by Kush."
+    assert _named("kerem.tan@brimtech.com.tr", ev, _squash(ev))
     assert not _named("mattias.grecchi@campus.example", ev, _squash(ev))
 
 
 def test_a_draft_does_not_describe_its_own_history() -> None:
     from assistant.action.slot_filling import strip_narration
     notes = ("Deployment to Nord Bankası initiated by Kush. Original schedule and time were 16:15 (updated in records). "
-             "Acmetech.com.tr involved in the deployment. This invite reflects the revised 16:15 start time.")
-    assert strip_narration(notes) == "Deployment to Nord Bankası initiated by Kush. Acmetech.com.tr involved in the deployment."
+             "Brimtech.com.tr involved in the deployment. This invite reflects the revised 16:15 start time.")
+    assert strip_narration(notes) == "Deployment to Nord Bankası initiated by Kush. Brimtech.com.tr involved in the deployment."
 
 
 def test_an_again_asking_for_what_the_card_already_says_keeps_it() -> None:
     from types import SimpleNamespace
     from assistant.app import _already_so
     from assistant.pipeline.card_reviser import Revision
-    card = SimpleNamespace(content={"start": "2026-09-28T16:15:00+03:00", "attendees": ["selman.kara@acmetech.com.tr"]})
+    card = SimpleNamespace(content={"start": "2026-09-28T16:15:00+03:00", "attendees": ["kerem.tan@brimtech.com.tr"]})
     unchanged = Revision(reason="the reply is the old card unchanged")
     assert _already_so(card, "Change the time to 16.15", unchanged)
     assert not _already_so(card, "Change the time to 17.30", unchanged)
@@ -498,9 +498,9 @@ def test_an_again_asking_for_what_the_card_already_says_keeps_it() -> None:
 def test_a_narrated_clause_after_a_semicolon_goes_too() -> None:
     from assistant.action.slot_filling import strip_narration
     notes = ("Deployment to Nord Bankası initiated by Kush. Original invite scheduled for 16:15; time changed to 16:15. "
-             "Acmetech involved in Kush deployment to Nord Bankası; discussion ongoing.")
+             "Brimtech involved in Kush deployment to Nord Bankası; discussion ongoing.")
     assert strip_narration(notes) == ("Deployment to Nord Bankası initiated by Kush. "
-                                      "Acmetech involved in Kush deployment to Nord Bankası; discussion ongoing.")
+                                      "Brimtech involved in Kush deployment to Nord Bankası; discussion ongoing.")
     assert strip_narration("Topic: the deployment. Originally scheduled for 16:15; This invite concerns the deployment.") == \
         "Topic: the deployment. This invite concerns the deployment."
 
@@ -574,7 +574,7 @@ def test_narration_anywhere_and_invented_parts_go() -> None:
 
 def test_an_old_schedule_in_the_notes_goes() -> None:
     from assistant.action.slot_filling import strip_narration
-    assert strip_narration("Invite originally scheduled for 16:15 and sent to selman.kara@acmetech.com.tr. About the NORD bank deployment.") == \
+    assert strip_narration("Invite originally scheduled for 16:15 and sent to kerem.tan@brimtech.com.tr. About the NORD bank deployment.") == \
         "About the NORD bank deployment."
     assert strip_narration("Schedule for the deployment. this invite is for tomorrow at 10:00. Confirm the deployment details and participants.", notes=True) == \
         "Schedule for the deployment."
@@ -657,7 +657,7 @@ def test_the_time_said_wins_and_an_empty_place_takes_the_one_said() -> None:
     from assistant.action.slot_filling import keep_said_time, said_place
     tz = ZoneInfo("Europe/Istanbul")
     wrong = CalendarEvent(title="User study", start=datetime(2026, 9, 30, 14, 30, tzinfo=tz), end=datetime(2026, 9, 30, 15, 30, tzinfo=tz))
-    fixed = keep_said_time(wrong, "Create a calendar invite with sesgin.calay@acmetech.com.tr tomorrow at 10.00")
+    fixed = keep_said_time(wrong, "Create a calendar invite with sesgin.calay@brimtech.com.tr tomorrow at 10.00")
     assert (fixed.start.strftime("%H:%M"), fixed.end.strftime("%H:%M")) == ("10:00", "11:00")
     dinner = CalendarEvent(title="Dinner", start=datetime(2026, 10, 3, 20, 0, tzinfo=tz), end=datetime(2026, 10, 3, 22, 0, tzinfo=tz))
     assert keep_said_time(dinner, "dinner with giulia on saturday at eight").start.hour == 20, "the model's am/pm stands"
@@ -801,24 +801,24 @@ def test_a_time_said_to_an_undated_event_is_its_next_occurrence() -> None:
 
 
 def test_a_spelled_name_and_a_pasted_correction() -> None:
-    """2026-09-29 07:46: "…it was onuçdat altunen" / "A L T U N E N Please
+    """2026-09-29 07:46: "…it was tunçdat koruken" / "K O R U K E N Please
     change it" -- the sentence was pasted into the body, the address kept
     its misheard name."""
     from assistant.action.action_proposal import ActionProposal
     from assistant.models import Surfaceable
     from assistant.pipeline.card_reviser import check_revision, spelled_words, with_spellings
-    assert spelled_words("A L T U N E N Please change it") == ["Altunen"]
-    assert with_spellings("it was onuçdat altunen A L T U N E N Please change it").endswith("(spelled: Altunen)")
+    assert spelled_words("K O R U K E N Please change it") == ["Koruken"]
+    assert with_spellings("it was tunçdat koruken K O R U K E N Please change it").endswith("(spelled: Koruken)")
     assert spelled_words("I have to go.") == []
-    old = {"to": ["onuq.altdian@acmetech.com.tr"], "cc": [], "bcc": [], "subject": "Deployment", "body": "Hi Onuq,\n\nPlease confirm the scope."}
+    old = {"to": ["tunq.kordian@brimtech.com.tr"], "cc": [], "bcc": [], "subject": "Deployment", "body": "Hi Tunq,\n\nPlease confirm the scope."}
     card = ActionProposal(intent_id="00000000-0000-0000-0000-000000000000", expires_at=Surfaceable.expiry(60), skill="email",
                           component="EmailDraft", content=old, rationale="x")
-    said = "2 section is not correct because it was onuçdat altunen A L T U N E N Please change it (spelled: Altunen)"
-    pasted = {**old, "body": old["body"] + "\n2 section is not correct because it was onuçdat altunen"}
+    said = "2 section is not correct because it was tunçdat koruken K O R U K E N Please change it (spelled: Koruken)"
+    pasted = {**old, "body": old["body"] + "\n2 section is not correct because it was tunçdat koruken"}
     assert check_revision(card, "", pasted, said) == "the words were pasted into the draft, not applied"
     unchanged_name = {**old, "subject": "Deployment update"}
-    assert check_revision(card, "", unchanged_name, said) == "the spelled name (Altunen) is not in the revision"
-    fixed = {**old, "to": ["onuc.altunen@acmetech.com.tr"], "body": "Hi Onuç,\n\nPlease confirm the scope."}
+    assert check_revision(card, "", unchanged_name, said) == "the spelled name (Koruken) is not in the revision"
+    fixed = {**old, "to": ["tunc.koruken@brimtech.com.tr"], "body": "Hi Tunç,\n\nPlease confirm the scope."}
     assert check_revision(card, "", fixed, said) is None, "the '2 section' is a reference, not a number to write"
     added = {**old, "body": old["body"] + " I need them before Thursday."}
     assert check_revision(card, "", added, "add that I need them before Thursday") is None
@@ -827,11 +827,11 @@ def test_a_spelled_name_and_a_pasted_correction() -> None:
 def test_a_spelled_word_replaces_the_part_of_the_address_it_names() -> None:
     from assistant.action.skills.email import EmailDraft
     from assistant.action.slot_filling import respell
-    draft = EmailDraft(to=["onuq.altdian@acmetech.com.tr"], subject="Deployment", body="Hi Onuq,")
-    said = "2 section is not correct because it was onuçdat altunen A L T U N E N Please change it"
-    assert respell(draft, said).to == ["onuq.altunen@acmetech.com.tr"]
-    assert respell(draft, "the surname is wrong, it is A L T U N E N").to == ["onuq.altunen@acmetech.com.tr"]
-    assert respell(draft, "it was altunen A L T U N E N").to == ["onuq.altunen@acmetech.com.tr"], "the part most like the spelling"
+    draft = EmailDraft(to=["tunq.kordian@brimtech.com.tr"], subject="Deployment", body="Hi Tunq,")
+    said = "2 section is not correct because it was tunçdat koruken K O R U K E N Please change it"
+    assert respell(draft, said).to == ["tunq.koruken@brimtech.com.tr"]
+    assert respell(draft, "the surname is wrong, it is K O R U K E N").to == ["tunq.koruken@brimtech.com.tr"]
+    assert respell(draft, "it was koruken K O R U K E N").to == ["tunq.koruken@brimtech.com.tr"], "the part most like the spelling"
     assert respell(draft, "change the subject") is None, "nothing spelled"
 
 
@@ -848,9 +848,9 @@ def test_a_spoken_address_with_a_space_and_routing_on_the_persons_words() -> Non
     from assistant.action.skill_router import SkillRouter
     from assistant.action.skills.email import EmailDraft
     from assistant.action.slot_filling import spoken_recipients
-    named = EmailDraft(to=["Selman Karayat"], subject="Status", body="Hi Selman,")
-    fixed = spoken_recipients(named, "send an email to selman karayat at acmetech.com.tr about the heron deployment status")
-    assert fixed.to == ["selman.karayat@acmetech.com.tr"]
+    named = EmailDraft(to=["Kerem Tanyeli"], subject="Status", body="Hi Kerem,")
+    fixed = spoken_recipients(named, "send an email to kerem tanyeli at brimtech.com.tr about the heron deployment status")
+    assert fixed.to == ["kerem.tanyeli@brimtech.com.tr"]
     router = SkillRouter(_router_registry(), llm=FakeLLM({}))
     assert router._route("also email him that I will bring the myo armband -- about the CalendarEvent on screen: Prototype demo") == "email"
 
@@ -858,8 +858,8 @@ def test_a_spoken_address_with_a_space_and_routing_on_the_persons_words() -> Non
 
 def test_an_address_as_heard_is_offered_to_the_model_in_every_valid_reading() -> None:
     from assistant.action.slot_filling import readings
-    assert readings("serdar.aydemir.com.tr") == ["serdar@aydemir.com.tr"], "never @com.tr"
-    assert "onuc.altunan@acmetech.com.tr" in readings("onuç.altunanetacmetech.com.tr"), "the spoken 'et' run in"
+    assert readings("levent.bilgen.com.tr") == ["levent@bilgen.com.tr"], "never @com.tr"
+    assert "tunc.korukan@brimtech.com.tr" in readings("tunç.korukanetbrimtech.com.tr"), "the spoken 'et' run in"
     assert readings("mirna") == []
 
 

@@ -395,7 +395,7 @@ from assistant.pipeline.retranscribe_nudge import RetranscribeNudge  # noqa: E40
 
 @respx.mock
 def test_a_press_transcribes_the_microphone_in_english_and_the_rest_on_auto() -> None:
-    """11:39 (2026-09-28): whisper's auto-detection took "Selman" and the
+    """11:39 (2026-09-28): whisper's auto-detection took "Kerem" and the
     Turkish talk around it for Turkish and dropped "create a calendar
     invite"; forced to English the same chunk reads the whole sentence."""
     route = respx.post("http://sp/audio/retranscribe").mock(return_value=httpx.Response(200, json={"chunks_processed": 1}))

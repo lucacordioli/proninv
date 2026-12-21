@@ -1074,7 +1074,7 @@ def create_app(
         typed = (request.request or "").strip()
         if typed and not request.transcript:
             # Typed words are the moment (2026-09-27): the window's "Said" box
-            # sent "create a calendar invite to send it to selman" and the press
+            # sent "create a calendar invite to send it to kerem" and the press
             # still listened for 45 s, then answered "nothing said". The action
             # path has treated a typed request as the moment since 19-09; the
             # one key does the same, and does not wait at all when it has them.
@@ -1368,7 +1368,7 @@ def create_app(
             # The reviser reads EVERY word the person said to the card, in
             # order, as the instruction -- never the reader's rewrite of it
             # (2026-09-29: "include everything I said in that
-            # window"; the rewrite had dropped "A L T U N E N").
+            # window"; the rewrite had dropped "K O R U K E N").
             verbatim = with_spellings(_person_lines(said.situation.recent_transcript) or text)
             claims = queue.live_claims() + [f"an address memory holds: {a}" for a in slot_filling.addresses_for(verbatim)] if kind == "action" else queue.live_claims()
             revised, rev = _revise(kind, live, queue.live_moment() or "", said.situation.recent_transcript, verbatim,

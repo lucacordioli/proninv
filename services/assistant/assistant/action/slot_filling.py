@@ -122,8 +122,8 @@ Rules, in order of importance:
 15. The request and the conversation come from speech recognition, which writes what it \
    hears. You write every field, so rebuild what the person meant. An email address said \
    aloud arrives as "name at domain.com", "name dot surname at domain dot com", with the \
-   "at" run into the name ("onuc.altunanetacmetech.com.tr" is onuc.altunan@acmetech.com.tr) \
-   or with it lost ("serdar.aydemir.com.tr": the @ goes where the name ends and the \
+   "at" run into the name ("tunc.korukanetbrimtech.com.tr" is tunc.korukan@brimtech.com.tr) \
+   or with it lost ("levent.bilgen.com.tr": the @ goes where the name ends and the \
    domain begins -- a domain the remembered claims hold for that person or their company \
    is the best evidence). Write it as a real address with @ in to, cc or attendees; keep \
    the letters of the name as heard, and when the person spelled a name letter by letter, \
@@ -238,7 +238,7 @@ _ORPHAN_SIGNOFF = re.compile(
 
 # --- who a draft goes to is never invented (2026-09-28) ------------------------
 # The policy above ("addresses are never placeheld") was only a comment: a
-# live run drafted a calendar invite to selman.karayat@acmetech.com.tr AND
+# live run drafted a calendar invite to kerem.tanyeli@brimtech.com.tr AND
 # "Claude@yourdomain.tld", an address nobody said. Confirm cannot catch
 # that, because it looks like an answer. So every recipient is checked
 # against what the draft rests on -- the request, the conversation, the
@@ -255,14 +255,14 @@ _TEMPLATE_DOMAIN = re.compile(
 
 def _squash(text: str) -> str:
     """Letters and digits only, lowercased, Turkish and accented letters read
-    as their plain ones: an address has no "ç", and "Onuç" said is "onuc"."""
+    as their plain ones: an address has no "ç", and "Tunç" said is "tunc"."""
     text = (text or "").replace("ı", "i").replace("İ", "I")
     plain = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]", "", plain.lower())
 
 
 # At most this many letters between the name and the domain in speech: the
-# "at" whisper writes ("altunan-et-acmetech"), "ad", a stray letter, or none.
+# "at" whisper writes ("korukan-et-brimtech"), "ad", a stray letter, or none.
 _SPOKEN_AT_GAP = 4
 
 
@@ -278,8 +278,8 @@ def _named(value: str, evidence: str, squashed: str) -> bool:
     """Whether an address or a name is supported by the evidence -- what was
     said and what memory holds. An address counts when its letters appear as
     speech recognition writes an address: whole, or the name and the domain
-    with the spoken "at" between them, run in or dropped ("selman karayat
-    acmetech.com.tr", "altunanetacmetech.com.tr", "serdar.aydemir.com.tr");
+    with the spoken "at" between them, run in or dropped ("kerem tanyeli
+    brimtech.com.tr", "korukanetbrimtech.com.tr", "levent.bilgen.com.tr");
     or when its name was said and its domain is in the evidence (said, or
     remembered: a colleague's address at the same company). A name counts
     when one of its words (3+ letters) is a word there."""
@@ -299,7 +299,7 @@ def _named(value: str, evidence: str, squashed: str) -> bool:
         if re.search(rf"{re.escape(local)}[a-z0-9]{{0,{_SPOKEN_AT_GAP}}}{re.escape(domain)}", squashed):
             return True
         # The name said, and the domain made of words said or remembered:
-        # "about stockbrothers" gives serdar.aydemir@stockbrothers.com.tr
+        # "about harborlines" gives levent.bilgen@harborlines.com.tr
         # (2026-09-29 live: the model's right guess was refused for it).
         labels = [_squash(x) for x in v.partition("@")[2].split(".") if _squash(x)]
         return len(local) >= 5 and local in squashed and all(label in squashed for label in labels)
@@ -369,9 +369,9 @@ def display_name_for(address: str, evidence: str) -> str:
 def readings(heard: str) -> list[str]:
     """The ways an address as speech recognition wrote it can be read as a
     real one: the @ at each dot that leaves a domain with its own name
-    ("serdar.aydemir.com.tr" -> serdar@aydemir.com.tr, never @com.tr), and a
-    spoken "at"/"et" run into a part ("onuc.altunanetacmetech.com.tr" ->
-    onuc.altunan@acmetech.com.tr). Offered to the model, which chooses. Pure."""
+    ("levent.bilgen.com.tr" -> levent@bilgen.com.tr, never @com.tr), and a
+    spoken "at"/"et" run into a part ("tunc.korukanetbrimtech.com.tr" ->
+    tunc.korukan@brimtech.com.tr). Offered to the model, which chooses. Pure."""
     text = _squash_keep_dots(heard.replace("@", ".")).strip(". ")
     labels = [x for x in re.split(r"[.\s]+", text) if x]
     if len(labels) < 3:
@@ -397,7 +397,7 @@ def _readings_hint(value: str) -> str:
 
 def _domain_hint(value: str, evidence: str) -> str:
     """The domains in the evidence that end a broken address, said as a hint
-    for the model: "acmetech.com.tr is a domain memory holds"."""
+    for the model: "brimtech.com.tr is a domain memory holds"."""
     flat = _squash(value)
     known = sorted({a.split("@", 1)[1].lower() for a in _ANY_ADDRESS.findall(evidence or "")
                     if flat.endswith(_squash(a.split("@", 1)[1]))}, key=len, reverse=True)
@@ -406,8 +406,8 @@ def _domain_hint(value: str, evidence: str) -> str:
     return ""
 
 
-# A domain whose first part holds the spoken "at": "onuç@altunanetacmetech.com.tr"
-# for onuc.altunan@acmetech.com.tr (2026-09-29 live).
+# A domain whose first part holds the spoken "at": "tunç@korukanetbrimtech.com.tr"
+# for tunc.korukan@brimtech.com.tr (2026-09-29 live).
 _AT_IN_DOMAIN = re.compile(r"^([a-z]{3,}?)(at|et)([a-z]{4,})$", re.IGNORECASE)
 
 
@@ -422,20 +422,20 @@ def _squash_keep_dots(local: str) -> str:
 
 
 def _repeats_name(local: str, domain: str) -> bool:
-    """"serdar.aydemir@serdar.aydemir.com.tr" (2026-09-29 live)."""
+    """"levent.bilgen@levent.bilgen.com.tr" (2026-09-29 live)."""
     parts = {_squash(p) for p in re.split(r"[._+-]", local) if len(_squash(p)) >= 3}
     first = _squash(domain.split(".", 1)[0])
     return bool(parts) and (first in parts or _squash(local) == first)
 
 
 # An address as the person said it: with an @, "name at domain.tld", or with
-# the "at" run in or lost ("serdar.aydemir.com.tr").
+# the "at" run in or lost ("levent.bilgen.com.tr").
 _ANY_SPOKEN_ADDRESS = re.compile(
     r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[\w.+-]+\s+at\s+[\w-]+(?:\.[\w-]+)+|\b[\w+-]+(?:\.[\w+-]+)*\.(?:com|org|net|edu|it|tr|de|fr|uk|io)\b(?:\.[a-z]{2})?",
     re.IGNORECASE)
 
 
-# A domain that is only a public ending: "serdar.aydemir@com.tr" (2026-09-29 live).
+# A domain that is only a public ending: "levent.bilgen@com.tr" (2026-09-29 live).
 _SUFFIX_ONLY = re.compile(r"^(?:(?:com|co|net|org|edu|gov|ac|gen|biz|info|k12|bel|av|web)\.)?[a-z]{2,3}$", re.IGNORECASE)
 
 
@@ -472,7 +472,7 @@ def off_topic(filled: BaseModel, request: str) -> Optional[str]:
 def unsupported_recipients(filled: BaseModel, evidence: str, meta: Optional[CapabilityMeta] = None) -> list[tuple[str, str]]:
     """(field, value) for every recipient the evidence does not support: an
     address nothing said or remembered gives, a value that is an address as
-    speech recognition wrote it ("serdar.aydemir.com.tr"), a name whose
+    speech recognition wrote it ("levent.bilgen.com.tr"), a name whose
     address the words or memory hold, and an attendee that is a bare name.
     A bare name in an email's To with no address anywhere is left alone --
     the card asks the person for it. Pure: it finds, it never writes
@@ -789,7 +789,7 @@ def spoken_recipients(filled: BaseModel, request: str) -> BaseModel:
     if field is None:
         return filled
     heard = [f"{m.group(1).lower()}@{m.group(2).lower()}" for m in _SPOKEN_ADDRESS.finditer(request or "")]
-    # "selman karayat at acmetech.com.tr": whisper put a space in the local part
+    # "kerem tanyeli at brimtech.com.tr": whisper put a space in the local part
     for m in re.finditer(r"\b([A-Za-z]{2,})\s+([A-Za-z]{2,})\s+at\s+([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})\b", request or "", re.IGNORECASE):
         if m.group(1).lower() not in {"to", "email", "mail", "send", "with", "invite", "and", "cc"}:
             joined = f"{m.group(1).lower()}.{m.group(2).lower()}@{m.group(3).lower()}"
@@ -798,7 +798,7 @@ def spoken_recipients(filled: BaseModel, request: str) -> BaseModel:
         return filled
     current = getattr(filled, field, None)
     if current:
-        # A bare name standing where a heard address belongs ("Selman Karayat")
+        # A bare name standing where a heard address belongs ("Kerem Tanyeli")
         # gives way to that address; anything else is kept.
         values = current if isinstance(current, list) else [current]
         squash = lambda x: re.sub(r"[^a-z0-9]", "", str(x).lower())  # noqa: E731
@@ -1065,11 +1065,11 @@ _ORDINAL = {"first": 0, "1": 0, "1st": 0, "second": 1, "2": 1, "2nd": 1, "third"
 
 def respell(filled: BaseModel, asked: str) -> Optional[BaseModel]:
     """A recipient's address with one part replaced by a word the person
-    spelled ("2 section is not correct because it was altunen / A L T U N E N"
-    turns onuq.altdian@acmetech.com.tr into onuq.altunen@acmetech.com.tr).
+    spelled ("2 section is not correct because it was koruken / K O R U K E N"
+    turns tunq.kordian@brimtech.com.tr into tunq.koruken@brimtech.com.tr).
     The part is the one named ("second section", "2 section", "last name"),
     else the one most like the spelled word. No model call (2026-09-29: the
-    model put "Altunen" beside the old address, or instead of it, or left
+    model put "Koruken" beside the old address, or instead of it, or left
     it). None when nothing was spelled or no address has that part."""
     import difflib
     from ..pipeline.card_reviser import spelled_words
@@ -1518,8 +1518,8 @@ _TLD = frozenset("com org net edu gov it tr de fr uk io co www mail email gmail"
 
 def lookup_words(text: str) -> list[str]:
     """The name words to ask memory about: the pieces of every address the
-    person gave, as said ("serdar.aydemir.com.tr" -> serdar, aydemir;
-    "onuç.altunanetacmetech.com.tr" -> onuç, altunanetacmetech), without the
+    person gave, as said ("levent.bilgen.com.tr" -> levent, bilgen;
+    "tunç.korukanetbrimtech.com.tr" -> tunç, korukanetbrimtech), without the
     endings. Pure."""
     out: list[str] = []
     for m in _ANY_SPOKEN_ADDRESS.finditer(text or ""):

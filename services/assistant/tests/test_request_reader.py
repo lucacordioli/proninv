@@ -15,12 +15,12 @@ from test_press_routing import build, press
 from assistant.pipeline.request_reader import READER_PROMPT, RequestReader, RequestReading, invented
 
 MINUTE_2001 = (
-    "you: to the selman.kara at acmetech.com.tr and it is about heron deployment to\n"
+    "you: to the kerem.tan at brimtech.com.tr and it is about heron deployment to\n"
     "you: the nord bank so create it"
 )
 READ_2001 = RequestReading(
     kind="do",
-    request="create it to selman.kara@acmetech.com.tr about the heron deployment to the nord bank",
+    request="create it to kerem.tan@brimtech.com.tr about the heron deployment to the nord bank",
 )
 
 
@@ -39,10 +39,10 @@ class SpyLLM(FakeLLM):
 def test_the_reader_is_shown_every_line_of_the_minute() -> None:
     llm = SpyLLM({RequestReading: READ_2001})
     reading = RequestReader(llm)(MINUTE_2001)
-    assert reading.kind == "do" and "selman.kara@acmetech.com.tr" in reading.request
+    assert reading.kind == "do" and "kerem.tan@brimtech.com.tr" in reading.request
     system, user = llm.shown[0]
     assert system == READER_PROMPT
-    assert "to the selman.kara at acmetech.com.tr" in user and "the nord bank so create it" in user
+    assert "to the kerem.tan at brimtech.com.tr" in user and "the nord bank so create it" in user
 
 
 def test_the_2001_press_is_an_action_on_the_whole_request() -> None:
@@ -50,7 +50,7 @@ def test_the_2001_press_is_an_action_on_the_whole_request() -> None:
     body = press(client)
     assert body["trace"]["routed_to"] == "action", body["trace"]
     assert body["trace"]["routed_by"] == "read the minute: do"
-    assert "selman.kara@acmetech.com.tr" in body["trace"]["request"]
+    assert "kerem.tan@brimtech.com.tr" in body["trace"]["request"]
     assert body["card"]["component"] == "EmailDraft"
 
 
@@ -97,7 +97,7 @@ def test_nothing_asked_of_a_card_is_a_plain_again() -> None:
 
 
 def test_invented_counts_only_words_the_minute_lacks() -> None:
-    minute = "you: to the selman.kara at acmetech.com.tr and it is about heron deployment to\nyou: the nord bank so create it"
+    minute = "you: to the kerem.tan at brimtech.com.tr and it is about heron deployment to\nyou: the nord bank so create it"
     assert invented(READ_2001.request, minute) is None, "joining and repairing the address adds nothing"
     assert invented("send the Tokyo flight booking to Marianella on Friday", minute) is not None
 
@@ -128,7 +128,7 @@ def test_a_first_press_with_nothing_asked_answers_nothing() -> None:
 
 
 def test_a_translated_request_is_not_invented_but_a_new_name_is() -> None:
-    minute = "you: Dün ben Fatih'e neler anlattım?\nyou: Neler paylaştım. Genel olarak bunun özetini var. Ben Selman'im."
+    minute = "you: Dün ben Fatih'e neler anlattım?\nyou: Neler paylaştım. Genel olarak bunun özetini var. Ben Kerem'im."
     assert invented("Give me a summary of what I told Fatih yesterday", minute) is None
     assert invented("Email Mattias a summary of what I told Fatih yesterday", minute) is not None
 
@@ -150,36 +150,36 @@ def test_the_reader_names_the_kind_of_draft_and_no_verb_list_is_asked() -> None:
     from datetime import datetime, timezone
     start = datetime(2026, 10, 1, 9, 0, tzinfo=timezone.utc)
     reading = RequestReading(kind="do", skill="calendar",
-                             request="set up the stock project kickoff with onuc.altunan@acmetech.com.tr")
-    client, _ = build("you: set up the stock project kickoff with onuç.altunanetacmetech.com.tr",
+                             request="set up the stock project kickoff with tunc.korukan@brimtech.com.tr")
+    client, _ = build("you: set up the stock project kickoff with tunç.korukanetbrimtech.com.tr",
                       answers={RequestReading: reading, SkillChoice: SkillChoice(skill="email"),
                                CalendarEvent: CalendarEvent(title="Stock project kickoff", start=start,
-                                                            end=start.replace(hour=10), attendees=["onuc.altunan@acmetech.com.tr"])})
+                                                            end=start.replace(hour=10), attendees=["tunc.korukan@brimtech.com.tr"])})
     body = press(client)
     assert body["card"]["component"] == "CalendarEvent", "the reader's skill, not the router's 'email'"
-    assert body["card"]["content"]["attendees"] == ["onuc.altunan@acmetech.com.tr"], "rebuilt from whisper's run-in 'at', and kept"
+    assert body["card"]["content"]["attendees"] == ["tunc.korukan@brimtech.com.tr"], "rebuilt from whisper's run-in 'at', and kept"
     assert ("T1", "SkillChoice") not in client.app.state.request_reader.llm.calls
 
 
 def test_a_rebuilt_address_is_not_an_invented_word() -> None:
-    minute = "you: please compose an email to send it to the serdar.aydemir.com.tr about stockbrothers"
-    assert invented("compose an email to serdar@aydemir.com.tr about stockbrothers", minute) is None
-    assert invented("create a calendar invite with onuc.altunan@acmetech.com.tr",
-                    "you: calendar invite with onuç.altunanetacmetech.com.tr") is None
+    minute = "you: please compose an email to send it to the levent.bilgen.com.tr about harborlines"
+    assert invented("compose an email to levent@bilgen.com.tr about harborlines", minute) is None
+    assert invented("create a calendar invite with tunc.korukan@brimtech.com.tr",
+                    "you: calendar invite with tunç.korukanetbrimtech.com.tr") is None
     assert "name at domain" in READER_PROMPT and "run into the name" in READER_PROMPT
 
 
 def test_a_draft_the_model_writes_from_whispers_address_passes_and_a_bad_one_goes_back() -> None:
     from assistant.action.skills import EmailDraft
-    heard = EmailDraft(to=["serdar.aydemir.com.tr"], subject="Stockbrothers", body="Hi Serdar,")
-    fixed = EmailDraft(to=["serdar@aydemir.com.tr"], subject="Stockbrothers", body="Hi Serdar,")
-    reading = RequestReading(kind="do", skill="email", request="email serdar.aydemir.com.tr about stockbrothers")
-    client, _ = build("you: email to the serdar.aydemir.com.tr about stockbrothers",
+    heard = EmailDraft(to=["levent.bilgen.com.tr"], subject="Harborlines", body="Hi Levent,")
+    fixed = EmailDraft(to=["levent@bilgen.com.tr"], subject="Harborlines", body="Hi Levent,")
+    reading = RequestReading(kind="do", skill="email", request="email levent.bilgen.com.tr about harborlines")
+    client, _ = build("you: email to the levent.bilgen.com.tr about harborlines",
                       answers={RequestReading: reading, EmailDraft: [heard, fixed]})
     body = press(client)
-    assert body["card"]["content"]["to"] == ["serdar@aydemir.com.tr"]
+    assert body["card"]["content"]["to"] == ["levent@bilgen.com.tr"]
     users = client.app.state.request_reader.llm.users
-    assert any("'serdar.aydemir.com.tr' is an email address as speech recognition wrote it" in u for u in users), "the check told the model, the model fixed it"
+    assert any("'levent.bilgen.com.tr' is an email address as speech recognition wrote it" in u for u in users), "the check told the model, the model fixed it"
 
 
 def test_an_again_sends_the_card_every_word_and_its_memory_to_the_model() -> None:

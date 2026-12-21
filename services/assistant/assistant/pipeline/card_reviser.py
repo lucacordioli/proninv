@@ -69,7 +69,7 @@ If they are, write the card again with what was said applied:
 - A draft ({drafts}) is about its fields: words that give a time, a day, a place, a recipient, an attendee, a subject or a title are about the draft{also}. "Change the time to 16.15" moves the start to 16:15 on the same day and the end with it, keeping the length; a time said with a dot (16.15) is 16:15. The change goes into the field it is about and nowhere else -- never into the notes or the body as "time changed" or "as requested".
 - When the card is shown as points, return the points one per line, in order, with any new point on its own line -- no bullet characters.
 - Return only the card's content: never the labels "title:" or "points", never the title itself as a line.
-- The words come from speech recognition, and you write every field, so rebuild what was meant: an email address said aloud arrives as "name at domain.com", with the "at" run into the name ("altunanetacmetech.com.tr" is altunan@acmetech.com.tr) or lost ("serdar.aydemir.com.tr"). Write it as a real address with @ in the field it belongs to; a name spelled letter by letter is spelled that way. "9 30" is 9:30.
+- The words come from speech recognition, and you write every field, so rebuild what was meant: an email address said aloud arrives as "name at domain.com", with the "at" run into the name ("korukanetbrimtech.com.tr" is korukan@brimtech.com.tr) or lost ("levent.bilgen.com.tr"). Write it as a real address with @ in the field it belongs to; a name spelled letter by letter is spelled that way. "9 30" is 9:30.
 - The remembered claims, when given, are what memory holds about the card: use them for what the words leave open (a colleague's address at the same company, the room of a meeting), never against what was said."""
 
 
@@ -289,7 +289,7 @@ _SPELLED = re.compile(r"\b(?:[A-Za-zÇĞİÖŞÜçğıöşü][ .-]){3,}[A-Za-zÇ
 
 
 def spelled_words(text: str) -> list[str]:
-    """Words spelled letter by letter ("A L T U N E N" -> "Altunen")."""
+    """Words spelled letter by letter ("K O R U K E N" -> "Koruken")."""
     out = []
     for m in _SPELLED.finditer(text or ""):
         letters = re.sub(r"[ .-]", "", m.group(0))
@@ -300,7 +300,7 @@ def spelled_words(text: str) -> list[str]:
 
 def with_spellings(words: str) -> str:
     """The person's words with what they spelled written out beside them, so
-    a spelling is never read as noise (2026-09-29: "A L T U N E N Please
+    a spelling is never read as noise (2026-09-29: "K O R U K E N Please
     change it" was dropped and the address kept its misheard name)."""
     found = spelled_words(words)
     return f"{words} (spelled: {', '.join(found)})" if found else words
@@ -319,8 +319,8 @@ def check_revision(old: Surfaceable, new_text: str, new_content: Optional[dict[s
         haystack = " ".join(_field_text(v) for v in new_content.values())
         old_content = data.get("content") or {}
         # The person's sentence pasted into the draft instead of applied
-        # (2026-09-29: "2 section is not correct because it was onuçdat
-        # altunen" appended to the body, the address unchanged).
+        # (2026-09-29: "2 section is not correct because it was tunçdat
+        # koruken" appended to the body, the address unchanged).
         tokens = lambda t: re.findall(r"\w+", t.lower())  # noqa: E731 -- every word, short ones too
         spoken_words = tokens(re.sub(r"\(spelled:[^)]*\)", "", _SPEAKER.sub("", said or "")))
         # "add that I need them before Thursday", "mention I can meet on

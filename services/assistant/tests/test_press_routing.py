@@ -350,7 +350,7 @@ def test_an_expired_proposal_is_refused_with_a_reason_not_silently() -> None:
 
 def test_typed_words_are_the_moment_and_the_press_does_not_listen() -> None:
     """The window's "Said" box sent "create a calendar invite to send it to
-    selman" and the one key still listened for 45 s, then said "nothing said
+    kerem" and the one key still listened for 45 s, then said "nothing said
     within 45 s of the press". Typed words ARE what was said: no wait, and
     they route exactly as speech would."""
     client, window = build(said="")
@@ -861,7 +861,7 @@ def test_write_a_note_is_something_to_do() -> None:
 
 def test_a_draft_does_not_carry_the_prompts_labels() -> None:
     from assistant.action.slot_filling import strip_input_labels
-    notes = "Request: Create a calendar invite to send it with selman@x.it\n\nContext: bandwidth in BCIs"
+    notes = "Request: Create a calendar invite to send it with kerem@x.it\n\nContext: bandwidth in BCIs"
     assert strip_input_labels(notes) == "Context: bandwidth in BCIs"
     assert strip_input_labels("Meet at 10: bring the slides") == "Meet at 10: bring the slides"
 
@@ -942,10 +942,10 @@ def test_an_added_point_keeps_the_old_ones_and_invents_nothing() -> None:
 def test_a_recipient_nobody_named_is_never_on_a_draft() -> None:
     from assistant.action.skills import CalendarEvent
     from assistant.action.slot_filling import ground_addresses
-    said = "Create a calendar invite to send it with selman karayat acmetech.com.tr"
-    ev = CalendarEvent(title="Invite", attendees=["selman.karayat@acmetech.com.tr", "Claude@yourdomain.tld"], notes="Bandwidth")
+    said = "Create a calendar invite to send it with kerem tanyeli brimtech.com.tr"
+    ev = CalendarEvent(title="Invite", attendees=["kerem.tanyeli@brimtech.com.tr", "Claude@yourdomain.tld"], notes="Bandwidth")
     out, dropped = ground_addresses(ev, said)
-    assert out.attendees == ["selman.karayat@acmetech.com.tr"], "the whispered address counts; the invented one does not"
+    assert out.attendees == ["kerem.tanyeli@brimtech.com.tr"], "the whispered address counts; the invented one does not"
     assert dropped == ["Claude@yourdomain.tld"]
 
     ev = CalendarEvent(title="Review", attendees=["mattias.grecchi@campus.example"], notes="")

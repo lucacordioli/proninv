@@ -2266,7 +2266,7 @@ diff --color -ruN a/crates/screenpipe-engine/src/routes/retranscribe.rs b/crates
 +    pub device_is_input: Option<bool>,
 +    /// Force whisper's language for this call, by name ("english"), instead
 +    /// of the recorder's configured set (2026-09-27). Auto-detection reads
-+    /// the first seconds of a chunk: "Selman" and Turkish talk around an
++    /// the first seconds of a chunk: "Kerem" and Turkish talk around an
 +    /// English request made whisper pick Turkish and drop "create a
 +    /// calendar invite". A caller that knows what it is listening for
 +    /// (the press, on the microphone) can say so. Unknown names are ignored.

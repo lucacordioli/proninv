@@ -5,8 +5,8 @@ the WHOLE minute before the press.
 Until 2026-09-28 the press decided "something to do, or a question?" with
 a keyword test on ONE line -- the person's latest line that looked like a
 request. Speech recognition cuts audio into 10 s chunks, so one sentence
-arrives as several lines, and at 20:01 the request "… to selman.kara at
-acmetech.com.tr and it is about Heron deployment to / the nord bank so
+arrives as several lines, and at 20:01 the request "… to kerem.tan at
+brimtech.com.tr and it is about Heron deployment to / the nord bank so
 create it" was judged on its second half alone: no cue word, recall,
 "nothing in memory matched". Requirement: "decide with the last 1m".
 
@@ -63,7 +63,7 @@ or learned.
 
 When a card is on screen (given before the minute), the words are said to it. Words that \
 change what it holds are "change" -- "add one more bullet and write 32 in it", "make it 12 \
-pm", "the address is wrong, it is A L T U N E N" -- including an instruction for an email \
+pm", "the address is wrong, it is K O R U K E N" -- including an instruction for an email \
 or an event on screen that contains a question or a message for someone ("ask her if the lecture is \
 recorded", "mention I can meet on friday", "tell him the room moved", "add that I need \
 them by thursday"). A request for a different kind of thing than the card (a calendar \
@@ -85,8 +85,8 @@ Empty for the other kinds.
 request: ONE complete sentence in the person's own words, joining their lines and \
 keeping every detail they gave -- names, email addresses, dates, times, topics. An \
 email address said aloud arrives as "name at domain.com": write that one with its @. \
-When the "at" is run into the name or lost ("altunanetacmetech.com.tr", \
-"serdar.aydemir.com.tr"), copy it exactly as heard -- the draft is written with memory \
+When the "at" is run into the name or lost ("korukanetbrimtech.com.tr", \
+"levent.bilgen.com.tr"), copy it exactly as heard -- the draft is written with memory \
 and rebuilds it there. "9 30" is 9:30. When they asked more than one thing, the latest request wins. Never \
 add anything they did not say, and never copy the card's fields into it -- "it ends at four" \
 stays "it ends at four". Empty when kind is "nothing"."""
@@ -185,8 +185,8 @@ def invented(request: str, minute: str) -> Optional[str]:
             return k.lower().split("'")[0].split("’")[0].rstrip(".,") in low
         novel = [k for k in kept if not heard(k)]
         return f"{', '.join(novel[:5])} not in the minute" if novel else None
-    # An address rebuilt from its spoken form ("altunanetacmetech.com.tr" ->
-    # altunan@acmetech.com.tr) is the person's, whatever its pieces look like.
+    # An address rebuilt from its spoken form ("korukanetbrimtech.com.tr" ->
+    # korukan@brimtech.com.tr) is the person's, whatever its pieces look like.
     flat_minute = _flat(minute)
     for address in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", request or ""):
         local, _, domain = address.lower().partition("@")

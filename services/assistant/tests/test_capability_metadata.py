@@ -78,7 +78,7 @@ or learned.
 
 When a card is on screen (given before the minute), the words are said to it. Words that \
 change what it holds are "change" -- "add one more bullet and write 32 in it", "make it 12 \
-pm", "the address is wrong, it is A L T U N E N" -- including an instruction for an email \
+pm", "the address is wrong, it is K O R U K E N" -- including an instruction for an email \
 or an event on screen that contains a question or a message for someone ("ask her if the lecture is \
 recorded", "mention I can meet on friday", "tell him the room moved", "add that I need \
 them by thursday"). A request for a different kind of thing than the card (a calendar \
@@ -102,8 +102,8 @@ Empty for the other kinds.
 request: ONE complete sentence in the person's own words, joining their lines and \
 keeping every detail they gave -- names, email addresses, dates, times, topics. An \
 email address said aloud arrives as "name at domain.com": write that one with its @. \
-When the "at" is run into the name or lost ("altunanetacmetech.com.tr", \
-"serdar.aydemir.com.tr"), copy it exactly as heard -- the draft is written with memory \
+When the "at" is run into the name or lost ("korukanetbrimtech.com.tr", \
+"levent.bilgen.com.tr"), copy it exactly as heard -- the draft is written with memory \
 and rebuilds it there. "9 30" is 9:30. When they asked more than one thing, the latest request wins. Never \
 add anything they did not say, and never copy the card's fields into it -- "it ends at four" \
 stays "it ends at four". Empty when kind is "nothing"."""
@@ -230,8 +230,8 @@ Rules, in order of importance:
 15. The request and the conversation come from speech recognition, which writes what it \
    hears. You write every field, so rebuild what the person meant. An email address said \
    aloud arrives as "name at domain.com", "name dot surname at domain dot com", with the \
-   "at" run into the name ("onuc.altunanetacmetech.com.tr" is onuc.altunan@acmetech.com.tr) \
-   or with it lost ("serdar.aydemir.com.tr": the @ goes where the name ends and the \
+   "at" run into the name ("tunc.korukanetbrimtech.com.tr" is tunc.korukan@brimtech.com.tr) \
+   or with it lost ("levent.bilgen.com.tr": the @ goes where the name ends and the \
    domain begins -- a domain the remembered claims hold for that person or their company \
    is the best evidence). Write it as a real address with @ in to, cc or attendees; keep \
    the letters of the name as heard, and when the person spelled a name letter by letter, \
@@ -290,7 +290,7 @@ If they are, write the card again with what was said applied:
 - A draft (an email, an event, a note, a message) is about its fields: words that give a time, a day, a place, a recipient, an attendee, a subject or a title are about the draft. "Change the time to 16.15" moves the start to 16:15 on the same day and the end with it, keeping the length; a time said with a dot (16.15) is 16:15. The change goes into the field it is about and nowhere else -- never into the notes or the body as "time changed" or "as requested".
 - When the card is shown as points, return the points one per line, in order, with any new point on its own line -- no bullet characters.
 - Return only the card's content: never the labels "title:" or "points", never the title itself as a line.
-- The words come from speech recognition, and you write every field, so rebuild what was meant: an email address said aloud arrives as "name at domain.com", with the "at" run into the name ("altunanetacmetech.com.tr" is altunan@acmetech.com.tr) or lost ("serdar.aydemir.com.tr"). Write it as a real address with @ in the field it belongs to; a name spelled letter by letter is spelled that way. "9 30" is 9:30.
+- The words come from speech recognition, and you write every field, so rebuild what was meant: an email address said aloud arrives as "name at domain.com", with the "at" run into the name ("korukanetbrimtech.com.tr" is korukan@brimtech.com.tr) or lost ("levent.bilgen.com.tr"). Write it as a real address with @ in the field it belongs to; a name spelled letter by letter is spelled that way. "9 30" is 9:30.
 - The remembered claims, when given, are what memory holds about the card: use them for what the words leave open (a colleague's address at the same company, the room of a meeting), never against what was said."""
 
 

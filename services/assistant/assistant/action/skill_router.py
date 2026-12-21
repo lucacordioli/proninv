@@ -79,8 +79,8 @@ class SkillRouter:
                 return name
         return None
 
-    # An address and nothing else named (2026-09-28, "… to selman.kara at
-    # acmetech.com.tr … so create it"): the one skill an address alone is
+    # An address and nothing else named (2026-09-28, "… to kerem.tan at
+    # brimtech.com.tr … so create it"): the one skill an address alone is
     # enough for is an email draft -- opened, never sent. Only when neither a
     # verb nor the model named anything.
     _ADDRESS = re.compile(r"[\w.+-]+(?:@|\s+at\s+)[\w-]+(?:\.[\w-]+)+", re.I)
