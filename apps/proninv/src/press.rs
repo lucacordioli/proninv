@@ -99,7 +99,7 @@ pub(crate) async fn press(app: tauri::AppHandle, args: PressArgs) -> Result<Pres
         let text = resp.text().map_err(|e| e.to_string())?;
         let response: Value = serde_json::from_str(&text).unwrap_or_else(|_| json!({"status": status.as_u16(), "body": text}));
         // A press that answered without a card says why on the banner, the
-        // way the hotkey path always did; before this the banner's Again
+        // way the hotkey path always did; before this the banner's Regenerate
         // silently kept the old card (2026-09-27).
         if status.is_success() && response.get("trace").is_some() && response["card"].is_null() {
             let raw = response["trace"]["reason"].as_str().unwrap_or("").to_string();
@@ -115,7 +115,7 @@ pub(crate) async fn press(app: tauri::AppHandle, args: PressArgs) -> Result<Pres
 // ---- the press, shown -------------------------------------------------------------------
 
 /// Held for as long as a press is in flight, on every path (hotkey,
-/// tray, window, banner Again). Begin counts it, emits `PRESS_EVENT` and
+/// tray, window, banner Regenerate). Begin counts it, emits `PRESS_EVENT` and
 /// starts the tray bounce when it is the first; Drop counts it down and,
 /// when it was the last, emits again and lets the bounce stop -- on an
 /// error or a panic too, so the icon never bounces for a press that died.

@@ -84,7 +84,7 @@ Decisions worth knowing when comparing with the refactored version:
   reader; the study log; the wizard page; slot filling's checks).
 - Changes that were considered and left out because the feature works
   without them: the one-line description of the card on screen given to
-  the Request reader on an Again (`app._card_line` shows a checklist's
+  the Request reader on a Regenerate (`app._card_line` shows a checklist's
   title, not its items), the proactive loop's cue regex, and the key-only
   press of the study (`_screen_wants`).
 

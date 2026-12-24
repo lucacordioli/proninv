@@ -534,7 +534,7 @@ _INPUT_LABEL_LINE = re.compile(r"^\s*(request|conversation|remembered claims[^:]
 
 
 # A sentence that talks about the task instead of being the draft
-# (2026-09-28, the 16:15 Again: notes "Requested time change to 16:15. …
+# (2026-09-28, the 16:15 Regenerate: notes "Requested time change to 16:15. …
 # Ensure alignment … and confirm details before sending."; an email body
 # "I'm drafting a note about … Key points to include:"). Sentence starts
 # only: "I requested the slides last week" in a body is content.
@@ -1398,7 +1398,7 @@ def problems(filled: BaseModel, *, request: str, said: str, evidence: str, now: 
     holds, as lines the model can act on; [] when nothing. Pure: it never
     changes the draft. `said` is the person's own words, `evidence` is
     everything the draft may rest on (words, conversation, remembered
-    claims, the card it revises). On an Again, `before` is the card on screen
+    claims, the card it revises). On a Regenerate, `before` is the card on screen
     and `spoken` every word said to it."""
     found: list[str] = []
     meta = _meta(filled, meta)
@@ -1435,7 +1435,7 @@ def problems(filled: BaseModel, *, request: str, said: str, evidence: str, now: 
         else:
             found.append(f"`{key}`: {value!r} is not an email address; a person with no address goes "
                          f"{'into the body' if 'body' in type(filled).model_fields else 'into the notes'}, not here")
-    # A fresh draft only: on an Again the words are a correction ("add mirna
+    # A fresh draft only: on a Regenerate the words are a correction ("add mirna
     # as well"), not the subject.
     if before is None and (wrong := off_topic(filled, request)) is not None:
         found.append(f"`title`/`subject`: {wrong}. Write the draft about what the request says; a remembered "

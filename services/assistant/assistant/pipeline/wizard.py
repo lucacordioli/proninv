@@ -66,7 +66,7 @@ TASKS = ("T1", "T2", "T3")
 
 @dataclass
 class Pending:
-    """What the participant is waiting on: a press, an Again (a card was
+    """What the participant is waiting on: a press, a Regenerate (a card was
     up), or a typed message (its text is shown to the wizard, never logged)."""
 
     kind: str

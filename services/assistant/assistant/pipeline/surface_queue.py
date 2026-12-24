@@ -125,7 +125,7 @@ class _Entry:
         self.intent = intent
         self.surfaceable = surfaceable
         self.remaining = remaining
-        # Every claim the card was composed from: an Again hands them to the
+        # Every claim the card was composed from: a Regenerate hands them to the
         # model with the card, so a revision rests on memory too (2026-09-29).
         self.ranked = list(ranked or [])
         self.composer = composer
@@ -380,12 +380,12 @@ class SurfaceQueue:
 
     def revise(self, surface_id: str, revised: Surfaceable, moment: Optional[str] = None,
                reason: str = "revised on what was said") -> Optional[Surfaceable]:
-        """Again with words about the card (2026-09-27): the same entry --
+        """Regenerate with words about the card (2026-09-27): the same entry --
         same intent, same remaining candidates, same rank -- with a new
         surfaceable. Not an answer spent: the cap stops a press grinding
         through stale candidates, and this is the same answer put right.
         `moment`, when given, becomes the transcript the entry answers, so
-        a further Again merges on top of the corrected minute, not the
+        a further Regenerate merges on top of the corrected minute, not the
         original one. Recording it "live" again re-stamps `live_since`, so
         the next correction window starts at the revised card.
         """

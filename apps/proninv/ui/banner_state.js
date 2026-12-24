@@ -38,10 +38,10 @@
         held.add(key);
         if (!suppressed.has(key)) want.push({ key, kind, live: part.live, layout: part.layout || null, pending: pressing });
       }
-      // An Again whose card has left the queue (skipped for a new answer):
+      // A Regenerate whose card has left the queue (skipped for a new answer):
       // that card stays up, dimmed, until the answer takes its place. The
       // first-press skeleton is only for a press with nothing up
-      // (2026-09-28: the Again showed its own light, then the skeleton).
+      // (2026-09-28: the Regenerate showed its own light, then the skeleton).
       const hold = (opts.hold || []).filter((w) => !suppressed.has(w.key));
       if (!held.size && pressing && hold.length) {
         for (const w of hold) want.push({ ...w, pending: true });

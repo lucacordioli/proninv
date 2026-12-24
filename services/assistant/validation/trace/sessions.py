@@ -392,7 +392,7 @@ def _do_session(build, typed: str, skill_named: str, draft: Any, results=None, e
 @session
 def ask_typed_json_next_dismiss(build):
     """Typed question; json layout whose first title is refused (the layout is
-    asked twice); Again with silence: the next candidate, composed lazily;
+    asked twice); Regenerate with silence: the next candidate, composed lazily;
     dismiss; skip."""
     answers = {**RECALL_STAGES, RequestReading: reading("ask", "what was decided about the deploy window"),
                ComposedAnswer: [GOOD_ANSWER, SECOND_ANSWER], CardLayout: [LAYOUT_BAD_TITLE, LAYOUT_BULLETS]}

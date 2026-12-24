@@ -178,7 +178,7 @@ async function refresh() {
     const box = $('#pending');
     if (p) {
       box.className = 'pending';
-      const kind = { press: 'The key was pressed', again: 'Again was pressed (a card is up)', chat: 'Typed in the chat' }[p.kind] || p.kind;
+      const kind = { press: 'The key was pressed', again: 'Regenerate was pressed (a card is up)', chat: 'Typed in the chat' }[p.kind] || p.kind;
       box.innerHTML = `<div class="kind">${esc(kind)}</div>${p.text ? `<div class="text">${esc(p.text)}</div>` : ''}<div class="age">waiting ${Math.round(p.age_seconds)} s of ${Math.round(state.wait_seconds)}</div>`;
     } else { box.className = 'pending none'; box.textContent = 'nothing: the participant has not pressed or typed'; }
     $('#rules').textContent = state.active ? (state.auto ? `rules on · task ${state.task || 'none'} · next: ${(state.cards_for_task || []).join(', ') || 'no card for this task'}` : 'rules off: every request waits for your push') : '';

@@ -142,13 +142,13 @@ class PressWindow:
         self.lookback_seconds = lookback_seconds
         self.settle_seconds = settle_seconds
         self.correction_settle_seconds = correction_settle_seconds
-        # How long an Again waits for what was said to the card to be
+        # How long a Regenerate waits for what was said to the card to be
         # transcribed (2026-09-27). Capture runs in batch mode: a 10 s chunk
         # closes, then the nudge transcribes it, then the chain delivers it
-        # -- 1.5 s never saw a word of it, so every Again fell through to
+        # -- 1.5 s never saw a word of it, so every Regenerate fell through to
         # the next candidate ("remove 32 and write 48" answered with an
         # unrelated page). Twelve seconds covers a chunk plus the chain;
-        # an Again with nothing said pays it once, then falls back.
+        # a Regenerate with nothing said pays it once, then falls back.
         self.correction_deadline_seconds = correction_deadline_seconds
         self.poll_seconds = poll_seconds
         # With capture in batch mode the sweep leaves the last ten minutes

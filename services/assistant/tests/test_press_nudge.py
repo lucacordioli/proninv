@@ -189,11 +189,11 @@ def test_an_empty_or_backwards_range_is_not_sent() -> None:
     assert _client(explode).cover(T0, T0 - timedelta(seconds=5)) == 0
 
 
-# --- Again hears what was said to the card (2026-09-27) ------------------------
+# --- Regenerate hears what was said to the card (2026-09-27) ------------------------
 
 
 def test_an_again_asks_for_the_words_said_to_the_card_and_waits_for_them() -> None:
-    """"remove 32 and write 48" was said to a card and the Again answered
+    """"remove 32 and write 48" was said to a card and the Regenerate answered
     with an unrelated page: the correction window waited 1.5 s and never
     nudged, while a batch chunk takes ten seconds to close. Now it asks
     screenpipe for the span and waits for the chain."""
@@ -216,7 +216,7 @@ def test_an_again_with_nothing_said_gives_up_after_the_deadline_not_two_seconds(
     assert result.situation is None and result.stopped_by == "silent"
     # 20 s: a chunk closes up to 10 s after the words, the nudge takes 1-2 s,
     # window-buffer and the forwarder poll every 2 s each -- 12 s missed a
-    # fast Again by a second or two (2026-09-27).
+    # fast Regenerate by a second or two (2026-09-27).
     assert 20000 <= result.waited_ms < 22000, result.waited_ms
     assert 1 <= len(rec.ranges) <= 3, "one chunk apart, never a storm"
 
@@ -273,7 +273,7 @@ def exact_window(sp: Screenpipe, pressed: datetime, phases=None) -> tuple[PressW
 def test_an_again_waits_for_the_chunk_to_close_transcribes_it_and_reads_both_sentences() -> None:
     """The live failures of 2026-09-27: the sentence's chunk was still open
     at the press, the window gave up before it closed, and the second
-    sentence was never part of the Again. Exact mode: the chunk closes
+    sentence was never part of the Regenerate. Exact mode: the chunk closes
     (t=6), one synchronous transcribe settles it, the rows are read."""
     card_up = T0
     pressed = T0 + timedelta(seconds=15)
@@ -440,7 +440,7 @@ def test_a_press_cuts_the_open_chunk_and_looks_for_it_often() -> None:
 
 
 def test_a_new_press_does_not_read_again_what_the_last_one_answered() -> None:
-    """2026-09-29: "who first described ELIZA", answered by an Again, came
+    """2026-09-29: "who first described ELIZA", answered by a Regenerate, came
     back inside the next press's minute and was merged into its question."""
     pressed = T0 + timedelta(seconds=55)
     rows = [turn(5, 9, "who first described the eliza program"), turn(40, 48, "what does the myo armband use to detect gestures")]

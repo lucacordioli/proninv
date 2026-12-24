@@ -455,7 +455,7 @@ def create_app(
     # default says json (pipeline/card_layout.py).
     default_render: Render = "json" if os.environ.get("ASSISTANT_CARD_RENDER", "fixed").lower() == "json" else "fixed"
     layout_composer = layout_composer or LayoutComposer(llm)
-    # Again with words about the card (pipeline/card_reviser.py).
+    # Regenerate with words about the card (pipeline/card_reviser.py).
     card_reviser = card_reviser or CardReviser(llm, registry=registry)
     # What the person asked for, read from the whole minute (2026-09-28).
     request_reader = RequestReader(llm, reasoning_effort=os.environ.get("ASSISTANT_READER_REASONING_EFFORT", "low").strip() or None,
@@ -951,7 +951,7 @@ def create_app(
         return " ".join(out)
 
     def _card_line(live) -> str:
-        """The card on screen, in one line, for the Request reader on an Again."""
+        """The card on screen, in one line, for the Request reader on a Regenerate."""
         if getattr(live, "kind", "") == "action_proposal":
             c = live.content or {}
             # which fields say what the draft is, is the skill's own (`CapabilityMeta.line_fields`)
@@ -962,7 +962,7 @@ def create_app(
     def _route(minute: str, situation: Situation, card: Optional[str] = None) -> tuple[str, Any, str, dict[str, Any]]:
         """What the person asked for, decided from the WHOLE minute
         (2026-09-28: "decide with the last 1m"). The same for a first
-        press (the minute before it) and for an Again (what was said to the
+        press (the minute before it) and for a Regenerate (what was said to the
         card). Returns (path, span or None, the request in the person's
         words, trace); path is "summary", "action", "recall", or "nothing"
         when nothing was asked.
@@ -1274,7 +1274,7 @@ def create_app(
             app.state.consumed_until = said.situation.as_of
         if said is not None and said.situation is not None and _only_filler(said.situation.recent_transcript):
             # "Yes.", "I don't know.", someone else talking: nothing was asked
-            # of the card, so this Again is a plain Again -- the next answer
+            # of the card, so this Regenerate is a plain Regenerate -- the next answer
             # (2026-09-28).
             said = said.model_copy(update={"situation": None, "source": "only filler said to the card"})
         if said is not None and said.stopped_by in ("no audio", "stuck", "unreadable"):
@@ -1500,7 +1500,7 @@ def create_app(
         started = time.monotonic()
         # The study's press rules (2026-10-20: some participants press
         # again and again). One press at a time; nothing while a card is on
-        # screen (the key is not "Again" in a session); nothing outside a
+        # screen (the key is not "Regenerate" in a session); nothing outside a
         # task; a second press in a task brings back the card it showed.
         # Every ignored press is logged, never answered.
         guarded = study.enabled and request.kind == "auto"

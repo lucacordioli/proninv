@@ -159,7 +159,7 @@ pub fn menu(app: &AppHandle, settings: &Settings, procs: &[ProcessState]) -> tau
         "Press now — needs Microphone or System audio".to_string()
     };
     let press = MenuItem::with_id(app, "press", press_label, can_hear, Some("Ctrl+Alt+Space"))?;
-    let next = MenuItem::with_id(app, "next", "Again", can_hear, None::<&str>)?;
+    let next = MenuItem::with_id(app, "next", "Regenerate", can_hear, None::<&str>)?;
     let skip = MenuItem::with_id(app, "skip", "Skip", true, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "Open proninv…", true, None::<&str>)?;
     // A kiosk session (the study runner) keeps the participant out of Settings.
