@@ -1,0 +1,23 @@
+ Container web-web-assistant-test-run-e30a702da1d6 Creating 
+ Container web-web-assistant-test-run-e30a702da1d6 Created 
+..............                                                           [100%]
+================ candidate lifecycle rules on the web instance =================
+I1.executed                 holds          257 sequences     4328 steps  
+I1.presented                holds          272 sequences     3885 steps  
+I2                          holds          284 sequences     4359 steps  
+I3                          holds          239 sequences     3982 steps  
+I4                          holds          255 sequences     4310 steps  
+I5                          VIOLATED       116 sequences      660 steps  prepare_unsolicited(kind='email') -> expire() -> prepare_unsolicited(kind='email') -> release(how='key', kind='email')
+                            I5 (identity) at step 3: release(how='key', kind='email'): the release brought up c1/r1, which is not a candidate that was held
+I6.expired                  holds          266 sequences     4288 steps  
+I6.rejected                 holds          275 sequences     3898 steps  
+I6.superseded               holds          251 sequences     4229 steps  
+I6.withdrawn                holds          248 sequences     4053 steps  
+I7                          holds          261 sequences     4226 steps  
+11 searches, 2724 sequences, 42218 steps
+hold: the holding policy of this run: while_typing
+core: services/assistant/assistant sha256 581de7b67a56848c226af8ab236c8add02e8a4d12c470ec6b7ee8793125f043e (54 files)
+prepare, approve, approve: 1 execution(s); the system answered 'approved' then 'approved'
+two interfaces approving together, 200 trials: executions per candidate {'1': 200}
+written to /app/web_validation/results/web_while_typing_counterexamples.json
+14 passed in 147.50s (0:02:27)

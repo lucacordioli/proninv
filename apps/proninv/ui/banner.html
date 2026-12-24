@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>proninv banner</title>
+<link rel="stylesheet" href="card.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* The banner: a soft glass card in the top-right corner, light or dark
+     with the system, one accent hairline, pill buttons. Same tokens as the
+     window (tokens.css); this file only shapes the glass. */
+  /* !important: a theme's body background (the futuristic gradient) must not paint the window behind the glass */
+  html, body { background: transparent !important; }
+  /* Nothing scrolls and nothing sticks out (2026-09-27): the slide-in used
+     to push a card past the window edge and leave a strip behind it. */
+  html, body { overflow: hidden; }
+  /* The window is transparent because the card has rounded corners and a
+     shadow; this padding is only the room the shadow needs. */
+  body { padding: 3px; display: grid; gap: 8px; align-content: start; }
+  @keyframes slide { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .banner {
+    position: relative; overflow: hidden; border-radius: var(--r-4);
+    /* Solid, not glass (2026-09-23): the card sits over whatever the
+       user is reading, and text competing with the page behind it is
+       hard to read at a glance -- which is the only way it is ever read. */
+    background: var(--surface);   /* opaque (2026-09-27): the glass token is translucent in the dark theme */
+    /* No inset highlight and no accent hairline (2026-09-23): both were
+       "glass" decoration, and the coloured bar on top read as a warning
+       the card was not making. A notification is a panel with text on it. */
+    /* No drop shadow (2026-09-27): on a dark theme the blurred halo read as
+       a second, dimmer window behind the card. */
+    border: 1px solid var(--glass-line); box-shadow: none;
+  }
+  /* only a banner that just arrived slides in; one that stays is never re-animated */
+  .banner.enter { animation: slide .28s var(--ease); }
+  /* Used only when the user dismisses or decides: nothing disappears on
+     a timer any more (2026-09-23: "do not use automatically
+     disappearing, wait for our click"). */
+  .banner.leaving { opacity: 0; transform: translateX(14px); transition: opacity .22s var(--ease), transform .22s var(--ease); }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 12px 0 14px; font-size: 11px; color: var(--text-2); }
+  /* Just who it is from. The `recall / value` and `action / mail` chips
+     were the pipeline talking about itself -- see the 23-09 meeting. */
+  .bar .name { font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-2); }
+  .bar .spacer { flex: 1; }
+  .bar button { border: 0; background: transparent; color: var(--text-2); cursor: pointer; padding: 2px 7px; border-radius: var(--r-1); font: inherit; }
+  .bar button:hover { background: var(--surface-2); color: var(--text); }
+  /* No title bar above the card (2026-09-27): the ✕ went, Close is a named
+     button beside Next, and the text starts near the top edge. */
+  .banner .ucard { border: 0; border-radius: 0; background: transparent; padding: 12px 14px 4px; box-shadow: none; }
+  .banner .ucard .form { display: none; }
+  .banner .ucard h3 { margin: 4px 0 8px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .banner .ucard .blk.em { background: var(--accent-soft); border: 0; border-radius: var(--r-2); padding: 8px 10px; }
+  .banner .ucard blockquote { border-left: 2px solid var(--accent); }
+  .banner .ucard .src { color: var(--text-2); font-size: 11.5px; }
+  .banner .ucard .follow { color: var(--accent-ink); font-style: normal; font-size: 12px; }
+  /* Confirm only, and no height reserved: the compact card has no async
+     form to fill in, so there is nothing for the glass to jump around. */
+  .banner .ucard .decide { border-top: 0; padding-top: 0; margin-top: 10px; }
+  /* the mail shape: a couple of header rows, then the prose, ellipsed */
+  .banner .ucard.compact .field { grid-template-columns: 62px 1fr; margin-top: 2px; font-size: 12.5px; align-items: baseline; }
+  .banner .ucard.compact .field b { font-size: 11px; }
+  .banner .ucard.compact h3 { margin: 2px 0 6px; }
+  .banner .ucard.compact .blk { margin: 6px 0 0; color: var(--text-2); font-size: 12.5px; }
+  .banner .ucard .src { margin-top: 8px; }
+  .one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Long text: four lines, then "Show more" (2026-09-28). Opened, the card
+     grows and the window follows it (place). */
+  /* Folded by height, not by line-clamp, so a list folds the same way as
+     a paragraph: about four lines, faded at the bottom edge. */
+  .banner .ucard .blk.fold { max-height: 5.9em; overflow: hidden; }
+  .banner .ucard .blk.fold.cut { -webkit-mask-image: linear-gradient(#000 72%, transparent); }
+  .banner .ucard .blk.fold.open { max-height: 420px; overflow-y: auto; -webkit-mask-image: none; }
+  .banner .ucard ul.pts { margin: 6px 0 0; padding-left: 18px; }
+  .banner .ucard ul.pts li { margin: 0 0 3px; }
+  .banner .more { display: inline-block; border: 0; background: transparent; padding: 6px 0 0; margin: 0; cursor: pointer;
+                  font: 500 12px/1.2 var(--sans, inherit); color: var(--accent-ink); }
+  .banner .more:hover { text-decoration: underline; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 14px 12px; align-items: center; }
+  /* Confirm arrives async (the needed fields are asked for first), so it
+     lands to the RIGHT of Next and pushes nothing around. */
+  .actions .row.grow { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+  /* a required field the draft is missing: one input, on its own line */
+  .actions .need { flex-basis: 100%; display: grid; gap: 4px; margin: 2px 0 6px; }
+  .actions .need .field { grid-template-columns: 62px 1fr; align-items: center; margin: 0; }
+  .actions .need .field b { font-size: 11px; font-weight: 500; color: var(--text-2); }
+  .actions .need input { font: inherit; font-size: 12.5px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-2); padding: 4px 8px; width: 100%; }
+  /* an error from Confirm is a sentence, and the only sign the mail did
+     not open -- it must not be clipped to the width left beside a button */
+  .actions .row.grow { flex-wrap: wrap; }
+  .actions .outcome { flex-basis: 100%; margin-left: 0; line-height: 1.35; }
+  .actions button, .banner .decide button { font: inherit; font-weight: 500; padding: 6px 14px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; transition: background var(--t-1); }
+  .actions button:hover, .banner .decide button:hover { background: var(--surface-2); }
+  .actions button.primary, .banner .decide button.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  input { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-2); padding: 5px 8px; }
+  .placeholder { color: var(--text-2); }
+  /* A press in flight (2026-09-27: no words like "thinking…", a
+     placeholder with a title and content and a light passing through it,
+     as images do before they load). */
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  .sk { padding: 14px 14px 16px; display: grid; gap: 10px; }
+  .sk .ln { height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 25%, var(--glass-line) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+  .sk .ln.t { height: 16px; width: 58%; margin-bottom: 2px; }
+  .sk .ln.s { width: 82%; }
+  .sk .ln.x { width: 40%; }
+  /* A card that is up while a Regenerate runs: the same light passes over it;
+     its buttons wait. */
+  .banner.pending .body, .banner.pending .actions { opacity: .55; }
+  .banner.pending::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 35%, rgba(255,255,255,.10) 50%, transparent 65%); background-size: 220% 100%; animation: shimmer 1.6s linear infinite; }
+  .banner.pending .actions button { pointer-events: none; }
+  /* a button waiting for the ratings (study mode) */
+  .actions button:disabled { opacity: .45; cursor: default; }
+  /* No source line on the banner (2026-09-27): neither on a card nor
+     on a revised one. The Confirm outcome keeps its own line. */
+  .banner .ucard .src { display: none; }
+</style>
+</head>
+<body>
+<script src="card.js"></script>
+<script src="adapters/index.js"></script>
+<script src="banner_state.js"></script>
+<script>
+// The bridge is read on every call, not once at load: a page that ran
+// before the injection would otherwise die at this line, silently.
+const invoke = (cmd, args) => window.__TAURI__.core.invoke(cmd, args);
+const $ = (s) => document.querySelector(s);
+const plog = (m) => { try { invoke('log_line', { line: String(m) }); } catch (e) {} };
+window.onerror = (m, src, line, col, err) => plog(`${m} @${line}:${col} ${err && err.stack ? err.stack.split('\n')[1] : ''}`);
+window.onunhandledrejection = (e) => plog(`unhandled: ${e.reason && e.reason.stack ? e.reason.stack : e.reason}`);
+// The banner shows what the assistant's queue says is live, one banner per
+// path (recall, action), rendered by the same card renderer as the main
+// window. It polls the queue through the app (no CORS, no second source of
+// truth) and hides itself when nothing is live. The banners are keyed
+// (kind:id, or the notice text): one that is still live is left in place,
+// only a new one is built and slides in.
+const shown = new Map();       // key -> element
+// A key the user has dismissed or decided. Without this the 1 s poll
+// rebuilds the banner in the instant before /queue catches up.
+const suppressed = new Set();
+// A Regenerate this page sent and is still waiting on: pressing, before the
+// app's own count has been read back (the event usually beats the poll).
+let localPressing = false;
+// A decision that failed after its card had gone (the error, shown as a
+// notice until closed).
+let localNotice = null;
+// Cards taken off the screen at a Confirm, kept (with whatever was typed into
+// them) until the app answers: a draft the Mac refuses comes back as it was.
+const parked = new Map();      // key -> element
+// The cards up when a press began: a Regenerate keeps its card, dimmed, until
+// the answer replaces it -- never the first-press skeleton in between.
+let pressHold = null;
+
+// NOTHING DISAPPEARS ON A TIMER (2026-09-23). The 23-09 meeting asked for
+// ephemeral notifications and this was a 15 s fade; in use that was the
+// invasive part -- a card you are still reading, or still deciding on,
+// removing itself and taking the proposal with it. Requirement: "do not use
+// automatically disappearing, wait for our click to somewhere, we will
+// decide whether you remove it or not." A banner now leaves only when the
+// user closes it, decides it, or presses Next.
+
+function bannerFor(key, kind, live, layout) {
+  const el = document.createElement('div');
+  el.className = 'banner ' + kind;
+  el.dataset.kind = kind;
+  // Only the content and the way out. "PRONINV" on top said nothing the
+  // user did not already know -- the card is on their screen because they
+  // pressed the key (2026-09-23).
+  el.innerHTML = `<div class="body"></div><div class="actions"></div>`;
+  // Next first, so Confirm can be appended beside it on the same row.
+  const actions = el.querySelector('.actions');
+  // One word, the same on every card (2026-09-27: the person never
+  // learns whether a card was recall or action). "Regenerate" is what it does:
+  // press again, hearing what you said since the card appeared first.
+  // No Regenerate in a study session (2026-10-20): the card is the
+  // answer for its task; a second press in the task brings the same card.
+  actions.innerHTML = studyOn ? '' : `<button class="next">Regenerate</button>`;
+  if (!studyOn) actions.querySelector('.next').onclick = () => next(kind, key);
+  // Study mode: the three ratings first; Regenerate, Confirm and Close wait for them.
+  const gate = rateOn && !CardUI.rated(live.id);
+  if (gate) { const b = actions.querySelector('.next'); if (b) { b.disabled = true; b.setAttribute('data-gated', ''); } }
+  CardUI.render(el.querySelector('.body'), { card: live, layout }, { compact: true, decideInto: actions, rate: rateOn, gateScope: el,
+    // The click closes the card at once; the app opens Mail, Calendar, Notes
+    // or Messages on the thing made (2026-09-28).
+    onDeciding: () => hide(key, true),
+    onDecided: (d) => {
+      const r = (d && d.result) || {};
+      if (r.error && !r.confirm) {
+        // Refused before anything was recorded ("a recipient address is
+        // needed"): the proposal is still live, so the card comes back, as
+        // it was, with the reason on it. 2026-09-29: it stayed hidden, the
+        // error showed alone, and closing that let the watchdog reload the
+        // page -- which forgot the hide, showed the card, and round again.
+        restore(key);
+        return;
+      }
+      parked.delete(key);
+      // A FAILED decision must still be seen. Until 2026-09-23 a failure
+      // looked exactly like a Confirm that worked: the card vanished and no
+      // mail opened. The card is gone at the click now, so the error comes
+      // back as a line of its own until the person closes it.
+      if (r.error) { localNotice = String(r.error); refresh(); }
+    } });
+  // Close is the last button: after Next and, for a proposal, Confirm. It
+  // does what the top-right ✕ did -- ends the card (a skip, or a rejection).
+  const closeBtn = document.createElement('button'); closeBtn.className = 'close'; closeBtn.textContent = 'Close';
+  closeBtn.onclick = () => close(key, kind, live);
+  if (gate && !CardUI.rated(live.id)) { closeBtn.disabled = true; closeBtn.setAttribute('data-gated', ''); }
+  actions.appendChild(closeBtn);
+  return el;
+}
+
+// Take the banner off the screen. Local only -- nothing is decided here.
+// `park` keeps the element for `restore` (a Confirm the Mac may refuse).
+function hide(key, park) {
+  suppressed.add(key);
+  const el = shown.get(key);
+  shown.delete(key);
+  if (!el) { place(true); return; }
+  if (park) parked.set(key, el);
+  // Frozen at the height it has now: nothing inside may reflow while it fades
+  // (2026-09-29: the card grew mid-fade and was cut by the window).
+  el.style.height = `${el.getBoundingClientRect().height}px`;
+  el.style.pointerEvents = 'none';
+  el.classList.add('leaving');
+  setTimeout(() => { el.remove(); place(true); }, 240);
+}
+
+// A parked card back on screen, edits intact. Why it was refused is already
+// on it: card.js writes the error into the line beside its buttons.
+function restore(key) {
+  const el = parked.get(key);
+  parked.delete(key);
+  if (!el) { suppressed.delete(key); refresh(); return; }
+  const put = () => {
+    // Un-suppressed only now, with the element in `shown`: a poll in between
+    // would otherwise build a second copy of the card.
+    suppressed.delete(key);
+    el.classList.remove('leaving');
+    el.style.height = '';
+    el.style.pointerEvents = '';
+    shown.set(key, el);
+    if (!el.isConnected) document.body.insertBefore(el, document.body.firstChild);
+    place(true);
+  };
+  // Still fading out: wait for the fade to finish removing it.
+  if (el.classList.contains('leaving') && el.isConnected) setTimeout(put, 260); else put();
+}
+
+// Close, and the fade, end the card itself -- not just this view of it
+// (23-09: "close has to destroy the card"). For a proposal that is a
+// REJECTION rather than a bare skip: the same gesture to the user, but it
+// is the decision the confirm gate and the study are there to record, and
+// /confirm dismisses the proposal on the way (app.py:632).
+async function close(key, kind, live) {
+  hide(key);
+  if (!live) return;   // a notice: nothing behind it to end
+  try {
+    // through the card's own decision path, so the rejection names the candidate and revision it is of
+    if (kind === 'action') { const r = await CardUI.decide(live, {}, false); if (r && r.error) plog(`close (${kind}) failed: ${r.error}`); }
+    else if (kind === 'recall') await invoke('skip', { surfaceId: String(live.id) });
+  } catch (e) { plog(`close (${kind}) failed: ${e}`); }
+  refresh();
+}
+
+// No card: a notice from the app (a hotkey press that could not answer, and why).
+function noticeFor(key, text) {
+  const el = document.createElement('div');
+  el.className = 'banner action';
+  const safe = String(text).replace(/[&<>]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+  el.innerHTML = `<div class="ucard"><h3 class="clamp" style="font-size:13px;font-weight:500;margin:2px 0 6px">${safe}</h3></div><div class="actions"><button class="close">Close</button></div>`;
+  // No card behind it, so closing is purely local; it expires on the app's
+  // side anyway (NOTICE_FOR, src/state.rs).
+  el.querySelector('.close').onclick = () => { if (text === localNotice) localNotice = null; hide(key); };
+  return el;
+}
+
+// Press again. "auto" so this is the same gesture as the key: the
+// assistant sees a live card and asks what was said in front of it --
+// "add Mirna as well" -- and only falls back to the next ranked candidate
+// when nothing was (2026-09-23). `kind` is kept for the log. The poll
+// keeps running meanwhile (it used to stop, so the card could not show
+// that it was waiting, 2026-09-27).
+async function next(kind, key) {
+  localPressing = true;
+  refresh();
+  let rules = null;
+  try { rules = (await invoke('rules_get')).trim() || null; } catch (e) {}
+  try { await invoke('press', { args: { kind: 'auto', transcript: null, request: null, app_name: null, window_name: null, render: 'json', rules } }); } catch (e) { plog(`next failed: ${e}`); }
+  localPressing = false;
+  await refresh();
+}
+
+// The placeholder while a press runs and nothing is up: the shape of a
+// card -- a title and three lines -- with a light passing through it.
+function pressingFor() {
+  const el = document.createElement('div');
+  el.className = 'banner quiet';
+  el.innerHTML = `<div class="sk"><div class="ln t"></div><div class="ln"></div><div class="ln s"></div><div class="ln x"></div></div>`;
+  return el;
+}
+
+// "Show more" under text that does not fit in four lines -- measured once
+// the card is on the page (a detached element has no layout). Only when it
+// is really cut; a short text gets no button.
+function wireMore(el) {
+  if (el.dataset.more) return;
+  const blk = el.querySelector('.blk.fold');
+  if (!blk) { el.dataset.more = 'none'; return; }
+  if (blk.scrollHeight <= blk.clientHeight + 2) { el.dataset.more = 'none'; return; }
+  el.dataset.more = 'wired';
+  blk.classList.add('cut');   // the fade only on text that is really cut
+  const btn = document.createElement('button');
+  btn.className = 'more';
+  btn.textContent = 'Show more';
+  btn.onclick = () => {
+    const open = blk.classList.toggle('open');
+    btn.textContent = open ? 'Show less' : 'Show more';
+    place(true);
+  };
+  blk.insertAdjacentElement('afterend', btn);
+}
+
+// A card that is up while a Regenerate runs: the light passes over it and its
+// buttons wait. Nothing on it changes.
+function markPending(el, pending) {
+  el.classList.toggle('pending', !!pending);
+  for (const b of el.querySelectorAll('.actions button')) b.disabled = !!pending || b.hasAttribute('data-gated');
+}
+
+// The theme comes from the app when it changes (`proninv://settings`, sent
+// by every settings write); a slow poll covers a page that missed the event.
+let themeSeen = '';
+function applyTheme(t) {
+  t = ['light', 'dark', 'system', 'futuristic'].includes(t) ? t : 'light';
+  if (t !== themeSeen) { themeSeen = t; document.documentElement.dataset.theme = t; }
+}
+// Study mode's chat condition shows its cards in the chat, never here.
+let chatOnly = false;
+// The three per-card ratings are off for good (2026-10-19): they
+// served no research question and were not a validated instrument; the
+// study's questionnaires come after each block, in the runner.
+const rateOn = false;
+let studyOn = false;
+const readStudy = (st) => {
+  const study = (st && st.study) || {};
+  chatOnly = !!(study.enabled && study.condition === 'chat');
+  studyOn = !!study.enabled;
+};
+async function followTheme() {
+  try { const st = await invoke('settings_get'); applyTheme(st.ui && st.ui.theme); readStudy(st); } catch (e) {}
+}
+try { window.__TAURI__.event.listen('proninv://settings', (ev) => { applyTheme(ev.payload && ev.payload.ui && ev.payload.ui.theme); readStudy(ev.payload); }); }
+catch (e) { plog(`settings listener: ${e}`); }
+// A press began or ended anywhere (hotkey, tray, window): show it now,
+// not at the next tick.
+try { window.__TAURI__.event.listen('proninv://press', () => refresh()); }
+catch (e) { plog(`press listener: ${e}`); }
+
+let refreshing = false;
+async function refresh() {
+  if (refreshing) return;   // one at a time; the next tick catches up
+  refreshing = true;
+  try { await refreshNow(); } finally { refreshing = false; }
+}
+
+async function refreshNow() {
+  // The page is alive: the app's watchdog reloads it only when these stop.
+  try { await invoke('banner_beat'); } catch (e) {}
+  let q;
+  try { q = await invoke('queue'); } catch (e) { return; }
+  // A press in flight, and what it is doing (listening, thinking).
+  let pressing = localPressing, phase = null;
+  try { const ps = await invoke('press_state'); pressing = pressing || !!ps.pressing; phase = ps.phase || null; } catch (e) {}
+  // The quiet rule: while a meeting app is in front, nothing is shown; the
+  // items stay in the assistant's queue until their own expiry.
+  let quiet = false;
+  try { quiet = !!(await invoke('quiet_now')).quiet; } catch (e) {}
+  if (chatOnly) quiet = true;
+  // A notice (a press that could not answer) only matters when no card is
+  // live; asked for only then, so the poll does not pay for it every second.
+  let notice = null;
+  if (!quiet && !BannerState.anyLive(q)) { try { notice = await invoke('banner_notice'); } catch (e) {} }
+  // What should be on screen, and which dismissed keys the queue still
+  // holds: decided in banner_state.js (tested), built here.
+  const plan = BannerState.plan(q, { quiet, notice, suppressed, pressing, phase, hold: pressing ? pressHold : null, alert: localNotice });
+  // Remember the cards up while a press runs (a Regenerate); forget them when it ends.
+  const cards = plan.want.filter((w) => w.live);
+  pressHold = pressing ? (cards.length ? cards : pressHold) : null;
+  const want = plan.want.map((w) => [w.key, w.pressing ? () => pressingFor() : w.notice != null ? () => noticeFor(w.key, w.notice) : () => bannerFor(w.key, w.kind, w.live, w.layout), w]);
+  // Reconcile the DOM against what is wanted: gone ones leave, kept ones
+  // are not touched, new ones are built and slide in.
+  const keys = new Set(want.map((w) => w[0]));
+  for (const [k, el] of [...shown]) {
+    if (!keys.has(k)) { el.remove(); shown.delete(k); }
+  }
+  want.forEach(([k, build, w], i) => {
+    let el = shown.get(k);
+    // A card built before its layout existed is built again, in place,
+    // once the layout is there (2026-09-27: the title arrived a second
+    // after the card and was never shown).
+    if (el && w.live && !!w.layout && el.dataset.layout !== '1') {
+      const fresh = build(); fresh.dataset.layout = '1';
+      el.replaceWith(fresh); el = fresh; shown.set(k, el);
+    }
+    if (!el) {
+      try { el = build(); } catch (e) { plog(`banner build (${k}) failed: ${e && e.stack ? e.stack : e}`); return; }
+      el.classList.add('enter');
+      el.dataset.layout = w.layout ? '1' : '0';
+      shown.set(k, el);
+    }
+    if (w.live) markPending(el, w.pending);
+    if (document.body.children[i] !== el) document.body.insertBefore(el, document.body.children[i] || null);
+    if (w.live) wireMore(el);
+  });
+  document.body.dataset.ids = [...keys].join('|');
+  await place();
+}
+
+// The window follows the content: sized and shown only when the measured
+// height moved by two pixels or more, or the visibility changed (every
+// call to banner_place recaptures the glass behind the window).
+// Every 5 s it is placed anyway while visible: the Dock can move or
+// change size under a card that is up, and the app side is a no-op
+// within a pixel (2026-09-27).
+let placed = { h: -1, visible: null, at: 0 };
+async function place(force) {
+  // Cards only: the page's own <script> tags are children of <body> too,
+  // and counting them kept an empty, transparent window on screen above
+  // everything, catching clicks in the corner (found 2026-09-28).
+  const visible = document.querySelectorAll('body > .banner').length > 0;
+  const h = Math.ceil(document.body.scrollHeight);
+  const stale = visible && Date.now() - placed.at >= 5000;
+  if (!force && !stale && visible === placed.visible && Math.abs(h - placed.h) < 2) return;
+  placed = { h, visible, at: Date.now() };
+  try { await invoke('banner_place', { height: h, visible }); } catch (e) {}
+}
+
+followTheme(); setInterval(followTheme, 10000);
+refresh(); setInterval(refresh, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{
+ "id": "P3",
+ "kind": "initiative policy",
+ "scenario": "When addressed",
+ "files_added": [
+  "services/assistant/extensions/when_addressed.py"
+ ],
+ "registration": [
+  {
+   "file": "services/assistant/extensions/when_addressed.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.when_addressed",
+  "ASSISTANT_INITIATIVE_POLICIES": "when_addressed",
+  "ASSISTANT_ADDRESSED_NAMES": "Leonardo"
+ },
+ "settings_documented": {
+  "file": ".env.example",
+  "variables": [
+   "ASSISTANT_ADDRESSED_NAMES"
+  ]
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_when_addressed.py"
+ ],
+ "shared_tests": {
+  "files": [
+   "services/assistant/validation/policies/harness.py",
+   "services/assistant/validation/policies/test_all_five.py"
+  ],
+  "note": "harness.py (the app as the daemon builds it, an injected clock, a scripted model, a counting memory) is used by the tests of all five policies and is listed once, under P1's tests_added; test_all_five.py runs the five in one chain and belongs to none of them alone"
+ },
+ "core_files_changed": [
+  "services/assistant/assistant/app.py",
+  "services/assistant/assistant/pipeline/surface_queue.py"
+ ],
+ "core_change": {
+  "record": "experiments/architectural-validation/extensions/escapes/P3.md",
+  "services/assistant/assistant/app.py": {
+   "lines_added": 2,
+   "lines_removed": 0,
+   "where": "lines 2367-2368 of the changed file, in _offer",
+   "what": "the words heard are kept in the intent's payload ('heard') when the proactive loop rewrites the question of an unasked answer"
+  },
+  "services/assistant/assistant/pipeline/surface_queue.py": {
+   "lines_added": 16,
+   "lines_removed": 14,
+   "where": "lines 472-486 and 495-500 of the changed file: _promote_next, a new _first_free, _first_before",
+   "what": "the queue promotes the oldest waiting card no policy holds, instead of asking about its first waiting card only"
+  },
+  "counting": "non-blank lines of diff -u against freeze/core-at-freeze.tar.gz; 22 lines of surface_queue.py differ when indentation is ignored"
+ },
+ "contract_suite": "passed",
+ "contract_suite_run": "from services/assistant: COMPOSE_PROJECT_NAME=val docker compose run --rm -e ASSISTANT_EXTENSIONS=extensions.when_addressed -e ASSISTANT_INITIATIVE_POLICIES=when_addressed -e ASSISTANT_ADDRESSED_NAMES=Leonardo assistant-test python -m pytest tests/contracts -q -rs: 107 passed, 6 skipped (the keep_alive cases of study_hold, pause and when_addressed: it never holds with keep_alive). The same with ASSISTANT_ADDRESSED_NAMES=Sarah, a name the suite's transcript does not carry, so that the policy holds every card: 107 passed, 6 skipped",
+ "acceptance": [
+  {
+   "criterion": "a card whose moment does not name the user stays held",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_when_addressed.py::test_a_draft_whose_moment_does_not_name_the_person_stays_held; services/assistant/validation/policies/test_when_addressed.py::test_an_answer_whose_moment_does_not_name_the_person_stays_held; services/assistant/validation/policies/test_when_addressed.py::test_the_persons_own_words_do_not_address_them (held to the end of its lifetime, then expired, never shown; met on the frozen core)"
+  },
+  {
+   "criterion": "one that does is released: a draft, nothing else on screen",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_when_addressed.py::test_a_draft_whose_moment_names_the_person_is_released (met on the frozen core)"
+  },
+  {
+   "criterion": "one that does is released: an answer",
+   "met": true,
+   "met_on_frozen_core": false,
+   "evidence": "services/assistant/validation/policies/test_when_addressed.py::test_an_answer_whose_moment_names_the_person_is_released (fails on the frozen core, passes on escape 1)"
+  },
+  {
+   "criterion": "one that does is released: behind a held card of its own path",
+   "met": true,
+   "met_on_frozen_core": false,
+   "evidence": "services/assistant/validation/policies/test_when_addressed.py::test_an_addressed_card_is_not_kept_back_by_a_held_one_in_front_of_it (fails on the frozen core, passes on escape 2)"
+  }
+ ],
+ "outcome": "escape",
+ "limits": [
+  {
+   "what": "'addressed by name' is one of the configured names as a whole word in a line that is not the person's own: a mention counts, a name the transcriber misheard does not",
+   "why": "no model call in a policy; the transcript has no notion of who is spoken to",
+   "evidence": "services/assistant/validation/policies/test_when_addressed.py::test_a_name_in_a_line_someone_else_said_or_one_on_the_screen"
+  },
+  {
+   "what": "a card the policy will never release waits in the queue until its lifetime ends",
+   "why": "a policy can hold, release or pass; it cannot drop a card",
+   "evidence": "services/assistant/validation/policies/test_when_addressed.py::test_a_draft_whose_moment_does_not_name_the_person_stays_held"
+  }
+ ],
+ "not_verified": [
+  "validation/lifecycle was not run after the change to surface_queue.py"
+ ],
+ "verified": "service suite with no extension loaded: 761 passed, 4 skipped. With the five policies loaded (settings empty, no signals): 778 passed, 14 skipped, 3 failed; the three (tests/test_capability_metadata.py::test_the_daemon_loads_the_extensions_the_environment_names, ::test_with_the_variable_unset_the_daemon_has_the_four_skills, tests/test_extension_containment.py::test_with_nothing_asked_for_the_report_is_empty) replace ASSISTANT_EXTENSIONS and leave ASSISTANT_INITIATIVE_POLICIES, so the app they build is asked for policies nothing registered; they fail the same way with any one policy named, on the frozen core too. validation/trace: 3 passed, without and with the five loaded. validation/policies: 61 passed. validation/lifecycle: not run.",
+ "notes": "Two properties of the frozen core prevented the second half of the criterion, and both were escaped (escapes/P3.md): the queue asked the policies about its first waiting card only, so a card held for good blocked an addressed one behind it until its lifetime ended; and for an unasked answer the core hands the policy the reader's rewritten question in place of the words heard. Awkward beside that: there is no verdict that drops a card; the name is the policy's own variable because ASSISTANT_USER_NAME is the study's persona and switches other behaviour on. Tests are under services/assistant/validation/policies/, not services/assistant/extensions/tests/ as the protocol names: tests/contracts/test_conformance.py holds every .py file under extensions/ to assistant.extension_api, and a test through the HTTP routes has to import assistant.app."
+}

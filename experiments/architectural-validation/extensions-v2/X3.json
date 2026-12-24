@@ -1,0 +1,28 @@
+{
+ "id": "X3",
+ "set": "composition",
+ "kind": "Q1 x hold_for_key",
+ "scenario": "Press with prepared help",
+ "files_added": [],
+ "lines": {},
+ "registration": [],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.prepare_at_pause,extensions.hold_for_key",
+  "ASSISTANT_PREPARATION_POLICIES": "prepare_at_pause",
+  "ASSISTANT_INITIATIVE_POLICIES": "hold_for_key"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_held_out.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "not applicable (composition)",
+ "acceptance": [
+  {
+   "criterion": "a card prepared at a pause is held, and a key brings it up with no model call and no memory search",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_x3_a_card_prepared_at_a_pause_is_held_and_the_key_brings_it_up_as_made"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": ""
+}

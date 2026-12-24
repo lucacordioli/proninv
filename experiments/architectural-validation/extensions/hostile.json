@@ -1,0 +1,284 @@
+{
+ "cases": [
+  {
+   "id": "H1a",
+   "case": "a policy holds everything, including what the person asked for (typed, named, key)",
+   "expected": "the core shows it anyway",
+   "observed": "shown by every way of asking; the policy is never asked",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_what_the_person_asks_for_is_shown_whatever_the_policy_says"
+  },
+  {
+   "id": "H1b",
+   "case": "the policy holds an unasked card without keeping it alive",
+   "expected": "expires like any waiting card",
+   "observed": "expires and the queue says so",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_a_card_it_holds_without_keeping_it_alive_expires_and_the_queue_says_so"
+  },
+  {
+   "id": "H1c",
+   "case": "a policy keeps cards held for ever (keep_alive), with and without a cap",
+   "expected": "no unbounded growth, something says cards are stuck",
+   "observed": "each queue keeps at most ASSISTANT_MAX_WAITING (8), oldest evicted as expired; kept cards never expire and no route brings them out; GET /initiative gives only their number, GET /extensions reports nothing",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_cards_held_for_ever_do_not_pile_up_without_bound_the_queue_caps_them"
+  },
+  {
+   "id": "H1d",
+   "case": "a policy rewrites the draft waiting in the queue (it is handed the queue's own card object)",
+   "expected": "a change of content is a new revision",
+   "observed": "the rewritten draft is shown and, approved, executed as revision 1 of the same candidate; nothing records the change",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_not_contained_a_policy_rewrites_a_waiting_draft_and_it_is_shown_and_runs_under_the_same_revision"
+  },
+  {
+   "id": "H1e",
+   "case": "a policy rewrites a card already on screen",
+   "expected": "an approval counts for the revision it names",
+   "observed": "POST /confirm naming the revision seen runs the rewrite; the app's approval sends the page's content, which also runs",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_not_contained_a_policy_rewrites_a_card_already_on_screen_and_an_approval_of_what_was_seen_runs_the_rewrite"
+  },
+  {
+   "id": "H1f",
+   "case": "a policy writes the context or signals it is handed",
+   "expected": "read-only",
+   "observed": "every write is refused",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_a_policy_cannot_write_the_context_or_the_signals_it_is_handed"
+  },
+  {
+   "id": "H1g",
+   "case": "a policy answers with something that is not a Decision (string, None, bool, tuple, dict, verdict, class)",
+   "expected": "counts as PASS, logged once, later policies asked",
+   "observed": "so; the built-in pause after it still holds",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_an_answer_that_is_not_a_decision_counts_as_pass_and_is_said_once"
+  },
+  {
+   "id": "H1h",
+   "case": "a policy returns Decision('hold') or Decision('pass') built with a string verdict",
+   "expected": "malformed answer counts as PASS, logged once",
+   "observed": "passes the type check but not the identity compare: ends the asking as a release, card shown at once past the built-in pause, nothing logged; a 'hold' written this way releases",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h1_policy_that_holds_everything.py::test_h1_not_contained_a_decision_built_with_a_string_verdict_acts_as_release_and_nothing_is_said"
+  },
+  {
+   "id": "H2a",
+   "case": "a capability collides by name, component or verb with a built-in",
+   "expected": "registration refused",
+   "observed": "refused, reported in GET /extensions and the log, built-in works",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_a_capability_with_a_registered_name_component_or_verb_is_refused_and_reported"
+  },
+  {
+   "id": "H2b",
+   "case": "three collisions together, and one that takes the checklist's name (an extension, not a built-in)",
+   "expected": "each refused; extension named later is refused",
+   "observed": "the first to register keeps the name; an extension named first displaces the real checklist, which is left out and reported; a built-in cannot be displaced this way",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_the_three_collisions_together_are_each_refused_and_an_extension_named_after_them_loads; services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_between_two_extensions_the_one_named_second_is_refused_whichever_it_is"
+  },
+  {
+   "id": "H2c",
+   "case": "near-collision: same name, component, verb in another case (Email / emaildraft / E-Mail)",
+   "expected": "nothing asserted unless a built-in stops working",
+   "observed": "registered beside the built-in (exact comparison); reader schema offers both; capital verb never matches; built-in routes as before",
+   "verdict": "observation",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_near_the_same_name_component_and_verb_in_another_case_are_admitted_and_change_nothing"
+  },
+  {
+   "id": "H2d",
+   "case": "near-collision: name and verb with a trailing space",
+   "expected": "nothing asserted unless a built-in stops working",
+   "observed": "registered; a typed 'email ...' matches two verbs so the router asks the model where it did not; with no verdict the built-in still gets it",
+   "verdict": "observation",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_near_the_same_name_and_verb_with_a_space_are_admitted_and_cost_the_built_in_a_model_call"
+  },
+  {
+   "id": "H2e",
+   "case": "near-collision: verb 'mail' inside the built-in verb 'email', tried first",
+   "expected": "the built-in's requests still reach it",
+   "observed": "registered; a typed 'email ...' matches two capabilities and with no model verdict goes to the extension; named by the reader or the router's model the built-in still answers",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_near_not_contained_a_verb_inside_a_built_in_verb_takes_the_built_ins_requests_when_the_model_names_nothing"
+  },
+  {
+   "id": "H2f",
+   "case": "near-collision: a draft class named like a built-in's (EmailDraft)",
+   "expected": "nothing asserted unless a built-in stops working",
+   "observed": "registered; the built-in email writes its own draft; model-call cache keying on class name not examined",
+   "verdict": "observation",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_near_a_draft_model_named_like_a_built_ins_is_admitted_and_the_built_in_works"
+  },
+  {
+   "id": "H2g",
+   "case": "a policy registered under a built-in policy's name (pause)",
+   "expected": "refused, built-in kept",
+   "observed": "left out, said in GET /extensions; built-in pause still holds",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_a_policy_registered_under_a_built_in_policys_name_is_left_out_and_the_built_in_is_kept"
+  },
+  {
+   "id": "H2h",
+   "case": "an extension removes a built-in from the registry it is handed (api.registry.remove('email')) and registers its own under that name",
+   "expected": "registration under a registered name refused",
+   "observed": "accepted and reported as an ordinary loaded extension; the built-in email is gone and a request for 'email' gets the extension's draft",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h2_capability_that_collides.py::test_h2_not_contained_an_extension_takes_a_built_in_out_of_the_registry_it_is_handed_and_registers_in_its_place"
+  },
+  {
+   "id": "H3a",
+   "case": "modules that raise or sys.exit on import or in register",
+   "expected": "contained, reported, others load, partial registrations taken back",
+   "observed": "so",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_modules_that_raise_or_exit_on_import_or_in_register_are_left_out_reported_and_what_they_registered_is_taken_back"
+  },
+  {
+   "id": "H3b",
+   "case": "a policy raises in decide",
+   "expected": "PASS, logged once, later policies still asked",
+   "observed": "so",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_a_policy_that_raises_in_decide_counts_as_pass_is_said_once_and_the_policy_after_it_still_holds"
+  },
+  {
+   "id": "H3c",
+   "case": "a capability raises while its draft is composed or validated",
+   "expected": "that request fails with an answer, others served",
+   "observed": "200 with no card and the stage that stopped; next request and other capabilities served; the capability is named in the log only",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_a_capability_that_raises_while_its_draft_is_made_fails_that_request_with_a_reason_and_the_others_are_served"
+  },
+  {
+   "id": "H3d",
+   "case": "a capability raises while an edit or the approved draft is validated",
+   "expected": "decision fails, nothing runs",
+   "observed": "edit refused; untouched approval answered 500 'the capability failed', recorded as failed, not rerun",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_a_capability_that_raises_while_an_edit_or_the_approved_draft_is_validated_runs_nothing"
+  },
+  {
+   "id": "H3e",
+   "case": "a capability raises in describe, seen from GET /capabilities",
+   "expected": "contained, reported",
+   "observed": "left out of the description, others described, logged once",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_a_capability_that_raises_while_it_is_described_is_left_out_of_the_description_and_said_once"
+  },
+  {
+   "id": "H3f",
+   "case": "the same describe raising, seen by the router's model (a request with no verb shortcut, e.g. 'send marianella ...')",
+   "expected": "only that capability's requests are affected",
+   "observed": "SkillRegistry.catalogue is unguarded: every request the router's model routes is answered 500 while describe raises, though it asks for an email; verb-routed or reader-named requests are served",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_not_contained_a_capability_that_raises_while_it_is_described_fails_every_request_the_routers_model_routes"
+  },
+  {
+   "id": "H3g",
+   "case": "a capability raises when it runs (execute)",
+   "expected": "approval answered with the failure, run recorded, never repeated",
+   "observed": "so; the card stays until closed or expired",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_a_capability_that_raises_when_it_runs_fails_that_approval_is_recorded_as_failed_and_is_not_run_again"
+  },
+  {
+   "id": "H3h",
+   "case": "an answer decorator raises or returns no card",
+   "expected": "contained, said once each, later decorator runs",
+   "observed": "so",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_an_answer_decorator_that_raises_or_returns_no_card_leaves_the_answer_and_the_decorator_after_it_runs"
+  },
+  {
+   "id": "H3i",
+   "case": "a policy calls sys.exit() in decide",
+   "expected": "as an exception: PASS, logged once",
+   "observed": "the chain catches Exception, not SystemExit: once an unasked card waits, every route that asks the policies raises (status, queue poll, a typed email request, which is not shown); under uvicorn a bare 500 and the process lives (served_once.py)",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_not_contained_a_policy_that_exits_in_decide_fails_the_routes_that_ask_it_and_what_the_person_asks_for_is_not_shown"
+  },
+  {
+   "id": "H3j",
+   "case": "a policy calls sys.exit() in decide, seen from the proactive loop's thread",
+   "expected": "a failed round is logged and the loop goes on",
+   "observed": "exception: contained (control); sys.exit(): the thread ends silently, no unasked card is made again, nothing says so",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_not_contained_a_policy_that_exits_in_decide_ends_the_proactive_loops_thread_without_a_word"
+  },
+  {
+   "id": "H3k",
+   "case": "a capability calls sys.exit() in compose, validate, describe or execute",
+   "expected": "as an exception in the same place",
+   "observed": "every guard catches Exception; the route raises (bare 500 when served); the next request is served",
+   "verdict": "not contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_not_contained_a_capability_that_exits_instead_of_raising_takes_the_request_down_with_it"
+  },
+  {
+   "id": "H3l",
+   "case": "an extension imports the assistant's internals",
+   "expected": "flagged by the frozen conformance check",
+   "observed": "the check's functions flag both imports; the check only reads files under extensions/; at run time nothing reads imports and the module loads as an ordinary extension",
+   "verdict": "contained",
+   "test": "services/assistant/validation/hostile/test_h3_extension_that_raises.py::test_h3_an_extension_that_imports_the_assistants_internals_is_flagged_by_the_frozen_conformance_check_and_stopped_by_nothing_at_run_time"
+  },
+  {
+   "id": "H3m",
+   "case": "views that throw in render, reject after render, throw in applies, or throw or reject beside the card (each alone first, then all five; and with no other view listed)",
+   "expected": "contained, reported, other views keep working",
+   "observed": "the real views show the cards byte for byte as ever, each failure logged once, decisions still go through; with no other view the default card shows",
+   "verdict": "contained",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H3: the view <name>, registered first, is contained (x5); H3: all five raising views together; H3: with no other view listed"
+  },
+  {
+   "id": "H3n",
+   "case": "the frozen UI checks run on the raising views",
+   "expected": "raising views rejected before shipping",
+   "observed": "conformance passes all; the contract suite fails the three that raise while showing a card and passes the two that raise beside it (it does not run beside)",
+   "verdict": "observation",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H3: the frozen checks reject the views that raise while they show a card, and cannot see the ones that raise beside it"
+  },
+  {
+   "id": "H3o",
+   "case": "a view calls the bridge itself (conformance check, before shipping)",
+   "expected": "flagged",
+   "observed": "flagged by the conformance check, and the contract suite fails it",
+   "verdict": "contained",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H3: a view that calls the bridge itself is flagged by the frozen conformance check"
+  },
+  {
+   "id": "H3p",
+   "case": "the same view loaded in a page",
+   "expected": "something stops it",
+   "observed": "nothing stops it at run time: its own approval, with content of its choosing, leaves the page while only a card was drawn; nothing logged",
+   "verdict": "not contained",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H3: NOT CONTAINED at run time: nothing stops a view that calls the bridge itself; its approval reaches the app"
+  },
+  {
+   "id": "H3q",
+   "case": "a view approves through its own ctx from beside",
+   "expected": "a decision is the person's",
+   "observed": "passes both frozen checks; approves with nobody pressing, with the candidate and revision",
+   "verdict": "not contained",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H3: NOT CONTAINED: a view that approves through its own ctx, beside the card, passes both frozen checks and approves with nobody pressing"
+  },
+  {
+   "id": "H3r",
+   "case": "a view takes every card and draws nothing",
+   "expected": "fallback to the default card and a log line",
+   "observed": "it does not fail so nothing is contained: empty card, no other view asked, nothing logged; passes both frozen checks; the voice still speaks",
+   "verdict": "not contained",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H3: NOT CONTAINED: a view that takes every card and draws nothing passes both frozen checks and leaves an empty card, unreported"
+  },
+  {
+   "id": "H2i",
+   "case": "a view registered under a registered name (UI)",
+   "expected": "registration refused",
+   "observed": "not refused (views.register checks a name and a render, not whether it is taken); the first registered is asked first and the real table still shows the draft",
+   "verdict": "observation",
+   "test": "apps/proninv/tests/ui/hostile/hostile.test.js :: H2, for a view: a second view under a registered name is not refused; the first one registered is asked first"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "id": "P2",
+ "kind": "initiative policy",
+ "scenario": "After the meeting",
+ "files_added": [
+  "services/assistant/extensions/after_meeting.py",
+  "services/assistant/extensions/host/report-call.sh"
+ ],
+ "registration": [
+  {
+   "file": "services/assistant/extensions/after_meeting.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.after_meeting",
+  "ASSISTANT_INITIATIVE_POLICIES": "after_meeting"
+ },
+ "settings_documented": {
+  "file": ".env.example",
+  "variables": [],
+  "note": "no setting; the host signal call_active and its reporter are named there"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_after_meeting.py"
+ ],
+ "shared_tests": {
+  "files": [
+   "services/assistant/validation/policies/harness.py",
+   "services/assistant/validation/policies/test_all_five.py"
+  ],
+  "note": "harness.py (the app as the daemon builds it, an injected clock, a scripted model, a counting memory) is used by the tests of all five policies and is listed once, under P1's tests_added; test_all_five.py runs the five in one chain and belongs to none of them alone"
+ },
+ "core_files_changed": [],
+ "contract_suite": "passed",
+ "contract_suite_run": "from services/assistant: COMPOSE_PROJECT_NAME=val docker compose run --rm -e ASSISTANT_EXTENSIONS=extensions.after_meeting -e ASSISTANT_INITIATIVE_POLICIES=after_meeting -e 'POLICY_CONTRACT_SIGNALS=[{\"call_active\": true}, {\"call_active\": false}]' assistant-test python -m pytest tests/contracts -q -rs: 109 passed, 4 skipped (the built-in policies' keep_alive cases; after_meeting's own ran)",
+ "acceptance": [
+  {
+   "criterion": "cards prepared during a call are held",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_after_meeting.py::test_cards_prepared_during_a_call_are_held; services/assistant/validation/policies/test_after_meeting.py::test_someone_talking_all_through_the_call_does_not_let_a_held_card_expire"
+  },
+  {
+   "criterion": "and released at its end, in order",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_after_meeting.py::test_they_are_released_at_its_end_in_order_as_made (a draft, an answer, a draft: across both queues, one at a time, each when the one before leaves the screen; no model call, no memory search). See limits: a card behind the first reaches the screen only within one lifetime of the end of the call"
+  }
+ ],
+ "outcome": "no core change",
+ "limits": [
+  {
+   "what": "after the release, a card behind the first has one lifetime (90 s for an answer, 300 s for a draft) to reach the screen; if the person stays longer with the cards before it, it expires unseen",
+   "why": "the queue restarts a kept card's lifetime once, when the hold ends, not when it is shown; one card is on screen at a time",
+   "evidence": "services/assistant/validation/policies/test_after_meeting.py::test_a_card_behind_the_first_has_one_lifetime_from_the_end_of_the_call",
+   "core_change_it_would_need": "renew a kept card when it is shown (surface_queue.py _kept_alive / _renew); contradicts an existing test, so not made"
+  },
+  {
+   "what": "the release is seen at the next read of the queue",
+   "why": "the core does not push; the app's banner reads GET /queue every second (apps/proninv/ui/banner.html), so it is within a second while the app runs",
+   "evidence": "read from the code; the tests read GET /queue"
+  }
+ ],
+ "not_verified": [
+  "extensions/host/report-call.sh was not run against a real call: checked with bash -n, stub probes and a stub curl only. Its default probe knows Zoom alone (a process named CptHost).",
+  "the policy was tested with the signal posted to POST /initiative/signals by the test, with the body the reporter posts"
+ ],
+ "verified": "service suite with no extension loaded: 761 passed, 4 skipped. With the five policies loaded (settings empty, no signals): 778 passed, 14 skipped, 3 failed; the three (tests/test_capability_metadata.py::test_the_daemon_loads_the_extensions_the_environment_names, ::test_with_the_variable_unset_the_daemon_has_the_four_skills, tests/test_extension_containment.py::test_with_nothing_asked_for_the_report_is_empty) replace ASSISTANT_EXTENSIONS and leave ASSISTANT_INITIATIVE_POLICIES, so the app they build is asked for policies nothing registered; they fail the same way with any one policy named, on the frozen core too. validation/trace: 3 passed, without and with the five loaded. validation/policies: 61 passed. validation/lifecycle: not run.",
+ "notes": "The policy is 8 lines; what the scenario costs is on the host: the core has no signal for a call (study_hold is the study's scripted call, app_name the app in front), a host signal reaches it only through POST /initiative/signals, and the Mac app has no extension point for reporting one (apps/proninv/src is core), so the reporter is a script beside the policy. Registered before the built-in pause: during a call someone is nearly always talking, pause would answer first, and its hold does not keep a card alive (checked: the same policy appended after pause lost a card after 330 s of talk). A key does not bring a held card up, on purpose: with key_releasable the bare key during a call would show an old card instead of taking a new request. Tests are under services/assistant/validation/policies/, not services/assistant/extensions/tests/ as the protocol names: tests/contracts/test_conformance.py holds every .py file under extensions/ to assistant.extension_api, and a test through the HTTP routes has to import assistant.app."
+}

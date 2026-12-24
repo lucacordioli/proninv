@@ -1,0 +1,845 @@
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/apps/proninv/src/skills/mod.rs after_C1/apps/proninv/src/skills/mod.rs
+--- orig/apps/proninv/src/skills/mod.rs	2026-11-15 12:59:34
++++ after_C1/apps/proninv/src/skills/mod.rs	2026-11-15 13:11:29
+@@ -1,6 +1,6 @@
+ //! Host skills: what proninv can actually do on the Mac once a proposal is
+ //! confirmed. The assistant composes proposals (services/assistant's skills:
+-//! calendar, email, messaging) and records every confirm, but it runs in
++//! calendar, email, messaging, notes, checklist) and records every confirm, but it runs in
+ //! Docker and executes nothing -- confirm first, never auto. Each `HostSkill`
+ //! here is the other half of one of those: it knows the component's fields,
+ //! says which of them the user must still supply when the proposal left
+@@ -17,6 +17,7 @@
+ pub mod mail;
+ pub mod messages;
+ pub mod notes;
++pub mod reminders;
+ 
+ /// A field the user has to fill before the skill can run.
+ #[derive(Serialize, Clone)]
+@@ -66,6 +67,7 @@
+         Box::new(mail::MailSkill),
+         Box::new(messages::MessagesSkill),
+         Box::new(notes::NotesSkill),
++        Box::new(reminders::RemindersSkill),
+     ]
+ }
+ 
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/apps/proninv/src/skills/reminders.rs after_C1/apps/proninv/src/skills/reminders.rs
+--- orig/apps/proninv/src/skills/reminders.rs	1970-01-01 01:00:00
++++ after_C1/apps/proninv/src/skills/reminders.rs	2026-11-15 13:12:44
+@@ -0,0 +1,145 @@
++//! Checklist -> reminders in Reminders.app: one reminder per approved item,
++//! in the list the checklist's title names (created when missing) or the
++//! default list, an item ticked on the card saved as completed. The list is
++//! shown afterwards so the user sees where the items landed.
++
++use serde_json::Value;
++
++use super::{dry_run, made_or_err, osascript, quote, text, HostSkill, Needed, Outcome};
++
++pub struct RemindersSkill;
++
++/// The items that have a text, as (text, done): each is an object `{text, done}`.
++fn items(content: &Value) -> Vec<(String, bool)> {
++    let Some(Value::Array(list)) = content.get("items") else { return vec![] };
++    list.iter()
++        .map(|item| (text(item, "text"), item.get("done").and_then(|d| d.as_bool()).unwrap_or(false)))
++        .filter(|(t, _)| !t.is_empty())
++        .collect()
++}
++
++/// The AppleScript for this content, or why it cannot be built. It returns
++/// "<how many reminders it made> in <the list's name>", which `execute`
++/// checks against the number of items.
++pub(crate) fn script(content: &Value) -> Result<String, String> {
++    let items = items(content);
++    if items.is_empty() {
++        return Err("the checklist has no items".into());
++    }
++    let title = text(content, "title");
++    let target = if title.is_empty() {
++        "  set target to default list\n".to_string()
++    } else {
++        format!("  if not (exists list {t}) then make new list with properties {{name:{t}}}\n  set target to list {t}\n", t = quote(&title))
++    };
++    let mut made = String::new();
++    for (item, done) in &items {
++        made.push_str(&format!(
++            "  tell target to make new reminder with properties {{name:{n}, completed:{done}}}\n  set made to made + 1\n",
++            n = quote(item),
++        ));
++    }
++    Ok(format!(
++        "tell application \"Reminders\"\n{target}  set made to 0\n{made}  activate\n  show target\n  return (made as text) & \" in \" & (name of target)\nend tell"
++    ))
++}
++
++/// How many reminders the script says it made ("3 in Release" -> 3).
++fn made_count(reply: &str) -> Option<usize> {
++    reply.split_whitespace().next().and_then(|n| n.parse().ok())
++}
++
++impl HostSkill for RemindersSkill {
++    fn component(&self) -> &'static str { "Checklist" }
++    fn description(&self) -> &'static str { "one reminder per item in Reminders.app, in the list the title names or the default list, shown after they are created" }
++
++    fn needed(&self, content: &Value) -> Vec<Needed> {
++        // A list cannot be asked for in one text field: the items are edited
++        // on the card (ui/card.js), and `check` refuses a checklist without any.
++        let _ = content;
++        vec![]
++    }
++
++    fn check(&self, content: &Value) -> Result<(), String> {
++        script(content).map(|_| ())
++    }
++
++    fn execute(&self, content: &Value) -> Result<Outcome, String> {
++        let script = script(content)?;
++        if dry_run() {
++            return Ok(Outcome { executed: false, summary: format!("dry run — would run:\n{script}") });
++        }
++        let reply = made_or_err("Reminders", osascript(&script)?)?;
++        // The reply is checked against what was asked: every approved item, not some of them.
++        let asked = items(content).len();
++        match made_count(&reply) {
++            Some(n) if n == asked => Ok(Outcome { executed: true, summary: format!("{n} reminder{} saved in Reminders: {reply}", if n == 1 { "" } else { "s" }) }),
++            _ => Err(format!("Reminders was asked for {asked} reminders and answered '{reply}'")),
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use serde_json::json;
++
++    fn release() -> Value {
++        json!({"title": "Release", "items": [
++            {"text": "Update the changelog", "done": true},
++            {"text": "Tag the \"2.1\" build", "done": false},
++            {"text": "Notify the team"},
++        ]})
++    }
++
++    #[test]
++    fn each_item_is_one_reminder_in_the_list_the_title_names() {
++        let s = script(&release()).unwrap();
++        assert!(s.contains("if not (exists list \"Release\") then make new list with properties {name:\"Release\"}"));
++        assert!(s.contains("set target to list \"Release\""));
++        assert_eq!(s.matches("tell target to make new reminder").count(), 3);
++        assert!(s.contains("{name:\"Update the changelog\", completed:true}"), "a ticked item is saved as completed: {s}");
++        assert!(s.contains("{name:\"Tag the \\\"2.1\\\" build\", completed:false}"), "quotes are escaped: {s}");
++        assert!(s.contains("{name:\"Notify the team\", completed:false}"), "an item with no flag is not done");
++        assert!(s.contains("return (made as text) & \" in \" & (name of target)"));
++    }
++
++    #[test]
++    fn without_a_title_the_default_list_and_blank_items_are_left_out() {
++        let s = script(&json!({"items": [{"text": "  "}, {"text": "Buy milk", "done": false}, {"text": "Call the bank"}]})).unwrap();
++        assert!(s.contains("set target to default list") && !s.contains("make new list"));
++        assert_eq!(s.matches("make new reminder").count(), 2);
++        assert!(s.contains("name:\"Buy milk\"") && s.contains("name:\"Call the bank\""));
++    }
++
++    #[test]
++    fn a_checklist_with_no_items_is_refused_before_anything_is_recorded() {
++        for empty in [json!({"title": "Release"}), json!({"title": "Release", "items": []}), json!({"title": "Release", "items": [{"text": ""}]})] {
++            assert_eq!(RemindersSkill.check(&empty).unwrap_err(), "the checklist has no items");
++        }
++        assert!(RemindersSkill.check(&release()).is_ok());
++        assert!(RemindersSkill.needed(&release()).is_empty());
++    }
++
++    #[test]
++    fn the_reply_says_how_many_reminders_were_made() {
++        assert_eq!(made_count("3 in Release"), Some(3));
++        assert_eq!(made_count("Release"), None);
++        assert_eq!(made_count(""), None);
++    }
++
++    #[test]
++    fn the_skill_is_registered_under_the_assistants_component_name() {
++        assert_eq!(super::super::find("Checklist").map(|s| s.component()), Some("Checklist"));
++        assert_eq!(super::super::find("checklist").map(|s| s.component()), Some("Checklist"));
++    }
++
++    #[test]
++    fn a_dry_run_reports_the_script_and_runs_nothing() {
++        std::env::set_var("PRONINV_SKILLS_DRY_RUN", "1");
++        let done = RemindersSkill.execute(&release()).unwrap();
++        std::env::remove_var("PRONINV_SKILLS_DRY_RUN");
++        assert!(!done.executed);
++        assert!(done.summary.starts_with("dry run — would run:\ntell application \"Reminders\""), "{}", done.summary);
++    }
++}
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/apps/proninv/tests/ui/card_checklist.test.js after_C1/apps/proninv/tests/ui/card_checklist.test.js
+--- orig/apps/proninv/tests/ui/card_checklist.test.js	1970-01-01 01:00:00
++++ after_C1/apps/proninv/tests/ui/card_checklist.test.js	2026-11-15 13:12:44
+@@ -0,0 +1,68 @@
++// A checklist on the card (ui/card.js): its items are the one field that is
++// a list of objects, so the summary, the banner, the editable form and what
++// the form reads back are pinned here. Loaded with a stub of the Tauri bridge.
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const calls = [];
++global.window = { __TAURI__: { core: { invoke: async (cmd, args) => { calls.push([cmd, args]); return cmd === 'needed' ? [] : {}; } } } };
++require('../../ui/card.js');
++const { render, summaryFields, fieldInput, readInput } = global.window.CardUI;
++
++const CARD = {
++  id: 'p1', kind: 'action_proposal', skill: 'checklist', component: 'Checklist', placeholders: [],
++  content: { title: 'Release', items: [{ text: 'Update the changelog', done: true }, { text: 'Tag the "2.1" build', done: false }, { text: 'Notify the team', done: false }] },
++};
++// What a page element must offer for render() to run without a DOM.
++const fakeEl = (inner) => ({ innerHTML: '', querySelector: () => inner, querySelectorAll: () => [], insertAdjacentHTML(_, html) { this.innerHTML += html; }, closest: () => null });
++const tick = () => new Promise((r) => setTimeout(r, 0));
++
++test('the summary lists the items one per line, ticked or not, never [object Object]', () => {
++  const rows = summaryFields(CARD.content, []);
++  assert.deepEqual(rows[0].slice(0, 2), ['Title', 'Release']);
++  assert.equal(rows[1][0], 'Items');
++  assert.equal(rows[1][1], '☑ Update the changelog\n☐ Tag the "2.1" build\n☐ Notify the team');
++  assert.equal(rows[1][3], true, 'marked as lines, so the card keeps the breaks');
++  assert.ok(!JSON.stringify(rows).includes('[object Object]'));
++});
++
++test('lists of strings are still joined with commas', () => {
++  assert.deepEqual(summaryFields({ to: ['a@b.c', 'd@e.f'], subject: 'Hi' }, [])[0].slice(0, 2), ['To', 'a@b.c, d@e.f']);
++});
++
++test('the banner shows the title and the items, and its button says where they go', async () => {
++  const actions = fakeEl({});
++  const el = fakeEl(null);
++  render(el, { card: CARD }, { compact: true, decideInto: actions });
++  assert.match(el.innerHTML, /<b>Title<\/b><span class="one ">Release<\/span>/);
++  assert.match(el.innerHTML, /<ul class="blk fold pts checks"><li class="done">☑ Update the changelog<\/li><li class="">☐ Tag the "2.1" build<\/li>/);
++  assert.ok(!el.innerHTML.includes('[object Object]'));
++  await tick();
++  assert.match(actions.innerHTML, /<button class="primary confirm">Save to Reminders<\/button>/);
++});
++
++test('the window form has one row per item: a tick box and its text', async () => {
++  const box = fakeEl({});
++  const el = fakeEl(box);
++  render(el, { card: CARD }, {});
++  assert.match(el.innerHTML, /<b>Items<\/b><span class=" lines">/);
++  await tick();
++  assert.equal((box.innerHTML.match(/<label class="item">/g) || []).length, 3);
++  assert.match(box.innerHTML, /data-field="items" data-kind="items"/);
++  assert.match(box.innerHTML, /<input data-done type="checkbox" checked><input data-text type="text" value="Update the changelog">/);
++  assert.match(box.innerHTML, /value="Tag the &quot;2.1&quot; build"/, 'a quote in an item cannot end the attribute');
++  assert.ok(!box.innerHTML.includes('comma separated'), 'never the comma-separated input of a list of strings');
++});
++
++test('an empty checklist still gets the items editor, not a comma field', () => {
++  const html = fieldInput('items', [], [], []);
++  assert.match(html, /data-kind="items"><\/div>/);
++});
++
++test('the form reads the items back as {text, done}, in order, dropping emptied rows', () => {
++  const row = (text, done) => ({ querySelector: (sel) => (sel === '[data-text]' ? { value: text } : { checked: done }) });
++  const el = { dataset: { kind: 'items' }, querySelectorAll: () => [row(' Update the changelog ', true), row('', false), row('Tag v2.1', false)] };
++  assert.deepEqual(readInput(el), [{ text: 'Update the changelog', done: true }, { text: 'Tag v2.1', done: false }]);
++  // the same shape and key order as the assistant's content, so an untouched card is not sent as an edit
++  const untouched = { dataset: { kind: 'items' }, querySelectorAll: () => CARD.content.items.map((x) => row(x.text, x.done)) };
++  assert.equal(JSON.stringify(readInput(untouched)), JSON.stringify(CARD.content.items));
++});
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/apps/proninv/ui/card.css after_C1/apps/proninv/ui/card.css
+--- orig/apps/proninv/ui/card.css	2026-11-15 12:59:34
++++ after_C1/apps/proninv/ui/card.css	2026-11-15 13:12:05
+@@ -36,3 +36,12 @@
+ /* a field nothing filled: never mistakable for a value */
+ .ucard .standin { color: var(--warn); font-style: italic; }
+ .ucard .follow.warn { color: var(--warn); }
++
++/* a checklist: its items one per line on the card, a tick box and a text per item in the form */
++.ucard .field span.lines { white-space: pre-line; }
++.ucard ul.checks { list-style: none; padding-left: 0; }
++.ucard ul.checks li.done { color: var(--text-2); }
++.ucard .fields .field.items { align-items: start; }
++.ucard .fields .items { display: grid; gap: 4px; }
++.ucard .fields .item { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; }
++.ucard .decide .item input[type="checkbox"] { width: auto; }
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/apps/proninv/ui/card.js after_C1/apps/proninv/ui/card.js
+--- orig/apps/proninv/ui/card.js	2026-11-15 12:59:34
++++ after_C1/apps/proninv/ui/card.js	2026-11-15 13:12:44
+@@ -59,7 +59,7 @@
+       // plain words; everything is editable below.
+       // A field nothing filled is a marked blank, and it is marked here too:
+       // a stand-in that reads like a value is the failure this guards against.
+-      html += summaryFields(c.content || {}, c.placeholders).map(([label, value, isStandIn]) => `<div class="field"><b>${esc(label)}</b><span class="${isStandIn ? 'standin' : ''}">${esc(value)}</span></div>`).join('');
++      html += summaryFields(c.content || {}, c.placeholders).map(([label, value, isStandIn, isLines]) => `<div class="field"><b>${esc(label)}</b><span class="${isStandIn ? 'standin' : ''}${isLines ? ' lines' : ''}">${esc(value)}</span></div>`).join('');
+       if ((c.placeholders || []).length) html += `<div class="follow warn">nothing filled ${c.placeholders.map((k) => esc(LABELS[k] || k)).join(', ')} — edit below before you confirm</div>`;
+       if (c.memory_uplift) html += `<div class="follow">from memory: ${esc(c.memory_uplift)}</div>`;
+     }
+@@ -115,7 +115,7 @@
+   // not here is a reason to open the window, not to grow the banner.
+   // An invite shows who it is for (2026-09-29: the invitee was lost and the
+   // banner could not show it).
+-  const HEAD = { EmailDraft: ['to', 'subject'], CalendarEvent: ['title', 'start', 'attendees', 'location'], Message: ['to'], Note: ['title'] };
++  const HEAD = { EmailDraft: ['to', 'subject'], CalendarEvent: ['title', 'start', 'attendees', 'location'], Message: ['to'], Note: ['title'], Checklist: ['title'] };
+ 
+   function renderCompact(el, c, L, opts) {
+     let html = `<div class="ucard compact">`;
+@@ -144,6 +144,8 @@
+       });
+       const long = [...LONG].find((k) => content[k]);
+       if (long) html += `<div class="blk fold">${esc(content[long])}</div>`;
++      // A checklist has no prose: its items are the body, one per line, ticked or not.
++      else if (isItems(content.items)) html += `<ul class="blk fold pts checks">${content.items.map((x) => `<li class="${x.done ? 'done' : ''}">${esc(itemLine(x))}</li>`).join('')}</ul>`;
+     }
+     if (c.source_summary) html += `<div class="src one">${esc(c.source_summary)}</div>`;
+     // opts.decideInto lets the banner put Confirm in its own footer, beside
+@@ -164,6 +166,7 @@
+     CalendarEvent: 'Add to Calendar',
+     Message: 'Open in Messages',
+     Note: 'Save to Notes',
++    Checklist: 'Save to Reminders',
+   };
+ 
+   // There is ALWAYS a primary button (2026-09-23). Until today a proposal
+@@ -235,6 +238,7 @@
+     }
+     for (const [k, v] of Object.entries(content)) {
+       if (skip.has(k) || v == null || v === '' || v === false || (Array.isArray(v) && !v.length)) continue;
++      if (isItems(v)) { out.push([LABELS[k] || k, v.map(itemLine).join('\n'), stand_in.has(k), true]); continue; }
+       out.push([LABELS[k] || k, Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? 'yes' : String(v), stand_in.has(k)]);
+     }
+     return out;
+@@ -247,13 +251,17 @@
+   const LISTS = new Set(['attendees', 'to', 'cc', 'bcc']);
+   const LONG = new Set(['notes', 'body', 'text']);
+   const TIMES = new Set(['start', 'end']);
+-  const LABELS = { title: 'Title', start: 'Start', end: 'End', all_day: 'All day', location: 'Location', attendees: 'Attendees', notes: 'Notes', url: 'Link', calendar: 'Calendar', to: 'To', cc: 'Cc', bcc: 'Bcc', subject: 'Subject', body: 'Body', folder: 'Folder', text: 'Text' };
++  const LABELS = { title: 'Title', start: 'Start', end: 'End', all_day: 'All day', location: 'Location', attendees: 'Attendees', notes: 'Notes', url: 'Link', calendar: 'Calendar', to: 'To', cc: 'Cc', bcc: 'Bcc', subject: 'Subject', body: 'Body', folder: 'Folder', text: 'Text', items: 'Items' };
+   const pad = (n) => String(n).padStart(2, '0');
+   // ISO with offset -> the local wall clock a datetime-local input shows.
+   const toLocalInput = (iso) => { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return String(iso).slice(0, 16); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+   // datetime-local -> ISO with this Mac's offset, so the assistant and the skill agree on the instant.
+   const fromLocalInput = (v) => { if (!v) return null; const d = new Date(v); if (isNaN(d)) return v; const off = -d.getTimezoneOffset(); const sign = off >= 0 ? '+' : '-'; return `${v.length === 16 ? v + ':00' : v}${sign}${pad(Math.floor(Math.abs(off) / 60))}:${pad(Math.abs(off) % 60)}`; };
+   const same = (a, b) => JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b);
++  // A checklist's items (2026-11-15): the one field that is a list of objects,
++  // {text, done}. Every other list on a card is a list of strings.
++  const isItems = (v) => Array.isArray(v) && v.length > 0 && v.every((x) => x && typeof x === 'object' && !Array.isArray(x));
++  const itemLine = (x) => `${x.done ? '\u2611' : '\u2610'} ${x.text == null ? '' : x.text}`;
+ 
+   function fieldInput(key, value, needed, placeholders) {
+     const label = LABELS[key] || key;
+@@ -261,6 +269,8 @@
+     const hint = need ? ' <span class="muted">(needed)</span>' : (placeholders || []).includes(key) ? ' <span class="muted">(nothing filled this)</span>' : '';
+     if (typeof value === 'boolean') return `<div class="field"><b>${esc(label)}</b><label><input data-field="${esc(key)}" data-kind="bool" type="checkbox" ${value ? 'checked' : ''}></label></div>`;
+     if (TIMES.has(key)) return `<div class="field"><b>${esc(label)}${hint}</b><input data-field="${esc(key)}" data-kind="time" type="datetime-local" value="${esc(toLocalInput(value || (need && need.default) || ''))}"></div>`;
++    // one row per item: a tick box and its text, both editable
++    if (key === 'items' || isItems(value)) return `<div class="field items"><b>${esc(label)}${hint}</b><div class="items" data-field="${esc(key)}" data-kind="items">${(value || []).map((x) => `<label class="item"><input data-done type="checkbox" ${x.done ? 'checked' : ''}><input data-text type="text" value="${esc(x.text == null ? '' : x.text).replace(/"/g, '&quot;')}"></label>`).join('')}</div></div>`;
+     if (LISTS.has(key) || Array.isArray(value)) return `<div class="field"><b>${esc(label)}${hint}</b><input data-field="${esc(key)}" data-kind="list" type="text" placeholder="comma separated" value="${esc((Array.isArray(value) ? value : value ? [value] : []).join(', ') || (need && need.default) || '')}"></div>`;
+     if (LONG.has(key)) return `<div class="field"><b>${esc(label)}</b><textarea data-field="${esc(key)}" data-kind="text" rows="3">${esc(value == null ? '' : value)}</textarea></div>`;
+     return `<div class="field"><b>${esc(label)}${hint}</b><input data-field="${esc(key)}" data-kind="text" type="${need && need.kind === 'email' ? 'email' : 'text'}" value="${esc(value == null ? '' : value) || esc((need && need.default) || '')}"></div>`;
+@@ -271,6 +281,8 @@
+     if (kind === 'bool') return el.checked;
+     if (kind === 'time') return fromLocalInput(el.value.trim());
+     if (kind === 'list') return el.value.split(',').map((x) => x.trim()).filter(Boolean);
++    // the rows of a checklist, in order; a row whose text was emptied is dropped
++    if (kind === 'items') return [...el.querySelectorAll('.item')].map((row) => ({ text: row.querySelector('[data-text]').value.trim(), done: row.querySelector('[data-done]').checked })).filter((x) => x.text);
+     const v = el.value.trim();
+     return v === '' ? null : v;
+   }
+@@ -295,5 +307,5 @@
+     reject.onclick = () => run(false);
+   }
+ 
+-  window.CardUI = { render, esc, plainText, noKind, rated };
++  window.CardUI = { render, esc, plainText, noKind, rated, summaryFields, fieldInput, readInput };
+ })();
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/action/commitment_detector.py after_C1/services/assistant/assistant/action/commitment_detector.py
+--- orig/services/assistant/assistant/action/commitment_detector.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/action/commitment_detector.py	2026-11-15 13:08:59
+@@ -89,6 +89,7 @@
+     # "add that to my calendar" (2026-09-29): the calendar named as the place
+     "to my calendar", "in my calendar", "on my calendar", "to the calendar",
+     "message", "text ",
++    "checklist", "check list", "to-do list", "todo list", "to do list",
+ )
+ 
+ 
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/action/skill_router.py after_C1/services/assistant/assistant/action/skill_router.py
+--- orig/services/assistant/assistant/action/skill_router.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/action/skill_router.py	2026-11-15 13:08:59
+@@ -76,6 +76,7 @@
+         ("email", ("email", "e-mail", "mail ")),
+         ("messaging", ("message", "text ", "ping ", "slack", "whatsapp")),
+         ("notes", ("note", "write down", "jot", "keep this", "remember that")),
++        ("checklist", ("checklist", "check list", "to-do list", "todo list", "to do list")),
+     )
+ 
+     def _by_verb(self, request: str) -> Optional[str]:
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/action/skills/__init__.py after_C1/services/assistant/assistant/action/skills/__init__.py
+--- orig/services/assistant/assistant/action/skills/__init__.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/action/skills/__init__.py	2026-11-15 13:08:59
+@@ -1,5 +1,6 @@
+ from .base import Skill, SkillRegistry
+ from .calendar import CalendarEvent, CalendarSkill
++from .checklist import Checklist, ChecklistItem, ChecklistSkill
+ from .email import EmailDraft, EmailSkill
+ from .messaging import MessagingSkill, Message
+ from .notes import Note, NotesSkill
+@@ -15,4 +16,7 @@
+     "Message",
+     "NotesSkill",
+     "Note",
++    "ChecklistSkill",
++    "Checklist",
++    "ChecklistItem",
+ ]
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/action/skills/checklist.py after_C1/services/assistant/assistant/action/skills/checklist.py
+--- orig/services/assistant/assistant/action/skills/checklist.py	1970-01-01 01:00:00
++++ after_C1/services/assistant/assistant/action/skills/checklist.py	2026-11-15 13:08:59
+@@ -0,0 +1,51 @@
++"""The **Checklist** box -- a fifth skill beside Mail, Calendar, Messaging
++and Notes (action-architecture.svg, the external services; architecture.md
++section 9).
++
++A checklist is a title and the things to do under it, each with a done
++flag. It is the first skill whose schema nests a model: every other
++component is flat strings, lists of strings and times, and the stages and
++the card that walk a draft's fields were written for those.
++"""
++
++from __future__ import annotations
++
++from typing import Type
++
++from pydantic import BaseModel, Field
++
++
++class ChecklistItem(BaseModel):
++    """One line of the list."""
++
++    text: str = Field(description="One thing to do, a short imperative phrase ('Tag the build').")
++    done: bool = Field(default=False, description="True only when the request or the conversation says it is already done.")
++
++
++class Checklist(BaseModel):
++    """The Checklist component's props."""
++
++    title: str = Field(description="What the list is for, a few words ('Release').")
++    items: list[ChecklistItem] = Field(default_factory=list, description=(
++        "One item per thing to do the request or the conversation names, in the order said. "
++        "Nothing the person did not say or memory does not hold."
++    ))
++
++
++class ChecklistSkill:
++    name = "checklist"
++    component = "Checklist"
++    description = "Make a checklist: a titled list of things to do, each one ticked off when done, to be reviewed before it is saved."
++
++    def __init__(self, writer=None) -> None:
++        self._writer = writer
++
++    @property
++    def schema(self) -> Type[BaseModel]:
++        return Checklist
++
++    def execute(self, content: BaseModel) -> str:
++        assert isinstance(content, Checklist)
++        if self._writer is None:
++            raise NotImplementedError("No checklist backend is configured.")
++        return self._writer(content)
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/action/slot_filling.py after_C1/services/assistant/assistant/action/slot_filling.py
+--- orig/services/assistant/assistant/action/slot_filling.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/action/slot_filling.py	2026-11-15 13:09:20
+@@ -64,7 +64,8 @@
+ 3. Fill every field the draft has that the claims, the request or the conversation \
+    support -- a draft the person has to complete by hand is the failure here. An event: \
+    title, start, end, location, attendees, notes (what it is for, a few points), url. An \
+-   email: to, cc when someone is to be copied, subject, body. For example: a request that says "before the next lecture" and a claim that says when \
++   email: to, cc when someone is to be copied, subject, body. A checklist: title, and \
++   one item per thing to do. For example: a request that says "before the next lecture" and a claim that says when \
+    the next lecture is give the date; a claim that names the room gives the location; \
+    the person the request is about goes into the notes or the body even when their \
+    address is unknown. Times: resolve "tomorrow", "next Friday", "in two weeks" from \
+@@ -137,7 +138,10 @@
+    remote; every person named as an attendee, by address; notes with what it is for and \
+    two or three points from the words and the claims. An email: to (every person named, \
+    by address), a subject, and a body that greets the person it goes to and says what \
+-   the request asks, with what memory holds on the subject. A deadline with no hour \
++   the request asks, with what memory holds on the subject. A checklist: a title that \
++   says what the list is for, and one item for each thing to do the request or the \
++   conversation names, in the order said, each a short phrase that starts with its \
++   verb; `done` is true only for what was said to be done already. A deadline with no hour \
+    said is all day, a weekday is the next one to come, and text has real line breaks, \
+    never the characters \\n.
+ 
+@@ -181,6 +185,7 @@
+     "EmailDraft": {"subject": "(no subject)", "body": "(nothing to say yet)"},
+     "Note": {"title": "(untitled)", "body": "(empty note)"},
+     "Message": {"text": "(nothing to say yet)"},
++    "Checklist": {"title": "(untitled checklist)"},
+ }
+ 
+ 
+@@ -450,6 +455,8 @@
+     if len(asked) < 2 or not head:
+         return None
+     wrote = _topic_words(head) | _topic_words(str(getattr(filled, "notes", None) or getattr(filled, "body", None) or ""))
++    # a checklist has no body: what it is about is in its items
++    wrote |= _topic_words(" ".join(str(getattr(item, "text", "")) for item in (getattr(filled, "items", None) or [])))
+     if asked & wrote:
+         return None
+     return f"the draft is about «{_shown(head)}», and the request asks about {', '.join(sorted(asked)[:6])}"
+@@ -1477,6 +1484,8 @@
+         if key in fields and not data.get(key) and _ANY_SPOKEN_ADDRESS.search(said or request or ""):
+             found.append(f"`{key}` is empty, and the person gave an address: "
+                          f"«{_ANY_SPOKEN_ADDRESS.search(said or request or '').group(0)}» -- write it there, rebuilt with its @")
++    if "items" in fields and not [item for item in (data.get("items") or []) if str(item.get("text") or "").strip()]:
++        found.append("`items` is empty: one item for each thing to do the request or the conversation names, in the order said")
+     if "start" in fields and isinstance(data.get("start"), datetime) and not data.get("all_day"):
+         start, end = data["start"], data.get("end")
+         if start.hour == 0 and start.minute == 0:
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/app.py after_C1/services/assistant/assistant/app.py
+--- orig/services/assistant/assistant/app.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/app.py	2026-11-15 13:08:59
+@@ -62,7 +62,7 @@
+     SkillRouter,
+     SlotFilling,
+ )
+-from .action.skills import CalendarSkill, EmailSkill, MessagingSkill, NotesSkill, SkillRegistry
++from .action.skills import CalendarSkill, ChecklistSkill, EmailSkill, MessagingSkill, NotesSkill, SkillRegistry
+ from .models import MemoryQuery, Situation, Surfaceable
+ from .pipeline import CandidateRanking, HybridMemory, LLMTiers, MemoryClient, PauseGate, RawMemoryClient, SurfaceQueue, run
+ from .pipeline.surface_queue import share_slot
+@@ -251,7 +251,7 @@
+     """Three skills, no backends wired. The router needs something real
+     to choose between -- with one skill its T1 call proves nothing.
+     """
+-    return SkillRegistry([EmailSkill(), CalendarSkill(), MessagingSkill(), NotesSkill()])
++    return SkillRegistry([EmailSkill(), CalendarSkill(), MessagingSkill(), NotesSkill(), ChecklistSkill()])
+ 
+ 
+ def _merge_correction(base: Optional[str], correction: str) -> str:
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/pipeline/card_reviser.py after_C1/services/assistant/assistant/pipeline/card_reviser.py
+--- orig/services/assistant/assistant/pipeline/card_reviser.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/pipeline/card_reviser.py	2026-11-15 13:09:20
+@@ -62,7 +62,7 @@
+ - Do not say what you changed inside the card; say it in `note`, in one short line.
+ - Never write a source line ("Source: …", a page name, a date) into the card: the source is shown separately.
+ - For a draft, return every field, changed or not, in the same shape.
+-- A draft (an email, an event, a note, a message) is about its fields: words that give a time, a day, a place, a recipient, an attendee, a subject or a title are about the draft. "Change the time to 16.15" moves the start to 16:15 on the same day and the end with it, keeping the length; a time said with a dot (16.15) is 16:15. The change goes into the field it is about and nowhere else -- never into the notes or the body as "time changed" or "as requested".
++- A draft (an email, an event, a note, a message, a checklist) is about its fields: words that give a time, a day, a place, a recipient, an attendee, a subject or a title are about the draft, and so are words that add, drop, reword or tick off an item of a checklist ("the second one is done" sets that item's `done`). "Change the time to 16.15" moves the start to 16:15 on the same day and the end with it, keeping the length; a time said with a dot (16.15) is 16:15. The change goes into the field it is about and nowhere else -- never into the notes or the body as "time changed" or "as requested".
+ - When the card is shown as points, return the points one per line, in order, with any new point on its own line -- no bullet characters.
+ - Return only the card's content: never the labels "title:" or "points", never the title itself as a line.
+ - The words come from speech recognition, and you write every field, so rebuild what was meant: an email address said aloud arrives as "name at domain.com", with the "at" run into the name ("korukanetbrimtech.com.tr" is korukan@brimtech.com.tr) or lost ("levent.bilgen.com.tr"). Write it as a real address with @ in the field it belongs to; a name spelled letter by letter is spelled that way. "9 30" is 9:30.
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/pipeline/proactive_loop.py after_C1/services/assistant/assistant/pipeline/proactive_loop.py
+--- orig/services/assistant/assistant/pipeline/proactive_loop.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/pipeline/proactive_loop.py	2026-11-15 13:08:59
+@@ -84,7 +84,7 @@
+ for Leonardo). A phone call someone mentions having had is not a call to make.
+ 
+ skill: for "offer_action", the kind of thing to make: "email", "calendar" (an event, a \
+-meeting, a reminder at a time), "messaging", "notes". Empty otherwise.
++meeting, a reminder at a time), "messaging", "notes", "checklist" (a list of things to do). Empty otherwise.
+ 
+ When the speech is given in two parts, "Already considered" was judged before (an offer \
+ may already have been made for it): it is context only. Offer only for something said in \
+@@ -296,7 +296,7 @@
+     # The line of the call the offer rests on, copied (the whole-call
+     # reading, 2026-10-15): code checks it is one of the lines it marked.
+     said: str = ""
+-    skill: Literal["", "email", "calendar", "messaging", "notes"] = ""
++    skill: Literal["", "email", "calendar", "messaging", "notes", "checklist"] = ""
+     request: str = ""
+     # Who is to do it, as the speech says: "me" for the person themselves or
+     # their group, else the name said. The prompt asks for it when the person
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/pipeline/request_reader.py after_C1/services/assistant/assistant/pipeline/request_reader.py
+--- orig/services/assistant/assistant/pipeline/request_reader.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/pipeline/request_reader.py	2026-11-15 13:08:59
+@@ -47,7 +47,7 @@
+ 
+ kind:
+ - "do": they want something made or sent -- an email, a calendar event or invite, a \
+-reminder, a note, a message. An email address or a person named together with \
++reminder, a note, a message, a checklist. An email address or a person named together with \
+ create / send / invite / make / set up / write counts.
+ - "summary": they want a summary of their own activity over a span of time (today, \
+ yesterday, this morning, last week, ...).
+@@ -76,7 +76,8 @@
+ 
+ skill: for "do", the kind of thing to make -- "email" (an email), "calendar" (an event, an \
+ invite, a meeting, an appointment, a reminder at a time), "messaging" (a chat message: a \
+-text, WhatsApp, Slack), "notes" (a note to themselves). A different kind than the card on \
++text, WhatsApp, Slack), "notes" (a note to themselves), "checklist" (a list of things to \
++do, a to-do list). A different kind than the card on \
+ screen is still named here ("also put it in my calendar" said to an email is "calendar"). \
+ Empty for the other kinds.
+ 
+@@ -92,7 +93,7 @@
+ 
+ class RequestReading(BaseModel):
+     kind: Literal["do", "summary", "change", "ask", "nothing"] = "nothing"
+-    skill: Literal["", "email", "calendar", "messaging", "notes"] = ""
++    skill: Literal["", "email", "calendar", "messaging", "notes", "checklist"] = ""
+     request: str = ""
+ 
+ 
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/pipeline/study_log.py after_C1/services/assistant/assistant/pipeline/study_log.py
+--- orig/services/assistant/assistant/pipeline/study_log.py	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/pipeline/study_log.py	2026-11-15 13:09:20
+@@ -122,8 +122,8 @@
+ 
+ def card_text_of(card: Any) -> str:
+     """What a card says, as plain text (2026-10-20): a recall card's answer;
+-    an action card's fields (To, Subject, Title, ...) one per line, then its
+-    body. Pure."""
++    an action card's fields (To, Subject, Title, ...) one per line, a
++    checklist's items one per line under theirs, then its body. Pure."""
+     get = (lambda k: card.get(k)) if isinstance(card, dict) else (lambda k: getattr(card, k, None))
+     text = get("text")
+     if isinstance(text, str) and text.strip():
+@@ -134,6 +134,11 @@
+     lines = []
+     for key, value in content.items():
+         if key == "body" or value in (None, "", [], {}):
++            continue
++        if isinstance(value, list) and value and all(isinstance(v, dict) for v in value):
++            # a checklist's items: one line each, ticked or not
++            lines.append(f"{key}:")
++            lines += [f"- [{'x' if v.get('done') else ' '}] {v.get('text', '')}" for v in value]
+             continue
+         shown = ", ".join(str(v) for v in value) if isinstance(value, list) else str(value)
+         lines.append(f"{key}: {shown}")
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/assistant/pipeline/wizard.html after_C1/services/assistant/assistant/pipeline/wizard.html
+--- orig/services/assistant/assistant/pipeline/wizard.html	2026-11-15 12:59:34
++++ after_C1/services/assistant/assistant/pipeline/wizard.html	2026-11-15 13:10:11
+@@ -155,7 +155,7 @@
+   if (!card) { el.className = 'live muted'; el.textContent = 'nothing'; return; }
+   el.className = 'live';
+   if (card.kind === 'recall_card') el.innerHTML = `<div class="muted">recall card · ${esc(card.form)}</div><div class="text">${esc(card.text)}</div>`;
+-  else el.innerHTML = `<div class="muted">${esc(card.component)}</div>` + Object.entries(card.content || {}).map(([k, v]) => `<div class="field"><b>${esc(k)}</b><span class="text">${esc(Array.isArray(v) ? v.join(', ') : v)}</span></div>`).join('');
++  else el.innerHTML = `<div class="muted">${esc(card.component)}</div>` + Object.entries(card.content || {}).map(([k, v]) => `<div class="field"><b>${esc(k)}</b><span class="text">${esc(Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' ? `${x.done ? '☑' : '☐'} ${x.text}` : x)).join(', ') : v)}</span></div>`).join('');
+ }
+ 
+ async function refresh() {
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store orig/services/assistant/tests/test_checklist.py after_C1/services/assistant/tests/test_checklist.py
+--- orig/services/assistant/tests/test_checklist.py	1970-01-01 01:00:00
++++ after_C1/services/assistant/tests/test_checklist.py	2026-11-15 13:10:36
+@@ -0,0 +1,218 @@
++"""The Checklist skill, end to end like the other four: a typed request
++becomes a checklist proposal through the ordinary press (the Request
++reader naming the skill, or the Skill router's verb when it names none),
++the items can be edited at the confirm gate, and execution gets what was
++approved.
++
++It is the first skill whose schema nests a model, so the places that walk
++a draft's fields as flat values are pinned here too (the off-topic check,
++the empty-items check, the study log's card text).
++"""
++
++from __future__ import annotations
++
++from datetime import datetime, timezone
++
++import pytest
++from conftest import FakeLLM, FakeMemory, make_claim
++from fastapi.testclient import TestClient
++from pydantic import ValidationError
++
++from assistant.action.action_query_builder import QueryDraft as ActionQueryDraft
++from assistant.action.blank_reminder_gate import UpliftVerdict
++from assistant.action.execution import DryRunExecutor
++from assistant.action.skill_router import SkillChoice, SkillRouter
++from assistant.action.skills import Checklist, ChecklistItem, ChecklistSkill
++from assistant.action.slot_filling import PLACEHOLDERS, complete, off_topic, problems
++from assistant.app import create_app, default_registry
++from assistant.models import Intent, Situation
++from assistant.pipeline.proactive_loop import ProactiveReading
++from assistant.pipeline.request_reader import READER_PROMPT, RequestReading
++from assistant.pipeline.study_log import card_text_of
++
++REQUEST = "make a checklist for the release: update the changelog, tag the build, notify the team"
++RELEASE = Checklist(title="Release", items=[ChecklistItem(text="Update the changelog"), ChecklistItem(text="Tag the build"),
++                                            ChecklistItem(text="Notify the team")])
++NOW = datetime(2026, 11, 15, 10, 0, tzinfo=timezone.utc)
++
++
++def build(answers=None):
++    """An app on the registry the daemon really uses, with a fake model
++    that can fill a checklist; `answers` scripts the rest."""
++    llm = FakeLLM({
++        ActionQueryDraft: ActionQueryDraft(query="the release steps"),
++        UpliftVerdict: UpliftVerdict(uplift=False, what=""),
++        Checklist: RELEASE,
++        **(answers or {}),
++    })
++
++    class NoLiveSituation:
++        def current(self):
++            return None
++
++    executor = DryRunExecutor()
++    client = TestClient(create_app(memory=FakeMemory([make_claim(text="the release is on the seventh")]), llm=llm,
++                                   live_source=NoLiveSituation(), registry=default_registry(), executor=executor,
++                                   similarity_floor=0.0))
++    return client, llm, executor
++
++
++def press(client, **extra):
++    return client.post("/press", json={"kind": "auto", **extra}).json()
++
++
++# --- the skill ------------------------------------------------------------------
++
++
++def test_the_daemon_registers_the_checklist_beside_the_other_four() -> None:
++    registry = default_registry()
++
++    assert registry.names() == ["calendar", "checklist", "email", "messaging", "notes"]
++    assert registry.get("checklist").component == "Checklist" and registry.get("checklist").schema is Checklist
++    assert "- checklist: " in registry.catalogue(), "the router's model is shown it"
++
++
++def test_an_item_is_a_text_and_a_done_flag_and_nothing_else() -> None:
++    made = Checklist.model_validate({"title": "Release", "items": [{"text": "Tag the build"}, {"text": "Ship", "done": True}]})
++
++    assert [(i.text, i.done) for i in made.items] == [("Tag the build", False), ("Ship", True)]
++    with pytest.raises(ValidationError):
++        Checklist.model_validate({"title": "Release", "items": [{"done": True}]})
++    with pytest.raises(NotImplementedError):
++        ChecklistSkill().execute(made)   # no backend wired: the app's host skill saves it
++
++
++# --- routing --------------------------------------------------------------------
++
++
++def test_the_routers_verb_names_the_checklist_without_a_model_call(situation) -> None:
++    llm = FakeLLM({SkillChoice: SkillChoice(skill="email")})
++    intent = Intent(kind="action", situation=situation, reason="test", user_initiated=True, payload={"request": REQUEST})
++
++    routed = SkillRouter(default_registry(), llm=llm)(intent)
++
++    assert routed is not None and routed.payload["skill"] == "checklist"
++    assert llm.calls == [], "the verb decided"
++
++
++def test_the_request_reader_may_name_the_checklist() -> None:
++    assert RequestReading(kind="do", skill="checklist", request=REQUEST).skill == "checklist"
++    assert '"checklist"' in READER_PROMPT and "a checklist" in READER_PROMPT
++    assert ProactiveReading(kind="offer_action", skill="checklist", request=REQUEST).skill == "checklist", "an unasked offer too"
++
++
++def test_a_typed_request_becomes_a_checklist_when_the_reader_names_the_skill() -> None:
++    client, llm, _ = build({RequestReading: RequestReading(kind="do", skill="checklist", request=REQUEST)})
++
++    body = press(client, request=REQUEST)
++
++    assert body["trace"]["routed_to"] == "action" and body["trace"]["skill"] == "checklist"
++    card = body["card"]
++    assert card["component"] == "Checklist" and card["skill"] == "checklist"
++    assert card["content"] == {"title": "Release", "items": [{"text": "Update the changelog", "done": False},
++                                                             {"text": "Tag the build", "done": False},
++                                                             {"text": "Notify the team", "done": False}]}
++    assert ("T1", "SkillChoice") not in llm.calls, "the reader named the skill: the router is not asked"
++    assert client.get("/queue").json()["action"]["live"]["id"] == card["id"]
++
++
++def test_when_the_reader_names_no_skill_the_routers_verb_makes_it_a_checklist() -> None:
++    client, llm, _ = build({RequestReading: RequestReading(kind="do", skill="", request=REQUEST)})
++
++    body = press(client, request=REQUEST)
++
++    assert body["trace"]["routed_to"] == "action" and body["trace"]["skill"] == ""
++    assert body["card"]["component"] == "Checklist"
++    assert ("T1", "SkillChoice") not in llm.calls, "the verb decided, no model call"
++
++
++def test_without_a_reading_the_cue_word_and_the_routers_verb_still_make_a_checklist() -> None:
++    client, llm, _ = build()   # no RequestReading scripted: the reader gives no verdict
++    said = "make a checklist for the release with update the changelog, tag the build and notify the team"
++
++    body = press(client, request=said)
++
++    assert body["trace"]["routed_to"] == "action" and "checklist" in body["trace"]["routed_by"]
++    assert body["card"]["component"] == "Checklist"
++    assert ("T1", "SkillChoice") not in llm.calls
++
++
++# --- slot filling ---------------------------------------------------------------
++
++
++def test_a_checklist_with_no_items_goes_back_to_the_model() -> None:
++    empty = Checklist(title="Release", items=[])
++    found = problems(empty, request=REQUEST, said="", evidence=REQUEST, now=NOW)
++    assert any(p.startswith("`items` is empty") for p in found), found
++    assert not any("items" in p for p in problems(RELEASE, request=REQUEST, said="", evidence=REQUEST, now=NOW))
++
++    client, llm, _ = build({RequestReading: RequestReading(kind="do", skill="checklist", request=REQUEST),
++                            Checklist: [empty, RELEASE]})
++    body = press(client, request=REQUEST)
++
++    assert len(body["card"]["content"]["items"]) == 3, "the second writing is the card"
++    assert llm.calls.count(("T2", "Checklist")) == 2
++
++
++def test_what_a_checklist_is_about_is_read_from_its_items() -> None:
++    about_the_items = Checklist(title="Before Friday", items=[ChecklistItem(text="Update the changelog for the release")])
++    elsewhere = Checklist(title="Groceries", items=[ChecklistItem(text="Buy milk")])
++
++    assert off_topic(about_the_items, REQUEST) is None
++    assert off_topic(elsewhere, REQUEST) is not None
++
++
++def test_an_untitled_checklist_gets_a_marked_blank() -> None:
++    filled, placeholders = complete(Checklist(title="", items=[ChecklistItem(text="Tag the build")]), timezone.utc)
++
++    assert filled.title == PLACEHOLDERS["Checklist"]["title"] == "(untitled checklist)" and placeholders == ["title"]
++    assert filled.items == [ChecklistItem(text="Tag the build")], "the items are left as they are"
++
++
++# --- confirm and execution ------------------------------------------------------
++
++
++def test_the_items_can_be_edited_before_approval_and_execution_gets_the_edit() -> None:
++    client, _, executor = build({RequestReading: RequestReading(kind="do", skill="checklist", request=REQUEST)})
++    card = press(client, request=REQUEST)["card"]
++    edited = {"title": "Release 2.1", "items": [{"text": "Update the changelog", "done": True},
++                                                {"text": "Tag the build as v2.1", "done": False},
++                                                {"text": "Notify the team", "done": False}]}
++
++    out = client.post("/confirm", json={"proposal_id": card["id"], "approved": True, "edited_content": edited}).json()
++
++    assert out["outcome"]["outcome"] == "edited" and out["outcome"]["edited_content"] == edited
++    assert out["execution"]["skill"] == "checklist" and out["execution"]["content"] == edited
++    assert executor.records[-1].content["items"][0] == {"text": "Update the changelog", "done": True}
++    assert client.get("/queue").json()["action"]["live"] is None, "decided is decided"
++
++
++def test_an_edit_that_breaks_an_item_is_not_an_approval() -> None:
++    client, _, executor = build({RequestReading: RequestReading(kind="do", skill="checklist", request=REQUEST)})
++    card = press(client, request=REQUEST)["card"]
++
++    out = client.post("/confirm", json={"proposal_id": card["id"], "approved": True,
++                                        "edited_content": {"title": "Release", "items": ["tag the build"]}}).json()
++
++    assert out["outcome"]["outcome"] == "rejected" and "did not validate" in out["outcome"]["detail"]
++    assert out["execution"] is None and executor.records == []
++
++
++def test_an_untouched_checklist_is_approved_as_it_stands() -> None:
++    client, _, executor = build({RequestReading: RequestReading(kind="do", skill="checklist", request=REQUEST)})
++    card = press(client, request=REQUEST)["card"]
++
++    out = client.post("/confirm", json={"proposal_id": card["id"], "approved": True}).json()
++
++    assert out["outcome"]["outcome"] == "approved"
++    assert [i["text"] for i in executor.records[-1].content["items"]] == ["Update the changelog", "Tag the build", "Notify the team"]
++
++
++# --- the study log --------------------------------------------------------------
++
++
++def test_the_logged_card_text_lists_the_items_one_per_line() -> None:
++    card = {"kind": "action_proposal", "component": "Checklist",
++            "content": {"title": "Release", "items": [{"text": "Update the changelog", "done": True}, {"text": "Tag the build", "done": False}]}}
++
++    assert card_text_of(card) == "title: Release\nitems:\n- [x] Update the changelog\n- [ ] Tag the build"

@@ -1,0 +1,27 @@
+[project]
+name = "window-buffer"
+version = "0.1.0"
+description = "Bounded recent-turns window over turn_assembler's output; emits Ingest/Situation-update events (architecture.md section 7)."
+requires-python = ">=3.11"
+dependencies = [
+    "turn-assembler",
+    "text-similarity",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "respx>=0.21",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["window_buffer*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

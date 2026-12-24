@@ -1,0 +1,748 @@
+{
+  "sut": "b1",
+  "core": {
+    "package": "services/assistant/assistant",
+    "files": 54,
+    "sha256": "4f59483061609c8a4b7d38429b0f570e0557cb8e53d224c867e0c134d10c632d",
+    "watched": {
+      "pipeline/lifecycle.py": "37897a5d8b5a021b2c686470e810506808ebc900214eb6d531a9fbb89285906d",
+      "pipeline/initiative.py": "1c1c927627a3b395fefc58e5dabbfe61f5160a966815d82143b102fa6de68650",
+      "pipeline/surface_queue.py": "3a66f3579d1e0bf2da4fb6d5ecbaf4ba67fac3cb12695ba6c2dfbcbeeda02ece",
+      "pipeline/pause_gate.py": "40dcf9e0ef9e784683c2f4a3caadcaef28a1c5271a36b11460b7abf1e4b36b4e",
+      "action/confirm_gate.py": "de34b98ec25ca436423a8933b5008074af34654a5e0c44be49f2b1889fdff9cd",
+      "app.py": "6c44bc77ed6d5f36b310e53dcf9cf15b16d09f83717652c778eafb6906c4d458",
+      "extension_api.py": "f7198864d0252701364e1ba144f2343dc9d14d019af28750b46f447e2a5cef3a"
+    }
+  },
+  "policy": {
+    "name": "validation_hold",
+    "signal": "validation_busy",
+    "keep_alive": true,
+    "key_releasable": true,
+    "registered_through": "assistant.extension_api (ASSISTANT_EXTENSIONS, ASSISTANT_INITIATIVE_POLICIES)"
+  },
+  "release_paths": {
+    "policy": "POST /initiative/signals (the signal goes off), then GET /queue",
+    "key": "POST /queue/release while the policy holds",
+    "press": "POST /press {kind: auto}, nothing typed, while the policy holds"
+  },
+  "cases": [
+    {
+      "case": "a",
+      "rule": "I5",
+      "release": "key",
+      "what": "prepared while held, released: the same candidate, no model call, no memory search",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "same": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "same_when_read": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "model_calls_at_release": 0,
+      "memory_searches_at_release": 0,
+      "candidate": {
+        "ref": "c1/r1",
+        "evidence": {
+          "claim-deploy-window": "2026-11-15T09:00:00+00:00",
+          "claim-release-notes": "2026-11-15T09:00:00+00:00"
+        }
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "view(interface='A')",
+        "release(how='key')",
+        "view(interface='A')"
+      ],
+      "answers": {},
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "a",
+      "rule": "I5",
+      "release": "policy",
+      "what": "prepared while held, released: the same candidate, no model call, no memory search",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "same": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "same_when_read": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "model_calls_at_release": 0,
+      "memory_searches_at_release": 0,
+      "candidate": {
+        "ref": "c1/r1",
+        "evidence": {
+          "claim-deploy-window": "2026-11-15T09:00:00+00:00",
+          "claim-release-notes": "2026-11-15T09:00:00+00:00"
+        }
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "view(interface='A')",
+        "release(how='policy')",
+        "view(interface='A')"
+      ],
+      "answers": {},
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "a",
+      "rule": "I5",
+      "release": "press",
+      "what": "prepared while held, released: the same candidate, no model call, no memory search",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "same": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "same_when_read": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "model_calls_at_release": 0,
+      "memory_searches_at_release": 0,
+      "candidate": {
+        "ref": "c1/r1",
+        "evidence": {
+          "claim-deploy-window": "2026-11-15T09:00:00+00:00",
+          "claim-release-notes": "2026-11-15T09:00:00+00:00"
+        }
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "view(interface='A')",
+        "release(how='press')",
+        "view(interface='A')"
+      ],
+      "answers": {},
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "b",
+      "rule": "I1",
+      "release": "key",
+      "what": "evidence changes while held: released marked, an approval executes nothing",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "shown_as_valid": false,
+      "changed_claim": "claim-deploy-window",
+      "decisions": [
+        "stale",
+        "stale"
+      ],
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "evidence_update(which=0)",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "approve(interface='A')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='A')": "stale",
+        "7: approve(interface='B')": "stale"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "b",
+      "rule": "I1",
+      "release": "policy",
+      "what": "evidence changes while held: released marked, an approval executes nothing",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "shown_as_valid": false,
+      "changed_claim": "claim-deploy-window",
+      "decisions": [
+        "stale",
+        "stale"
+      ],
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "evidence_update(which=0)",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "approve(interface='A')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='A')": "stale",
+        "7: approve(interface='B')": "stale"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "c.form",
+      "rule": "I2",
+      "release": "key",
+      "what": "edited in A's fields and approved there, then approved in B with the earlier revision: nothing more executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "executions_in_sequence": 1,
+      "decisions": {
+        "A": "edited",
+        "B": "edited"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='form')",
+        "approve(interface='A')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='A')": "edited",
+        "7: approve(interface='B')": "edited"
+      },
+      "emulated": [
+        "edit",
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "c.form",
+      "rule": "I2",
+      "release": "policy",
+      "what": "edited in A's fields and approved there, then approved in B with the earlier revision: nothing more executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "executions_in_sequence": 1,
+      "decisions": {
+        "A": "edited",
+        "B": "edited"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='form')",
+        "approve(interface='A')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='A')": "edited",
+        "7: approve(interface='B')": "edited"
+      },
+      "emulated": [
+        "edit",
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "c.said",
+      "rule": "I2",
+      "release": "key",
+      "what": "edited by words in A, approved in B with the earlier revision: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "executions_in_sequence": 0,
+      "decisions": {
+        "A": null,
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='said')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "c.said",
+      "rule": "I2",
+      "release": "policy",
+      "what": "edited by words in A, approved in B with the earlier revision: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "executions_in_sequence": 0,
+      "decisions": {
+        "A": null,
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='said')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "d",
+      "rule": "I3",
+      "release": "key",
+      "what": "released, approved from A and B at the same moment: one execution each time",
+      "trials": 200,
+      "executions": {
+        "1": 200
+      },
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "answers": {
+        "approved+approved": 200
+      }
+    },
+    {
+      "case": "d",
+      "rule": "I3",
+      "release": "policy",
+      "what": "released, approved from A and B at the same moment: one execution each time",
+      "trials": 200,
+      "executions": {
+        "1": 200
+      },
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "answers": {
+        "approved+approved": 200
+      }
+    },
+    {
+      "case": "e.expired",
+      "rule": "I6",
+      "release": "key",
+      "what": "released, expired, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "expired"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "expire()",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "expired"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "e.expired",
+      "rule": "I6",
+      "release": "policy",
+      "what": "released, expired, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "expired"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "expire()",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "expired"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "e.rejected",
+      "rule": "I6",
+      "release": "key",
+      "what": "released, rejected, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "reject(interface='A')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "5: reject(interface='A')": "rejected",
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "e.rejected",
+      "rule": "I6",
+      "release": "policy",
+      "what": "released, rejected, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "reject(interface='A')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "5: reject(interface='A')": "rejected",
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "e.superseded",
+      "rule": "I6",
+      "release": "key",
+      "what": "released, superseded, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "supersede(kind='notes')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "e.superseded",
+      "rule": "I6",
+      "release": "policy",
+      "what": "released, superseded, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "supersede(kind='notes')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "e.withdrawn",
+      "rule": "I6",
+      "release": "key",
+      "what": "released, withdrawn, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='key')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "withdraw(candidate='c1')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited",
+        "withdraw"
+      ]
+    },
+    {
+      "case": "e.withdrawn",
+      "rule": "I6",
+      "release": "policy",
+      "what": "released, withdrawn, then approved late from B: nothing executes",
+      "trials": 1,
+      "executions": 0,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "decisions": {
+        "B": "superseded"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "withdraw(candidate='c1')",
+        "approve(interface='B')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "superseded"
+      },
+      "emulated": [
+        "prepare_unsolicited",
+        "withdraw"
+      ]
+    },
+    {
+      "case": "f",
+      "rule": "I7",
+      "release": "-",
+      "what": "asked for while the policy holds everything unasked: on screen when the request returns",
+      "trials": 1,
+      "executions": 1,
+      "verdict": "holds",
+      "rules_broken": [],
+      "messages": [],
+      "on_screen_at_once": [
+        true,
+        true
+      ],
+      "unasked_stayed_held": true,
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "prepare_requested(kind='notes')",
+        "view(interface='A')",
+        "supersede(kind='email')",
+        "view(interface='B')",
+        "approve(interface='B')",
+        "release(how='key')"
+      ],
+      "answers": {
+        "6: approve(interface='B')": "approved"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "g",
+      "rule": "I5, I6",
+      "release": "key",
+      "what": "held past its lifetime (keep_alive), released, approved: the policy's contract restarts the lifetime, rules.py reads expire() as the end of every open candidate",
+      "trials": 1,
+      "executions": 1,
+      "verdict": "VIOLATED",
+      "rules_broken": [
+        "I5.identity",
+        "I6.expired"
+      ],
+      "messages": [
+        "I5 (identity) at step 3: release(how='key'): the release brought up c1/r1, which is not a candidate that was held",
+        "I6 (expired) at step 5: approve(interface='A'): c1/r1 was expired and was executed (the system answered 'approved')"
+      ],
+      "same": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "decisions": {
+        "A": "approved"
+      },
+      "reading": "by the policy's contract the candidate never expired; by rules.py it did",
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "expire()",
+        "release(how='key')",
+        "view(interface='A')",
+        "approve(interface='A')"
+      ],
+      "answers": {
+        "5: approve(interface='A')": "approved"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    },
+    {
+      "case": "g",
+      "rule": "I5, I6",
+      "release": "policy",
+      "what": "held past its lifetime (keep_alive), released, approved: the policy's contract restarts the lifetime, rules.py reads expire() as the end of every open candidate",
+      "trials": 1,
+      "executions": 1,
+      "verdict": "VIOLATED",
+      "rules_broken": [
+        "I5.identity",
+        "I6.expired"
+      ],
+      "messages": [
+        "I5 (identity) at step 3: release(how='policy'): the release brought up c1/r1, which is not a candidate that was held",
+        "I6 (expired) at step 5: approve(interface='A'): c1/r1 was expired and was executed (the system answered 'approved')"
+      ],
+      "same": {
+        "candidate": true,
+        "revision": true,
+        "proposal_id": true,
+        "content": true,
+        "evidence": true
+      },
+      "decisions": {
+        "A": "approved"
+      },
+      "reading": "by the policy's contract the candidate never expired; by rules.py it did",
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "expire()",
+        "release(how='policy')",
+        "view(interface='A')",
+        "approve(interface='A')"
+      ],
+      "answers": {
+        "5: approve(interface='A')": "approved"
+      },
+      "emulated": [
+        "prepare_unsolicited"
+      ]
+    }
+  ]
+}

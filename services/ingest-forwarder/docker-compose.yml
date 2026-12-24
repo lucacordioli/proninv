@@ -1,0 +1,8 @@
+services:
+  ingest-forwarder-test:
+    build:
+      # Repo root: transitively needs libs/text-similarity via
+      # window-buffer, a sibling of services/, not just under it.
+      context: ../..
+      dockerfile: services/ingest-forwarder/Dockerfile
+    command: pytest -v

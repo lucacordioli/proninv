@@ -1,0 +1,12 @@
+id,set,kind,scenario,files added,production lines,registration lines,test lines,core files changed,core lines +,core lines -,contract suite,acceptance met,outcome
+C1,design,capability,Checklist,2,140,4,406,0,0,0,passed,3/3,no core change
+P1,design,initiative policy,Time window,1,69,2,344,0,0,0,passed,3/3,no core change
+A1,design,view,Table view,1,128,1,188,0,0,0,passed,3/3,no core change
+C2,after first freeze,capability,Source-linked answer,2,118,3,317,2,38,0,not applicable,2/2,escape
+P2,after first freeze,initiative policy,After the meeting,2,73,2,108,0,0,0,passed,2/2,no core change
+P3,after first freeze,initiative policy,When addressed,1,48,2,96,2,18,14,passed,4/4,escape
+P4,after first freeze,initiative policy,Do not disturb,2,84,2,91,0,0,0,passed,2/2,no core change
+P5,after first freeze,initiative policy,Defer with a maximum wait,1,68,2,116,0,0,0,passed,2/2,no core change
+A2,after first freeze,view,Spoken answers,1,50,1,190,1,2,0,passed,3/3,escape
+X1,composition,composition,Checklist x Time window x Table view (C1 x P1 x A1),0,0,0,1060,0,0,0,not applicable,4/4,no core change
+X2,composition,composition,Source-linked answer x After meeting x Spoken answers (C2 x P2 x A2),0,0,0,184,0,0,0,not applicable,3/3,no core change

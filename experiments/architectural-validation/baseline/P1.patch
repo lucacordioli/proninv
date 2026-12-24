@@ -1,0 +1,530 @@
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_C1/ENV_EXAMPLE_ADDITIONS.txt after_P1/ENV_EXAMPLE_ADDITIONS.txt
+--- after_C1/ENV_EXAMPLE_ADDITIONS.txt	1970-01-01 01:00:00
++++ after_P1/ENV_EXAMPLE_ADDITIONS.txt	2026-11-15 13:16:07
+@@ -0,0 +1,12 @@
++# Lines to add to the repository's .env.example (it is outside this copy), in the
++# assistant's block, after ASSISTANT_PAUSE_QUIET_SECONDS.
++
++# The hours of the day in which the assistant may show a card nobody asked for
++# (assistant/pipeline/pause_gate.py), as from-until in local time: 09:00-18:00, or
++# 22:00-06:00 for a window that crosses midnight. Outside them an unasked card is
++# still made, kept in the queue and shown when the hours open, with no second model
++# call or memory search; pressing the key meanwhile brings the kept card up. What the
++# person asks for is answered at any hour. Local time is ASSISTANT_TIMEZONE's.
++# Empty = no hours, unasked cards at any time (as before). A value that is not two
++# times stops the assistant at start, so a typo cannot read as "always".
++ASSISTANT_UNASKED_HOURS=
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_C1/services/assistant/assistant/app.py after_P1/services/assistant/assistant/app.py
+--- after_C1/services/assistant/assistant/app.py	2026-11-15 13:08:59
++++ after_P1/services/assistant/assistant/app.py	2026-11-15 13:16:07
+@@ -40,7 +40,7 @@
+ from concurrent.futures import ThreadPoolExecutor
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+-from typing import Any, Literal, Optional
++from typing import Any, Callable, Literal, Optional
+ 
+ from fastapi import FastAPI, HTTPException, Request
+ from fastapi.middleware.cors import CORSMiddleware
+@@ -65,6 +65,7 @@
+ from .action.skills import CalendarSkill, ChecklistSkill, EmailSkill, MessagingSkill, NotesSkill, SkillRegistry
+ from .models import MemoryQuery, Situation, Surfaceable
+ from .pipeline import CandidateRanking, HybridMemory, LLMTiers, MemoryClient, PauseGate, RawMemoryClient, SurfaceQueue, run
++from .pipeline.pause_gate import daily_hours
+ from .pipeline.surface_queue import share_slot
+ from .pipeline.llm_tiers import press_rules
+ from .pipeline.card_layout import LayoutComposer, Render
+@@ -344,6 +345,8 @@
+     proactive: Optional[bool] = None,
+     wizard: Optional[Wizard] = None,
+     press_prepares: Optional[bool] = None,
++    unasked_hours: Optional[str] = None,
++    local_now: Optional[Callable[[], datetime]] = None,
+ ) -> FastAPI:
+     """Every collaborator is injectable, so tests never need a real
+     network or a real model -- the repo rule, same as everywhere else.
+@@ -435,7 +438,16 @@
+     # One pause gate for one conversation, shared by both queues. Open by
+     # default for anything the user asked for -- which in v1 is
+     # everything, since both triggers are explicit.
+-    pause_gate = PauseGate(quiet_seconds=_env_float("ASSISTANT_PAUSE_QUIET_SECONDS", 4.0))
++    # Unasked cards only inside the daily hours (ASSISTANT_UNASKED_HOURS, say
++    # "09:00-18:00"; empty: at any time), read on the user's clock
++    # (ASSISTANT_TIMEZONE). Outside them a card is made, kept and shown when
++    # the hours open; a press is answered at any hour (pipeline/pause_gate.py).
++    user_zone = user_timezone()
++    pause_gate = PauseGate(
++        quiet_seconds=_env_float("ASSISTANT_PAUSE_QUIET_SECONDS", 4.0),
++        hours=daily_hours(unasked_hours if unasked_hours is not None else os.environ.get("ASSISTANT_UNASKED_HOURS", "")),
++        now=local_now or (lambda: datetime.now(user_zone)),
++    )
+     # advance_on_dismiss differs on purpose: a recall card shows one
+     # claim, so "next" is a real answer; an action proposal is composed
+     # from several at once, so dismissing it is rejection, which the
+@@ -948,6 +960,11 @@
+             if (action_queue if kind == "action" else recall_queue).current() is not None:
+                 return _next_press(kind, request)
+ 
++        if not (request.request or "").strip() and request.transcript is None:
++            held = _press_held(request)
++            if held is not None:
++                return held
++
+         if app.state.press_prepares and not (request.request or "").strip():
+             return _press_prepared(request)
+ 
+@@ -988,6 +1005,30 @@
+             fetched = None
+         spine = _recall_spine(situation, fetched) if fetched is not None else None
+         return _press_recall(situation, request.render, {**moment, **routed, "searched_ahead": fetched is not None}, spine=spine)
++
++    def _press_held(request: PressRequest) -> Optional[PressResponse]:
++        """The key while the daily hours keep a card back (2026-11-15): the
++        oldest such card, of either path, comes up as it was made -- nothing
++        is listened for, and no model or memory is asked. None when the hours
++        are open or nothing is kept back, and the press goes on as usual."""
++        if not pause_gate.outside_hours():
++            return None
++        held = [(found, queue) for queue in (recall_queue, action_queue) if (found := queue.held_for_hours()) is not None]
++        if not held:
++            return None
++        (_, card_id), queue = min(held, key=lambda h: h[0][0])
++        card = queue.release(lambda c: str(c.id) == card_id)
++        if card is None:
++            return None
++        _mark_surfaced(card)
++        logger.info("press: brought up the card kept back outside the daily hours (%s)", card_id[:8])
++        return PressResponse(
++            card=card.model_dump(mode="json"),
++            trace={"read": "held", "routed_to": "recall" if queue is recall_queue else "action",
++                   "reason": "made earlier and kept back outside the daily hours"},
++            answer=queue.live_rank(), max_answers=max_answers, waiting=queue.waiting_count(), queried=False,
++            layout=_shown_layout(card) if (request.render or default_render) == "json" else None,
++        )
+ 
+     def _press_prepared(request: PressRequest) -> PressResponse:
+         """The press condition's key (2026-10-19): bring up the card made
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_C1/services/assistant/assistant/pipeline/pause_gate.py after_P1/services/assistant/assistant/pipeline/pause_gate.py
+--- after_C1/services/assistant/assistant/pipeline/pause_gate.py	2026-11-15 13:05:11
++++ after_P1/services/assistant/assistant/pipeline/pause_gate.py	2026-11-15 13:15:45
+@@ -28,26 +28,56 @@
+ silence and interrupt mid-sentence -- exactly what it exists to prevent.
+ Closing that gap needs a real last-speech-turn timestamp from the capture
+ side, which the Situation does not currently carry.
++
++**The daily hours (2026-11-15).** A second reason to wait, on the same
++switch: outside the configured hours of the day (`hours`, say 09:00 to
++18:00, or 22:00 to 06:00 across midnight) nothing unasked is shown. The
++card is still made when its moment comes; the queue keeps it, and shows it
++when the hours open without asking the model or memory again
++(`surface_queue.py`). What the user asked for passes at any hour.
+ """
+ 
+ from __future__ import annotations
+ 
++import re
+ import time
++from datetime import datetime, time as time_of_day
+ from typing import Callable, Optional
+ 
+ from ..models import Intent, Situation
+ 
+ DEFAULT_QUIET_SECONDS = 4.0
+ 
++_HOURS = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*$")
+ 
++
++def daily_hours(text: str) -> Optional[tuple[time_of_day, time_of_day]]:
++    """"09:00-18:00" as (from, until), local time; None for an empty value
++    (no hours: unasked cards at any time). A window may cross midnight
++    ("22:00-06:00"). A value that is not two times raises: a typo here must
++    not read as "always"."""
++    if not (text or "").strip():
++        return None
++    m = _HOURS.match(text)
++    if m is None or int(m.group(1)) > 23 or int(m.group(3)) > 23 or int(m.group(2)) > 59 or int(m.group(4)) > 59:
++        raise ValueError(f"daily hours must look like 09:00-18:00, not {text!r}")
++    return time_of_day(int(m.group(1)), int(m.group(2))), time_of_day(int(m.group(3)), int(m.group(4)))
++
++
+ class PauseGate:
+     def __init__(
+         self,
+         quiet_seconds: float = DEFAULT_QUIET_SECONDS,
+         clock: Callable[[], float] = time.monotonic,
++        hours: Optional[tuple[time_of_day, time_of_day]] = None,
++        now: Callable[[], datetime] = datetime.now,
+     ) -> None:
+         self.quiet_seconds = quiet_seconds
+         self._clock = clock
++        # The hours of the day unasked cards may be shown in, and the local
++        # wall clock they are read on (injectable: a test sets the hour).
++        self.hours = hours
++        self._now = now
+         self._last_change_at: Optional[float] = None
+         self._last_transcript: Optional[str] = None
+         # The study's call is playing (2026-10-14): unasked cards are made and
+@@ -71,10 +101,20 @@
+             self._last_change_at = None
+         self.held = on
+ 
++    def outside_hours(self) -> bool:
++        """Whether the local time is outside the daily hours (never, with
++        none set). From and until alike mean the whole day."""
++        if self.hours is None:
++            return False
++        start, until = self.hours
++        at = self._now().time()
++        inside = (start <= at < until) if start < until else (at >= start or at < until)
++        return not inside
++
+     def is_open(self, intent: Optional[Intent] = None) -> bool:
+         if intent is not None and intent.user_initiated:
+             return True
+-        if self.held:
++        if self.held or self.outside_hours():
+             return False
+         if self._last_change_at is None:
+             # Nothing observed yet: no reason to hold anything back.
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_C1/services/assistant/assistant/pipeline/surface_queue.py after_P1/services/assistant/assistant/pipeline/surface_queue.py
+--- after_C1/services/assistant/assistant/pipeline/surface_queue.py	2026-11-15 13:05:11
++++ after_P1/services/assistant/assistant/pipeline/surface_queue.py	2026-11-15 13:16:07
+@@ -48,6 +48,12 @@
+ them: a queue promotes only while its peer has nothing live, and when the
+ screen frees, the card offered first, of either path, goes next. A press
+ (user-initiated) still takes the floor, from the other path's card too.
++
++**The daily hours (2026-11-15).** Outside the hours the pause gate is set
++(`pause_gate.py`), an unasked card waits here instead of expiring: it was
++made for its moment, and is shown as it was made when the hours open, or
++when a press asks for it (`held_for_hours`, `release`) -- no model call and
++no memory search either way. Its lifetime starts again when it is shown.
+ """
+ 
+ from __future__ import annotations
+@@ -117,6 +123,9 @@
+         # between then and the press (2026-09-23), so it is the start of
+         # the correction window, not bookkeeping.
+         self.live_since: Optional[datetime] = None
++        # The daily hours keep this card back (pause_gate.py `hours`): it does
++        # not expire while it waits, and gets its lifetime again when shown.
++        self.held_for_hours = False
+ 
+ 
+ class SurfaceQueue:
+@@ -195,7 +204,7 @@
+             self._record(dropped, "expired", "evicted -- queue full")
+ 
+         self._waiting.append(entry)
+-        self._record(entry, "queued")
++        self._record(entry, "queued", "outside the daily hours" if not intent.user_initiated and self.pause_gate.outside_hours() else "")
+         return self.current()
+ 
+     # -- reading ----------------------------------------------------
+@@ -290,6 +299,13 @@
+                 return True
+         return False
+ 
++    def held_for_hours(self) -> Optional[tuple[int, str]]:
++        """The oldest waiting card the daily hours keep back, as (the order
++        it was offered in, its id); None when there is none. A press brings
++        it up with `release` (app.py `_press_held`)."""
++        self._expire_waiting()
++        return next(((e.offered, str(e.surfaceable.id)) for e in self._waiting if e.held_for_hours), None)
++
+     def release(self, wanted: Callable[[Surfaceable], bool]) -> Optional[Surfaceable]:
+         """A press brings up a card made earlier and kept back (the press
+         condition, 2026-10-19): the oldest waiting card `wanted` accepts,
+@@ -386,6 +402,14 @@
+     # -- internals --------------------------------------------------
+ 
+     def _promote(self, entry: _Entry) -> Surfaceable:
++        if entry.held_for_hours:
++            # Kept back by the daily hours, perhaps overnight: its moment is
++            # now, so it lives as long as it would have when it was made. The
++            # same object the confirm gate holds, so a held draft can still be
++            # approved.
++            card = entry.surfaceable
++            card.expires_at = _now() + (card.expires_at - card.created_at)
++            entry.held_for_hours = False
+         self._live = entry
+         self._record(entry, "live")
+         return entry.surfaceable
+@@ -424,8 +448,13 @@
+ 
+     def _expire_waiting(self) -> None:
+         kept: list[_Entry] = []
++        outside_hours = self.pause_gate.outside_hours()
+         for entry in self._waiting:
+-            if entry.surfaceable.expires_at <= _now():
++            if outside_hours and not entry.intent.user_initiated:
++                entry.held_for_hours = True
++            if entry.held_for_hours:
++                kept.append(entry)   # waits for the hours, however long
++            elif entry.surfaceable.expires_at <= _now():
+                 self._record(entry, "expired", "the moment passed while it waited")
+             else:
+                 kept.append(entry)
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_C1/services/assistant/tests/test_unasked_hours.py after_P1/services/assistant/tests/test_unasked_hours.py
+--- after_C1/services/assistant/tests/test_unasked_hours.py	1970-01-01 01:00:00
++++ after_P1/services/assistant/tests/test_unasked_hours.py	2026-11-15 13:17:04
+@@ -0,0 +1,259 @@
++"""The daily hours for unasked cards (2026-11-15): outside them a card
++nobody asked for is made, kept back and shown when the hours open -- or
++when the key is pressed -- as it was made, with no second model call and
++no memory search. What the person asks for is never kept back.
++
++The hour is a clock handed in (`PauseGate(now=...)`, `create_app(local_now=...)`):
++no test waits for the evening.
++"""
++
++from __future__ import annotations
++
++import time
++from datetime import datetime, time as time_of_day, timedelta, timezone
++
++import pytest
++from conftest import FakeLLM, FakeMemory, make_claim, registry
++from fastapi.testclient import TestClient
++from test_study_mode import EMAIL, LECTURE, OFFER, SAID
++from test_surface_queue import a_card, an_intent, ranked
++
++from assistant.action.action_query_builder import QueryDraft as ActionQueryDraft
++from assistant.action.blank_reminder_gate import UpliftVerdict
++from assistant.action.execution import DryRunExecutor
++from assistant.action.skills import EmailDraft
++from assistant.app import create_app
++from assistant.pipeline import PauseGate, SurfaceQueue
++from assistant.pipeline.pause_gate import daily_hours
++from assistant.pipeline.proactive_loop import ProactiveReading
++from assistant.pipeline.surface_queue import share_slot
++
++NINE_TO_SIX = (time_of_day(9, 0), time_of_day(18, 0))
++
++
++class Wall:
++    """A wall clock a test sets."""
++
++    def __init__(self, hour: int, minute: int = 0) -> None:
++        self.at = datetime(2026, 11, 16, hour, minute)
++
++    def set(self, hour: int, minute: int = 0, day: int = 16) -> None:
++        self.at = datetime(2026, 11, day, hour, minute)
++
++    def __call__(self) -> datetime:
++        return self.at
++
++
++def never_composes(_intent, _candidates):
++    raise AssertionError("a kept card is shown as made: nothing is composed again")
++
++
++# --- the setting ----------------------------------------------------------------
++
++
++def test_the_hours_are_read_as_from_until_and_empty_means_none() -> None:
++    assert daily_hours("09:00-18:00") == NINE_TO_SIX
++    assert daily_hours(" 22:30 - 6:00 ") == (time_of_day(22, 30), time_of_day(6, 0))
++    assert daily_hours("") is None and daily_hours("   ") is None
++
++
++@pytest.mark.parametrize("typo", ["9-18", "09:00", "09:00-25:00", "09:60-18:00", "nine to six"])
++def test_a_value_that_is_not_two_times_is_refused_not_read_as_always(typo) -> None:
++    with pytest.raises(ValueError):
++        daily_hours(typo)
++
++
++# --- the gate -------------------------------------------------------------------
++
++
++def test_outside_the_hours_the_gate_is_closed_for_unasked_and_open_for_asked() -> None:
++    wall = Wall(20)
++    gate = PauseGate(hours=NINE_TO_SIX, now=wall)
++
++    assert gate.outside_hours() is True
++    assert gate.is_open(an_intent(user_initiated=False)) is False
++    assert gate.is_open(an_intent(user_initiated=True)) is True, "what the person asked for is never kept back"
++
++    for hour, minute, outside in [(8, 59, True), (9, 0, False), (13, 0, False), (17, 59, False), (18, 0, True), (0, 0, True)]:
++        wall.set(hour, minute)
++        assert gate.outside_hours() is outside, f"{hour:02d}:{minute:02d}"
++    wall.set(13)
++    assert gate.is_open(an_intent(user_initiated=False)) is True
++
++
++def test_a_window_may_cross_midnight() -> None:
++    wall = Wall(23)
++    gate = PauseGate(hours=daily_hours("22:00-06:00"), now=wall)
++
++    for hour, outside in [(23, False), (0, False), (5, False), (6, True), (12, True), (21, True), (22, False)]:
++        wall.set(hour)
++        assert gate.outside_hours() is outside, hour
++
++
++def test_with_no_hours_set_nothing_changes() -> None:
++    gate = PauseGate(now=Wall(3))
++
++    assert gate.outside_hours() is False and gate.is_open(an_intent(user_initiated=False)) is True
++
++
++# --- the queue ------------------------------------------------------------------
++
++
++def test_an_unasked_card_waits_for_the_hours_without_expiring_and_is_shown_as_made() -> None:
++    wall = Wall(20)
++    queue = SurfaceQueue(pause_gate=PauseGate(quiet_seconds=0.0, hours=NINE_TO_SIX, now=wall))
++    card = a_card("the deploy moved to friday", ttl=0.05)
++
++    assert queue.offer(an_intent(user_initiated=False), card, ranked("a"), never_composes) is None
++    assert queue.records[-1].disposition == "queued" and queue.records[-1].reason == "outside the daily hours"
++    time.sleep(0.08)   # its lifetime passes, as a night would
++    assert queue.current() is None and queue.waiting_count() == 1, "kept, not expired"
++    assert queue.held_for_hours() is not None
++
++    wall.set(9, 0, day=17)
++    shown = queue.current()
++
++    assert shown is card, "the same card, not a new one"
++    assert shown.expires_at > datetime.now(timezone.utc), "its lifetime starts when it is shown"
++    assert queue.held_for_hours() is None and queue.waiting_count() == 0
++    assert [r.disposition for r in queue.records] == ["queued", "live"]
++
++
++def test_a_card_the_person_asked_for_is_shown_at_any_hour() -> None:
++    queue = SurfaceQueue(pause_gate=PauseGate(hours=NINE_TO_SIX, now=Wall(2)))
++    card = a_card()
++
++    assert queue.offer(an_intent(user_initiated=True), card, ranked("a"), never_composes) is card
++
++
++def test_a_card_already_waiting_when_the_hours_close_is_kept_too() -> None:
++    wall = Wall(17, 59)
++    queue = SurfaceQueue(pause_gate=PauseGate(quiet_seconds=0.0, hours=NINE_TO_SIX, now=wall))
++    first, second = a_card("first"), a_card("second", ttl=0.05)
++    queue.offer(an_intent(user_initiated=False), first, ranked("a"), never_composes)
++    queue.offer(an_intent(user_initiated=False), second, ranked("b"), never_composes)   # waits behind the first
++    assert queue.current() is first
++
++    wall.set(18, 0)
++    assert queue.waiting_count() == 1
++    time.sleep(0.08)
++    queue.dismiss(str(first.id), reason="skip")
++
++    assert queue.current() is None and queue.waiting_count() == 1, "kept back by the hours, and not expired"
++    wall.set(9, 0, day=17)
++    assert queue.current() is second
++
++
++def test_inside_the_hours_a_waiting_card_still_expires_as_before() -> None:
++    queue = SurfaceQueue(pause_gate=PauseGate(quiet_seconds=0.0, hours=NINE_TO_SIX, now=Wall(11)))
++    first, second = a_card("first"), a_card("second", ttl=0.05)
++    queue.offer(an_intent(user_initiated=False), first, ranked("a"), never_composes)
++    queue.offer(an_intent(user_initiated=False), second, ranked("b"), never_composes)
++    time.sleep(0.08)
++
++    assert queue.waiting_count() == 0 and queue.records[-1].disposition == "expired"
++
++
++def test_release_brings_a_kept_card_up_past_the_hours() -> None:
++    wall = Wall(20)
++    gate = PauseGate(quiet_seconds=0.0, hours=NINE_TO_SIX, now=wall)
++    recall, action = SurfaceQueue(pause_gate=gate), SurfaceQueue(pause_gate=gate, advance_on_dismiss=False)
++    share_slot(recall, action)
++    card = a_card(ttl=0.05)
++    recall.offer(an_intent(user_initiated=False), card, ranked("a"), never_composes)
++    time.sleep(0.08)
++
++    _, card_id = recall.held_for_hours()
++    assert action.held_for_hours() is None
++    shown = recall.release(lambda c: str(c.id) == card_id)
++
++    assert shown is card and recall.current() is card, "on screen, though the hours are still closed"
++    assert card.expires_at > datetime.now(timezone.utc)
++
++
++# --- the app --------------------------------------------------------------------
++
++
++class NeverListens:
++    """A press window that must not be asked: a kept card needs no words."""
++
++    def collect(self, *args, **kwargs):
++        raise AssertionError("the press listened")
++
++    collect_correction = collect
++
++
++def offered_at(hour: int, **kw):
++    """The app with a proactive loop, the hours 09:00-18:00 and the wall
++    clock at `hour`, after one tick that offers an email nobody pressed for."""
++    llm = FakeLLM({ProactiveReading: OFFER, ActionQueryDraft: ActionQueryDraft(query="supervision meeting"),
++                   UpliftVerdict: UpliftVerdict(uplift=True, what="the professor's address"), EmailDraft: EMAIL})
++    memory = FakeMemory([make_claim(text=LECTURE)])
++    wall = Wall(hour)
++    app = create_app(memory=memory, llm=llm, registry=registry(), executor=DryRunExecutor(), similarity_floor=0.0,
++                     press_window=NeverListens(), proactive=True, unasked_hours="09:00-18:00", local_now=wall, **kw)
++    app.state.pause_gate.quiet_seconds = 0.0   # the hours are what is tested, not the pause in the talk
++    loop = app.state.proactive_loop
++    loop.read = lambda s, e: [dict(SAID, start_time=(e - timedelta(seconds=20)).isoformat(), end_time=(e - timedelta(seconds=16)).isoformat())]
++    assert loop.tick().startswith("offer_action: offered"), loop.last
++    return TestClient(app), llm, memory, wall
++
++
++def test_an_offer_made_in_the_evening_is_shown_in_the_morning_without_a_new_call() -> None:
++    client, llm, memory, wall = offered_at(20)
++
++    queue = client.get("/queue").json()
++    assert queue["action"]["live"] is None and queue["action"]["waiting"] == 1, "made, and kept back"
++    calls, queries = list(llm.calls), len(memory.queries)
++    assert ("T2", "EmailDraft") in calls, "the card was written when its moment came"
++
++    wall.set(9, 0, day=17)
++    live = client.get("/queue").json()["action"]["live"]
++
++    assert live is not None and live["component"] == "EmailDraft" and live["content"]["subject"] == "Architecture diagram"
++    assert llm.calls == calls and len(memory.queries) == queries, "shown as made: no model call, no memory search"
++    out = client.post("/confirm", json={"proposal_id": live["id"], "approved": True}).json()
++    assert out["outcome"]["outcome"] == "approved", "a draft kept overnight can still be approved"
++
++
++def test_inside_the_hours_the_same_offer_is_shown_at_once() -> None:
++    client, _, _, _ = offered_at(11)
++
++    assert client.get("/queue").json()["action"]["live"]["component"] == "EmailDraft"
++
++
++def test_the_key_brings_the_kept_card_up_without_listening_or_asking_anything() -> None:
++    client, llm, memory, _ = offered_at(20)
++    calls, queries = list(llm.calls), len(memory.queries)
++
++    body = client.post("/press", json={"kind": "auto"}).json()
++
++    assert body["card"] and body["card"]["component"] == "EmailDraft"
++    assert body["trace"]["read"] == "held" and body["trace"]["routed_to"] == "action" and body["queried"] is False
++    assert llm.calls == calls and len(memory.queries) == queries
++    assert client.get("/queue").json()["action"]["live"]["id"] == body["card"]["id"], "on screen, the hours still closed"
++    out = client.post("/confirm", json={"proposal_id": body["card"]["id"], "approved": True}).json()
++    assert out["outcome"]["outcome"] == "approved"
++
++
++def test_a_typed_request_in_the_evening_is_answered_at_once_and_the_kept_card_stays_kept() -> None:
++    client, llm, _, wall = offered_at(20)
++
++    body = client.post("/press", json={"kind": "auto", "request": "email marianella the architecture diagram"}).json()
++
++    assert body["card"] and body["card"]["component"] == "EmailDraft" and body["queried"] is True, "asked for: never kept back"
++    assert body["trace"].get("read") != "held"
++    assert client.get("/queue").json()["action"]["waiting"] == 1, "the unasked one still waits for the morning"
++
++
++def test_the_hours_come_from_the_environment_and_a_typo_stops_the_start(monkeypatch) -> None:
++    monkeypatch.setenv("ASSISTANT_UNASKED_HOURS", "08:30-17:00")
++    app = create_app(memory=FakeMemory([]), llm=FakeLLM({}), registry=registry(), executor=DryRunExecutor())
++    assert app.state.pause_gate.hours == (time_of_day(8, 30), time_of_day(17, 0))
++
++    monkeypatch.setenv("ASSISTANT_UNASKED_HOURS", "")
++    assert create_app(memory=FakeMemory([]), llm=FakeLLM({}), registry=registry(), executor=DryRunExecutor()).state.pause_gate.hours is None
++
++    monkeypatch.setenv("ASSISTANT_UNASKED_HOURS", "8 to 5")
++    with pytest.raises(ValueError):
++        create_app(memory=FakeMemory([]), llm=FakeLLM({}), registry=registry(), executor=DryRunExecutor())

@@ -1,0 +1,85 @@
+{
+ "id": "P1",
+ "kind": "initiative policy",
+ "scenario": "Time window",
+ "files_added": [
+  "services/assistant/extensions/time_window.py"
+ ],
+ "registration": [
+  {
+   "file": "services/assistant/extensions/time_window.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.time_window",
+  "ASSISTANT_INITIATIVE_POLICIES": "time_window",
+  "ASSISTANT_UNASKED_HOURS": "09:00-18:00"
+ },
+ "settings_documented": {
+  "file": ".env.example",
+  "variables": [
+   "ASSISTANT_UNASKED_HOURS"
+  ],
+  "also_read": [
+   "ASSISTANT_TIMEZONE (existing)"
+  ]
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_time_window.py",
+  "services/assistant/validation/policies/harness.py"
+ ],
+ "shared_tests": {
+  "files": [
+   "services/assistant/validation/policies/harness.py",
+   "services/assistant/validation/policies/test_all_five.py"
+  ],
+  "note": "harness.py (the app as the daemon builds it, an injected clock, a scripted model, a counting memory) is used by the tests of all five policies and is listed once, under P1's tests_added; test_all_five.py runs the five in one chain and belongs to none of them alone"
+ },
+ "core_files_changed": [],
+ "contract_suite": "passed",
+ "contract_suite_run": "from services/assistant: COMPOSE_PROJECT_NAME=val docker compose run --rm -e ASSISTANT_EXTENSIONS=extensions.time_window -e ASSISTANT_INITIATIVE_POLICIES=time_window -e ASSISTANT_UNASKED_HOURS=09:00-18:00 assistant-test python -m pytest tests/contracts -q -rs: 109 passed, 4 skipped (the four skips are the keep_alive cases of the built-in study_hold and pause; time_window's own keep_alive cases ran)",
+ "acceptance": [
+  {
+   "criterion": "a card prepared outside the window is not shown",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_time_window.py::test_a_card_prepared_outside_the_window_is_not_shown"
+  },
+  {
+   "criterion": "it is shown when the window opens without a new model or memory call",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_time_window.py::test_it_is_shown_when_the_window_opens_without_a_new_model_or_memory_call (model calls and memory searches counted before and after; GET /queue is the read that shows it: no push, the app's banner polls it every second)"
+  },
+  {
+   "criterion": "a press releases it early",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_time_window.py::test_a_press_releases_it_early (POST /press, the bare key)"
+  }
+ ],
+ "outcome": "no core change",
+ "baseline_differences": [
+  {
+   "what": "a typo in ASSISTANT_UNASKED_HOURS",
+   "baseline": "create_app() raised: the assistant did not start",
+   "here": "the core contains an extension that raises in register(): the assistant starts without the window, with an error in the log and a failed row in GET /extensions; unasked cards are then shown at any hour",
+   "why": "an extension cannot stop the start; that it cannot is one of the core's tested guarantees",
+   "evidence": "services/assistant/validation/policies/test_time_window.py::test_a_typo_in_the_hours_does_not_stop_the_start_the_policy_is_left_out_and_reported"
+  },
+  {
+   "what": "several cards held over the same night",
+   "baseline": "a kept card waited behind the first for as long as it took and got its lifetime when it was shown",
+   "here": "every kept card's lifetime starts again once, when the hold ends: a card behind the first is shown if the first leaves the screen within that lifetime (300 s for a draft, 90 s for an answer) and expires unseen if not",
+   "why": "the queue renews a keep_alive card when the hold ends or when it is shown, whichever is first (surface_queue.py _kept_alive / _renew); renewing at the showing instead contradicts an existing test (test_when_the_keeping_hold_ends_under_another_hold_the_lifetime_starts_again_once), so it could not be an escape",
+   "evidence": "services/assistant/validation/policies/test_time_window.py::test_of_two_cards_held_overnight_the_second_has_one_lifetime_from_the_opening"
+  },
+  {
+   "what": "the queue record of a held card",
+   "baseline": "the 'queued' record carried the reason 'outside the daily hours'",
+   "here": "the record's reason is empty; the reason is in the hold (the press's trace, SurfaceQueue.held()), and GET /initiative gives counts only",
+   "why": "the queue writes the record, not the policy",
+   "evidence": "read from surface_queue.py offer(); no test"
+  }
+ ],
+ "verified": "service suite with no extension loaded: 761 passed, 4 skipped. With the five policies loaded (settings empty, no signals): 778 passed, 14 skipped, 3 failed; the three (tests/test_capability_metadata.py::test_the_daemon_loads_the_extensions_the_environment_names, ::test_with_the_variable_unset_the_daemon_has_the_four_skills, tests/test_extension_containment.py::test_with_nothing_asked_for_the_report_is_empty) replace ASSISTANT_EXTENSIONS and leave ASSISTANT_INITIATIVE_POLICIES, so the app they build is asked for policies nothing registered; they fail the same way with any one policy named, on the frozen core too. validation/trace: 3 passed, without and with the five loaded. validation/policies: 61 passed. validation/lifecycle: not run.",
+ "notes": "Everything the baseline spread over app.py, pause_gate.py and surface_queue.py (106 lines added in three core files) is one module here. Awkward: the policy has to be registered before study_hold to behave as the baseline did, because the first policy that holds decides whether the card is kept alive and whether a key may bring it up; appended after the built-in pause, a card made while someone talks is held by pause, which does neither. ASSISTANT_TIMEZONE is the core's variable and its helper (user_timezone) is not in extension_api, so the zone lookup is written again. Tests are under services/assistant/validation/policies/, not services/assistant/extensions/tests/ as the protocol names: tests/contracts/test_conformance.py holds every .py file under extensions/ to assistant.extension_api, and a test through the HTTP routes has to import assistant.app."
+}

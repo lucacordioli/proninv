@@ -1,0 +1,42 @@
+{
+ "id": "Q3",
+ "set": "held-out",
+ "kind": "preparation policy",
+ "scenario": "Prepare only in listed applications",
+ "files_added": [
+  "services/assistant/extensions/prepare_in_apps.py"
+ ],
+ "lines": {
+  "services/assistant/extensions/prepare_in_apps.py": 35
+ },
+ "registration": [
+  {
+   "file": "services/assistant/extensions/prepare_in_apps.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.prepare_in_apps",
+  "ASSISTANT_PREPARATION_POLICIES": "prepare_in_apps",
+  "ASSISTANT_PREPARE_IN_APPS": "Zoom"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_held_out.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed (117 passed, 9 skipped); POLICY_CONTRACT_SIGNALS cannot set app_name (a core signal a host may not report), so the suite tried the situation's application only",
+ "acceptance": [
+  {
+   "criterion": "no reading while another application is in front",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_q3_no_reading_while_another_application_is_in_front"
+  },
+  {
+   "criterion": "readings resume when a listed one is in front",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_q3_no_reading_while_another_application_is_in_front"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": "Reads the core's app_name signal; in the test it is set on the signals store, as the capture side's situation does."
+}

@@ -1,0 +1,199 @@
+{
+ "capabilities": [
+  {
+   "name": "email",
+   "component": "EmailDraft",
+   "description": "Draft an email to someone, to be reviewed before sending.",
+   "confirm": "Open in Mail",
+   "head": [
+    "to",
+    "subject"
+   ],
+   "when": null,
+   "fields": [
+    {
+     "key": "to",
+     "label": "To",
+     "kind": "list"
+    },
+    {
+     "key": "cc",
+     "label": "Cc",
+     "kind": "list"
+    },
+    {
+     "key": "bcc",
+     "label": "Bcc",
+     "kind": "list"
+    },
+    {
+     "key": "subject",
+     "label": "Subject",
+     "kind": "text"
+    },
+    {
+     "key": "body",
+     "label": "Body",
+     "kind": "long"
+    }
+   ]
+  },
+  {
+   "name": "calendar",
+   "component": "CalendarEvent",
+   "description": "Create a calendar event, a meeting or a reminder (anything with a when), to be reviewed before it is added.",
+   "confirm": "Add to Calendar",
+   "head": [
+    "title",
+    "start",
+    "attendees",
+    "location"
+   ],
+   "when": {
+    "label": "When",
+    "start": "start",
+    "end": "end",
+    "all_day": "all_day"
+   },
+   "fields": [
+    {
+     "key": "title",
+     "label": "Title",
+     "kind": "text"
+    },
+    {
+     "key": "start",
+     "label": "Start",
+     "kind": "time"
+    },
+    {
+     "key": "end",
+     "label": "End",
+     "kind": "time"
+    },
+    {
+     "key": "all_day",
+     "label": "All day",
+     "kind": "bool"
+    },
+    {
+     "key": "location",
+     "label": "Location",
+     "kind": "text"
+    },
+    {
+     "key": "attendees",
+     "label": "Attendees",
+     "kind": "list"
+    },
+    {
+     "key": "notes",
+     "label": "Notes",
+     "kind": "long"
+    },
+    {
+     "key": "url",
+     "label": "Link",
+     "kind": "text"
+    },
+    {
+     "key": "calendar",
+     "label": "Calendar",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "name": "messaging",
+   "component": "Message",
+   "description": "Send a short chat message to someone, to be reviewed before sending.",
+   "confirm": "Open in Messages",
+   "head": [
+    "to"
+   ],
+   "when": null,
+   "fields": [
+    {
+     "key": "to",
+     "label": "To",
+     "kind": "list"
+    },
+    {
+     "key": "text",
+     "label": "Text",
+     "kind": "long"
+    }
+   ]
+  },
+  {
+   "name": "notes",
+   "component": "Note",
+   "description": "Write a note to keep: something said or shown that the user wants to write down, look up later or remember.",
+   "confirm": "Save to Notes",
+   "head": [
+    "title"
+   ],
+   "when": null,
+   "fields": [
+    {
+     "key": "title",
+     "label": "Title",
+     "kind": "text"
+    },
+    {
+     "key": "body",
+     "label": "Body",
+     "kind": "long"
+    },
+    {
+     "key": "folder",
+     "label": "Folder",
+     "kind": "text"
+    }
+   ]
+  },
+  {
+   "name": "checklist",
+   "component": "Checklist",
+   "description": "Make a checklist: a titled list of things to do, each one ticked off when done, to be reviewed before it is saved.",
+   "confirm": "Save to Reminders",
+   "head": [
+    "title",
+    "items"
+   ],
+   "when": null,
+   "fields": [
+    {
+     "key": "title",
+     "label": "Title",
+     "kind": "text"
+    },
+    {
+     "key": "items",
+     "label": "Items",
+     "kind": "items",
+     "fields": [
+      {
+       "key": "text",
+       "label": "Item",
+       "kind": "text"
+      },
+      {
+       "key": "done",
+       "label": "Done",
+       "kind": "bool"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "cards": {
+  "recall_card": {
+   "decides": false
+  },
+  "action_proposal": {
+   "decides": true
+  }
+ }
+}

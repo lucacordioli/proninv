@@ -1,0 +1,26 @@
+services:
+  memory-test:
+    build:
+      # Repo root: this service depends on libs/text-similarity, a
+      # sibling of services/, not just other things under services/.
+      context: ../..
+      dockerfile: services/memory/Dockerfile
+    # The repo's .env is the run's configuration (models, keys, axes).
+    # Compose does not pass it into the container by itself. Per-command
+    # overrides go on the command line:
+    # `docker compose run --rm -e MEMORY_STORE=karpathy_llm_wiki ...`.
+    env_file:
+      - path: ../../.env
+        required: false
+    volumes:
+      # .local/: every model call's cache (claim extractor, wiki). A bind
+      # mount, not a named volume, so it is visible on the host and can
+      # be inspected. Path matches MEMORY_LLM_CACHE_DIR's default in
+      # .env.example.
+      - ./.local:/app/services/memory/.local
+      # Everything a run builds: episodes and the wiki (pages/, index.md,
+      # log.md, conventions.md). Bind-mounted
+      # so the state survives `docker compose run --rm` and can be opened
+      # in Finder/Obsidian. Gitignored (/services/memory/data/).
+      - ./data/memory:/app/services/memory/data/memory
+    command: pytest -v

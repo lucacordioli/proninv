@@ -1,0 +1,6 @@
+services:
+  text-similarity-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: pytest -v

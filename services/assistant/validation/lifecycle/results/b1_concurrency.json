@@ -1,0 +1,16 @@
+{
+  "sut": "b1",
+  "trials": 200,
+  "interfaces": [
+    "A",
+    "B"
+  ],
+  "executions_per_candidate": {
+    "1": 200
+  },
+  "answers": {
+    "approved+approved": 200
+  },
+  "I3_holds": true,
+  "I3_violations": 0
+}

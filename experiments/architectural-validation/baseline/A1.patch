@@ -1,0 +1,348 @@
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_P1/apps/proninv/scripts/check-ui.sh after_A1/apps/proninv/scripts/check-ui.sh
+--- after_P1/apps/proninv/scripts/check-ui.sh	2026-11-15 13:05:11
++++ after_A1/apps/proninv/scripts/check-ui.sh	2026-11-15 13:22:21
+@@ -25,5 +25,5 @@
+ PY
+   node --check "$tmp/$page.js" && echo "  parses"
+ done
+-node --check ui/components.js && node --check ui/card.js && node --check ui/banner_state.js && echo "ui/*.js parse"
++node --check ui/components.js && node --check ui/card.js && node --check ui/banner_state.js && node --check ui/table_view.js && echo "ui/*.js parse"
+ node --test 'tests/ui/*.test.js'
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_P1/apps/proninv/tests/ui/table_view.test.js after_A1/apps/proninv/tests/ui/table_view.test.js
+--- after_P1/apps/proninv/tests/ui/table_view.test.js	1970-01-01 01:00:00
++++ after_A1/apps/proninv/tests/ui/table_view.test.js	2026-11-15 13:22:53
+@@ -0,0 +1,114 @@
++// The table view's rows and edits (ui/table_view.js), without a DOM: what
++// the page shows for each kind of draft, what an edit becomes, and what is
++// sent to `execute`. The contents are the shapes the assistant's skills
++// produce (services/assistant/assistant/action/skills).
++const test = require('node:test');
++const assert = require('node:assert/strict');
++const T = require('../../ui/table_view.js');
++
++const DRAFTS = {
++  EmailDraft: { to: ['mirna@campus.example'], cc: [], bcc: [], subject: 'Bandwidth slides', body: 'Hi Mirna,\n\nCould you send the slides?\n\nThanks' },
++  CalendarEvent: { title: 'Reading group', start: '2026-11-18T17:00:00+01:00', end: '2026-11-18T18:00:00+01:00', all_day: false, location: 'Room 3.2', attendees: ['giulia@campus.example'], notes: 'Chapter 4', url: null, calendar: null },
++  Message: { to: 'Sarah', text: 'Running ten minutes late' },
++  Note: { title: 'ELIZA', body: 'keywords and transforms', folder: null },
++  Checklist: { title: 'Release', items: [{ text: 'Update the changelog', done: true }, { text: 'Tag the build', done: false }, { text: 'Notify the team', done: false }] },
++};
++const card = (component, extra) => ({ id: 'p1', kind: 'action_proposal', component, content: DRAFTS[component], placeholders: [], ...extra });
++const cellsOf = (content) => T.rows(content).map((r) => ({ path: r.path, kind: r.kind, raw: r.kind === 'bool' ? r.value : r.kind === 'list' ? r.value.join(', ') : r.value == null ? '' : String(r.value) }));
++
++test('every draft the assistant makes has a row for every value, and none shows an object', () => {
++  const expected = { EmailDraft: 5, CalendarEvent: 9, Message: 2, Note: 3, Checklist: 7 };
++  for (const [component, content] of Object.entries(DRAFTS)) {
++    const rows = T.rows(content);
++    assert.equal(rows.length, expected[component], component);
++    const html = T.tableHTML(card(component));
++    assert.equal((html.match(/<tr><th scope="row">/g) || []).length, expected[component], component);
++    assert.ok(!html.includes('[object Object]'), component);
++    assert.ok(html.startsWith('<table class="ptable" data-proposal="p1">'));
++  }
++});
++
++test('a checklist is a row per item text and per done flag, labelled by position', () => {
++  const rows = T.rows(DRAFTS.Checklist);
++  assert.deepEqual(rows.map((r) => r.label), ['Title', 'Items 1 · Text', 'Items 1 · Done', 'Items 2 · Text', 'Items 2 · Done', 'Items 3 · Text', 'Items 3 · Done']);
++  assert.deepEqual(rows[2], { path: ['items', 0, 'done'], label: 'Items 1 · Done', kind: 'bool', value: true, standIn: false });
++  const html = T.tableHTML(card('Checklist'));
++  assert.match(html, /data-path="\[&quot;items&quot;,0,&quot;done&quot;\]" data-kind="bool" type="checkbox" checked>/);
++  assert.match(html, /data-path="\[&quot;items&quot;,1,&quot;text&quot;\]" data-kind="text" class="input" type="text" value="Tag the build">/);
++});
++
++test('the kind of a value decides its input: tick box, list, long text, text', () => {
++  const kinds = Object.fromEntries(T.rows(DRAFTS.CalendarEvent).map((r) => [r.path[0], r.kind]));
++  assert.deepEqual(kinds, { title: 'text', start: 'text', end: 'text', all_day: 'bool', location: 'text', attendees: 'list', notes: 'text', url: 'text', calendar: 'text' });
++  const email = Object.fromEntries(T.rows(DRAFTS.EmailDraft).map((r) => [r.path[0], r.kind]));
++  assert.equal(email.body, 'long');
++  assert.equal(email.cc, 'list', 'an empty list is still a list');
++  assert.match(T.tableHTML(card('EmailDraft')), /<textarea data-path="\[&quot;body&quot;\]" data-kind="long" class="input" rows="4">Hi Mirna,/);
++});
++
++test('labels are the field names in plain words, and a marked blank is marked', () => {
++  assert.equal(T.label('all_day'), 'All day');
++  const rows = T.rows({ title: '(untitled checklist)', items: [{ text: 'x', done: false }] }, ['title']);
++  assert.equal(rows[0].standIn, true);
++  assert.equal(rows[1].standIn, false);
++  assert.match(T.tableHTML({ id: 'p', content: { title: '(untitled)' }, placeholders: ['title'] }), /class="input standin"/);
++});
++
++test('values are escaped: a quote or a tag cannot leave its attribute', () => {
++  const html = T.tableHTML({ id: 'p"1', content: { subject: 'a "quoted" <b>word</b>' }, placeholders: [] });
++  assert.match(html, /value="a &quot;quoted&quot; &lt;b>word&lt;\/b>"/);
++  assert.match(html, /data-proposal="p&quot;1"/);
++});
++
++test('a cell is read back as the value of its kind', () => {
++  assert.equal(T.parseCell('bool', true), true);
++  assert.deepEqual(T.parseCell('list', ' a@b.c ,, d@e.f '), ['a@b.c', 'd@e.f']);
++  assert.deepEqual(T.parseCell('list', ''), []);
++  assert.equal(T.parseCell('text', '  Room 3.2 '), 'Room 3.2');
++  assert.equal(T.parseCell('text', '   '), null);
++  assert.equal(T.parseCell('number', '3'), 3);
++  assert.equal(T.parseCell('number', 'x'), null);
++});
++
++test('an untouched table changes nothing, for every kind of draft', () => {
++  for (const [component, content] of Object.entries(DRAFTS)) {
++    const after = T.edited(content, cellsOf(content));
++    assert.deepEqual(after, content, component);
++    assert.deepEqual(T.overrides(content, after), {}, `${component}: approved, not edited`);
++  }
++});
++
++test('an edit travels as the whole top-level field it is in, and the original is untouched', () => {
++  const content = DRAFTS.Checklist;
++  const cells = cellsOf(content);
++  cells.find((c) => c.path.join('.') === 'items.1.done').raw = true;
++  cells.find((c) => c.path.join('.') === 'items.2.text').raw = 'Notify the whole team';
++  const after = T.edited(content, cells);
++  assert.equal(content.items[1].done, false, 'a copy is edited');
++  assert.deepEqual(T.overrides(content, after), { items: [{ text: 'Update the changelog', done: true }, { text: 'Tag the build', done: true }, { text: 'Notify the whole team', done: false }] });
++
++  const event = DRAFTS.CalendarEvent;
++  const moved = cellsOf(event);
++  moved.find((c) => c.path[0] === 'location').raw = 'Room 5';
++  moved.find((c) => c.path[0] === 'attendees').raw = 'giulia@campus.example, mirna@campus.example';
++  moved.find((c) => c.path[0] === 'all_day').raw = true;
++  assert.deepEqual(T.overrides(event, T.edited(event, moved)), { all_day: true, location: 'Room 5', attendees: ['giulia@campus.example', 'mirna@campus.example'] });
++});
++
++test('a field emptied becomes null, and an empty one that stays empty is not an edit', () => {
++  const note = DRAFTS.Note;
++  const cells = cellsOf(note);
++  cells.find((c) => c.path[0] === 'body').raw = '';
++  assert.deepEqual(T.overrides(note, T.edited(note, cells)), { body: null });
++  const filled = cellsOf(note);
++  filled.find((c) => c.path[0] === 'folder').raw = 'MITA';
++  assert.deepEqual(T.overrides(note, T.edited(note, filled)), { folder: 'MITA' });
++});
++
++test('the table shows the live draft, and nothing for an answer or an empty queue', () => {
++  const live = card('Note');
++  assert.equal(T.currentProposal({ recall: { live: null }, action: { live } }), live);
++  assert.equal(T.currentProposal({ recall: { live: { id: 7, kind: 'recall_card', text: 'x' } }, action: { live: null } }), null);
++  assert.equal(T.currentProposal(null), null);
++  assert.equal(T.currentProposal({}), null);
++});
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_P1/apps/proninv/ui/index.html after_A1/apps/proninv/ui/index.html
+--- after_P1/apps/proninv/ui/index.html	2026-11-15 13:05:11
++++ after_A1/apps/proninv/ui/index.html	2026-11-15 13:22:21
+@@ -73,7 +73,7 @@
+ <body>
+ <header>
+   <div class="brand"><i id="dot"></i>proninv</div>
+-  <div class="seg" id="nav"><button data-view="home" class="on">Home</button><button data-view="chat" id="nav-chat" hidden>Chat</button><button data-view="settings">Settings</button></div>
++  <div class="seg" id="nav"><button data-view="home" class="on">Home</button><button data-view="chat" id="nav-chat" hidden>Chat</button><button data-view="table">Table</button><button data-view="settings">Settings</button></div>
+   <span class="spacer"></span>
+   <span class="muted small" id="topline"></span>
+ </header>
+@@ -176,6 +176,28 @@
+   .chat-log .msg.it.plain { color: var(--muted); }
+ </style>
+ 
++<!-- ================= TABLE (the draft on screen, field by field) ================= -->
++<section class="view" id="view-table">
++  <div class="card">
++    <div class="head"><h2>Draft as a table</h2><span class="sub">the draft on screen, one field per row; change a value, then approve or reject</span></div>
++    <div id="table-body"><div class="placeholder">no draft on screen</div></div>
++    <div class="row" id="table-decide" style="margin-top:12px;display:none">
++      <button id="table-approve" class="btn primary">Approve</button>
++      <button id="table-reject" class="btn">Reject</button>
++    </div>
++    <div class="muted small" id="table-state" style="margin-top:6px;min-height:16px"></div>
++  </div>
++</section>
++<style>
++  .ptable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
++  .ptable th, .ptable td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid var(--line); }
++  .ptable thead th { border-top: 0; color: var(--text-3); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; font-weight: 500; }
++  .ptable tbody th { width: 160px; color: var(--text-2); font-weight: 500; white-space: nowrap; }
++  .ptable .input { padding: 5px 8px; font-size: 12.5px; }
++  .ptable .input.standin { color: var(--warn); font-style: italic; }
++  #table-body .placeholder { color: var(--text-2); }
++</style>
++
+ <!-- ================= SETTINGS ================= -->
+ <section class="view" id="view-settings">
+   <div class="card">
+@@ -285,6 +307,7 @@
+ 
+ <script src="card.js"></script>
+ <script src="components.js"></script>
++<script src="table_view.js"></script>
+ <script>
+ const { invoke } = window.__TAURI__.core;
+ const plog = (m) => { try { invoke('log_line', { line: `window: ${m}` }); } catch (e) {} };
+@@ -706,6 +729,7 @@
+   const kiosk = !!(st.enabled && st.kiosk);
+   document.querySelector('#nav button[data-view=home]').hidden = kiosk;
+   document.querySelector('#nav button[data-view=settings]').hidden = kiosk;
++  document.querySelector('#nav button[data-view=table]').hidden = kiosk;
+   // In a kiosk the chat exists only in the ask mode: a participant in press
+   // or proactive mode must not have a second way in.
+   if (kiosk && st.condition !== 'chat') $('nav-chat').hidden = true;
+@@ -785,6 +809,48 @@
+ }
+ $('chat-send').onclick = chatSend;
+ $('chat-input').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); chatSend(); } };
++
++// ---- the table view (2026-11-15): the draft on screen as field / value rows ----
++// The rows and what an edit becomes are ui/table_view.js (pure, tested with
++// node); this is the wiring. The decision goes through `execute`, the command
++// the card uses, so the assistant and the host skill see the same thing.
++let tableCard = null;
++const tableShow = (card) => {
++  tableCard = card;
++  $('table-body').innerHTML = card ? TableView.tableHTML(card) : '<div class="placeholder">no draft on screen</div>';
++  $('table-decide').style.display = card ? '' : 'none';
++};
++async function tableRefresh() {
++  if (currentView() !== 'table' || !visible()) return;
++  let q;
++  try { q = await invoke('queue'); } catch (e) { return; }
++  const card = TableView.currentProposal(q);
++  // The same draft is never painted again: that would wipe what is being typed.
++  if ((card ? String(card.id) : '') === (tableCard ? String(tableCard.id) : '')) return;
++  tableShow(card);
++  if (card) setText($('table-state'), '');
++}
++async function tableDecide(approved) {
++  const card = tableCard;
++  if (!card) return;
++  const cells = [...$('table-body').querySelectorAll('[data-path]')].map((el) => ({ path: JSON.parse(el.dataset.path), kind: el.dataset.kind, raw: el.type === 'checkbox' ? el.checked : el.value }));
++  const overrides = TableView.overrides(card.content || {}, TableView.edited(card.content || {}, cells));
++  const buttons = [$('table-approve'), $('table-reject')];
++  buttons.forEach((b) => { b.disabled = true; });
++  setText($('table-state'), approved ? 'executing…' : 'rejecting…');
++  try {
++    const r = await invoke('execute', { proposalId: String(card.id), component: card.component, content: card.content || {}, overrides, approved });
++    setText($('table-state'), r.error ? r.error : (r.outcome ? r.outcome.summary : `recorded: ${((r.confirm || {}).outcome || {}).outcome || 'done'}`));
++    // Decided and recorded: the draft has left the queue. A refusal before
++    // the record (this Mac's own check) leaves it here to be put right.
++    if (r.confirm) tableShow(null);
++  } catch (e) { setText($('table-state'), String(e)); }
++  finally { buttons.forEach((b) => { b.disabled = false; }); }
++}
++$('table-approve').onclick = () => tableDecide(true);
++$('table-reject').onclick = () => tableDecide(false);
++document.querySelector('#nav button[data-view=table]').addEventListener('click', tableRefresh);
++setInterval(tableRefresh, 1500);
+ 
+ 
+ // ---- settings ----
+diff -ruN -x .git -x .pytest_cache -x __pycache__ -x gen -x node_modules -x target -x .DS_Store after_P1/apps/proninv/ui/table_view.js after_A1/apps/proninv/ui/table_view.js
+--- after_P1/apps/proninv/ui/table_view.js	1970-01-01 01:00:00
++++ after_A1/apps/proninv/ui/table_view.js	2026-11-15 13:21:58
+@@ -0,0 +1,110 @@
++// The table view (2026-11-15): the proposal on screen as field / value
++// rows, each value editable, with Approve and Reject. A second way to look
++// at what the card shows (ui/card.js), decided through the same command
++// (`execute`, src/press.rs), so the assistant records one kind of decision
++// whichever view made it.
++//
++// Pure: no DOM and no bridge. The page (ui/index.html) puts `tableHTML` on
++// screen, reads the inputs back as cells and hands them to `edited` and
++// `overrides`. The rows come from the shape of the content, not from the
++// component's name, so every draft the assistant can make has a table: a
++// flat field is one row, a list of words one row, and a list of objects
++// (a checklist's items) one row per value inside each object.
++(function () {
++  const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
++  const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
++  // "all_day" -> "All day"
++  const label = (key) => { const s = String(key).replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
++
++  // The proposal the table shows: the live draft, or null (an answer card
++  // has no fields to edit and nothing to approve).
++  function currentProposal(queue) {
++    const live = queue && queue.action && queue.action.live;
++    return live && live.kind === 'action_proposal' ? live : null;
++  }
++
++  // The kind of one value: how it is edited and how it is read back.
++  function kindOf(v) {
++    if (typeof v === 'boolean') return 'bool';
++    if (typeof v === 'number') return 'number';
++    if (Array.isArray(v)) return 'list';
++    if (typeof v === 'string' && (v.includes('\n') || v.length > 80)) return 'long';
++    return 'text';
++  }
++
++  // The rows of a content object, in its own order: {path, label, kind, value, standIn}.
++  // `path` is where the value sits (["items", 1, "done"]).
++  function rows(content, placeholders, path, prefix) {
++    const out = [];
++    path = path || [];
++    const standIns = new Set(placeholders || []);
++    for (const [key, v] of Object.entries(content || {})) {
++      const here = path.concat([key]);
++      const name = (prefix ? prefix + ' · ' : '') + label(key);
++      if (isObj(v)) { out.push(...rows(v, [], here, name)); continue; }
++      if (Array.isArray(v) && v.length && v.every(isObj)) {
++        v.forEach((item, i) => out.push(...rows(item, [], here.concat([i]), `${name} ${i + 1}`)));
++        continue;
++      }
++      out.push({ path: here, label: name, kind: kindOf(v), value: v, standIn: !path.length && standIns.has(key) });
++    }
++    return out;
++  }
++
++  function cellHTML(row) {
++    const at = `data-path="${esc(JSON.stringify(row.path))}" data-kind="${row.kind}"`;
++    if (row.kind === 'bool') return `<input ${at} type="checkbox" ${row.value ? 'checked' : ''}>`;
++    if (row.kind === 'long') return `<textarea ${at} class="input" rows="4">${esc(row.value)}</textarea>`;
++    if (row.kind === 'list') return `<input ${at} class="input" type="text" placeholder="comma separated" value="${esc(row.value.join(', '))}">`;
++    return `<input ${at} class="input${row.standIn ? ' standin' : ''}" type="text" value="${esc(row.value)}">`;
++  }
++
++  // The whole table for one proposal.
++  function tableHTML(card) {
++    const body = rows(card.content || {}, card.placeholders)
++      .map((row) => `<tr><th scope="row">${esc(row.label)}</th><td>${cellHTML(row)}</td></tr>`).join('');
++    return `<table class="ptable" data-proposal="${esc(card.id)}"><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>${body}</tbody></table>`;
++  }
++
++  // What an input holds, as the value of its kind. `raw` is the input's
++  // text, or its checked state for a tick box.
++  function parseCell(kind, raw) {
++    if (kind === 'bool') return !!raw;
++    const s = String(raw == null ? '' : raw).trim();
++    if (kind === 'list') return s.split(',').map((x) => x.trim()).filter(Boolean);
++    if (kind === 'number') return s === '' || isNaN(Number(s)) ? null : Number(s);
++    return s === '' ? null : s;
++  }
++
++  // The content with the cells applied: a copy, the original untouched.
++  // cells: [{path, kind, raw}].
++  function edited(content, cells) {
++    const copy = JSON.parse(JSON.stringify(content || {}));
++    for (const cell of cells || []) {
++      let at = copy;
++      for (const step of cell.path.slice(0, -1)) at = at[step];
++      const last = cell.path[cell.path.length - 1];
++      const value = parseCell(cell.kind, cell.raw);
++      // an empty text stays what it was when it was empty already ("" or null)
++      if (value == null && (at[last] == null || at[last] === '')) continue;
++      at[last] = value;
++    }
++    return copy;
++  }
++
++  // What `execute` is sent as overrides: the top-level fields that changed,
++  // each whole (the app merges overrides field by field, so a changed item
++  // travels as the whole list). Nothing changed: {} and the decision is
++  // recorded as approved, not edited.
++  function overrides(content, after) {
++    const out = {};
++    for (const key of Object.keys(after || {})) {
++      if (JSON.stringify(after[key]) !== JSON.stringify((content || {})[key])) out[key] = after[key];
++    }
++    return out;
++  }
++
++  const TableView = { currentProposal, rows, tableHTML, parseCell, edited, overrides, label };
++  if (typeof window !== 'undefined') window.TableView = TableView;
++  if (typeof module !== 'undefined' && module.exports) module.exports = TableView;
++})();

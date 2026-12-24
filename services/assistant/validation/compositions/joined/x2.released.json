@@ -1,0 +1,209 @@
+{
+ "written_by": "services/assistant/validation/compositions/export_released.py",
+ "configuration": {
+  "env": {
+   "ASSISTANT_EXTENSIONS": "extensions.source_linked_answer,extensions.after_meeting",
+   "ASSISTANT_INITIATIVE_POLICIES": "after_meeting"
+  },
+  "host_signal": "call_active (POST /initiative/signals)",
+  "policy_order": [
+   "study_hold",
+   "after_meeting",
+   "pause"
+  ]
+ },
+ "card": {
+  "id": "9e308fdc-c75f-4b5e-b975-16bebc189dab",
+  "intent_id": "b8dc4f40-6b69-404a-9bf4-20389574392b",
+  "created_at": "2026-11-15T22:34:49.479519Z",
+  "expires_at": "2026-11-15T23:16:19.406174Z",
+  "source_claim_ids": [
+   "a3d9e7c4-5b1f-4e2a-8c6d-7f0e1d2c3b4a"
+  ],
+  "candidate_id": "b3f614c0-f21e-4196-99df-5ffd0691771d",
+  "revision": 1,
+  "evidence": {},
+  "validity": "valid",
+  "kind": "recall_card",
+  "form": "value",
+  "text": "It moved to Friday.",
+  "source_summary": "the deploy window · PM · 2026-11-12T09:30:00+00:00",
+  "sources": [
+   {
+    "claim_id": "a3d9e7c4-5b1f-4e2a-8c6d-7f0e1d2c3b4a",
+    "text": "the deploy window was moved to friday",
+    "truncated": false,
+    "subject": "the deploy window",
+    "speaker": "PM",
+    "said_at": "2026-11-12T09:30:00+00:00",
+    "type": "decision",
+    "status": "active"
+   }
+  ]
+ },
+ "layout": null,
+ "capabilities": {
+  "capabilities": [
+   {
+    "name": "email",
+    "component": "EmailDraft",
+    "description": "Draft an email to someone, to be reviewed before sending.",
+    "confirm": "Open in Mail",
+    "head": [
+     "to",
+     "subject"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "to",
+      "label": "To",
+      "kind": "list"
+     },
+     {
+      "key": "cc",
+      "label": "Cc",
+      "kind": "list"
+     },
+     {
+      "key": "bcc",
+      "label": "Bcc",
+      "kind": "list"
+     },
+     {
+      "key": "subject",
+      "label": "Subject",
+      "kind": "text"
+     },
+     {
+      "key": "body",
+      "label": "Body",
+      "kind": "long"
+     }
+    ]
+   },
+   {
+    "name": "calendar",
+    "component": "CalendarEvent",
+    "description": "Create a calendar event, a meeting or a reminder (anything with a when), to be reviewed before it is added.",
+    "confirm": "Add to Calendar",
+    "head": [
+     "title",
+     "start",
+     "attendees",
+     "location"
+    ],
+    "when": {
+     "label": "When",
+     "start": "start",
+     "end": "end",
+     "all_day": "all_day"
+    },
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "kind": "text"
+     },
+     {
+      "key": "start",
+      "label": "Start",
+      "kind": "time"
+     },
+     {
+      "key": "end",
+      "label": "End",
+      "kind": "time"
+     },
+     {
+      "key": "all_day",
+      "label": "All day",
+      "kind": "bool"
+     },
+     {
+      "key": "location",
+      "label": "Location",
+      "kind": "text"
+     },
+     {
+      "key": "attendees",
+      "label": "Attendees",
+      "kind": "list"
+     },
+     {
+      "key": "notes",
+      "label": "Notes",
+      "kind": "long"
+     },
+     {
+      "key": "url",
+      "label": "Link",
+      "kind": "text"
+     },
+     {
+      "key": "calendar",
+      "label": "Calendar",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "name": "messaging",
+    "component": "Message",
+    "description": "Send a short chat message to someone, to be reviewed before sending.",
+    "confirm": "Open in Messages",
+    "head": [
+     "to"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "to",
+      "label": "To",
+      "kind": "list"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "kind": "long"
+     }
+    ]
+   },
+   {
+    "name": "notes",
+    "component": "Note",
+    "description": "Write a note to keep: something said or shown that the user wants to write down, look up later or remember.",
+    "confirm": "Save to Notes",
+    "head": [
+     "title"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "kind": "text"
+     },
+     {
+      "key": "body",
+      "label": "Body",
+      "kind": "long"
+     },
+     {
+      "key": "folder",
+      "label": "Folder",
+      "kind": "text"
+     }
+    ]
+   }
+  ],
+  "cards": {
+   "recall_card": {
+    "decides": false
+   },
+   "action_proposal": {
+    "decides": true
+   }
+  }
+ }
+}

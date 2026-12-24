@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>proninv — study control</title>
+<style>
+  /* The wizard's and the experimenter's page, served by the assistant itself
+     (pipeline/wizard.py). Plain, legible, one screen: the request waiting on
+     top, the deck in the middle, the markers and the live card beside. */
+  :root { --bg: #f6f6f4; --surface: #fff; --line: #e2e2de; --text: #1b1b1a; --text-2: #6c6c68; --accent: #2a5bd7; --warn: #b4551f; --ok: #1f8a4c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --surface: #202020; --line: #343431; --text: #ededea; --text-2: #a0a09a; --accent: #7aa2ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 16px; margin: 0 0 12px; display: flex; gap: 12px; align-items: baseline; }
+  h1 small { color: var(--text-2); font-weight: 400; font-size: 12px; }
+  .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); margin: 0 0 10px; }
+  .pending { padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+  .pending.none { background: transparent; border-style: dashed; color: var(--text-2); }
+  .pending .kind { font-weight: 600; }
+  .pending .text { margin-top: 6px; font-size: 15px; white-space: pre-wrap; }
+  .pending .age { color: var(--text-2); font-size: 12px; margin-top: 4px; }
+  .task { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .task .name { width: 32px; font-weight: 600; }
+  button { font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+  button:hover { background: color-mix(in srgb, var(--text) 6%, var(--surface)); }
+  button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+  button.on { outline: 2px solid var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .deck h3 { font-size: 13px; margin: 12px 0 6px; color: var(--text-2); }
+  .entry { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; }
+  .entry .label { font-weight: 500; }
+  .entry .meta { color: var(--text-2); font-size: 12px; }
+  .entry .peek { grid-column: 1 / -1; color: var(--text-2); font-size: 12px; white-space: pre-wrap; display: none; }
+  .entry.open .peek { display: block; }
+  .live { font-size: 13px; }
+  .live .field { display: grid; grid-template-columns: 70px 1fr; gap: 4px 8px; margin-top: 4px; }
+  .live .field b { color: var(--text-2); font-weight: 500; }
+  .live .text { white-space: pre-wrap; }
+  .muted { color: var(--text-2); font-size: 12px; }
+  .toast { position: fixed; right: 16px; bottom: 16px; background: var(--text); color: var(--bg); padding: 8px 14px; border-radius: 10px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .toast.err { background: var(--warn); color: #fff; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .spacer { flex: 1; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--line); margin-right: 6px; }
+  .dot.on { background: var(--ok); }
+  /* phase 2: no wizard, so no request waits and there is no deck to push from */
+  body.inactive .deck, body.inactive #pending-card { display: none; }
+</style>
+</head>
+<body>
+<h1>Study control <small id="who">…</small><small id="conn"><span class="dot"></span>connecting</small></h1>
+<div class="grid">
+  <div>
+    <div class="card" id="pending-card">
+      <h2>Waiting on you</h2>
+      <div id="pending" class="pending none">nothing: the participant has not pressed or typed</div>
+      <div class="muted" style="margin-top:8px">A push answers the request above when there is one, and is unasked otherwise.</div>
+    </div>
+    <div class="card deck" style="margin-top:14px">
+      <h2>Deck</h2>
+      <div id="decks"><div class="muted">no deck files (ASSISTANT_STUDY_DECKS_DIR)</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>Tasks</h2>
+      <div id="tasks"></div>
+      <div class="muted">Start and End write the task markers to the log (the task time). The app's hotkeys do the same: ⌃⌥1 ⌃⌥2 ⌃⌥3 start, ⌃⌥0 ends, ⌃⌥H holds.</div>
+      <div class="muted" id="rules" style="margin-top:6px"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Unasked cards</h2>
+      <div class="row"><button id="hold">Hold</button><span id="hold-state" class="muted"></span></div>
+      <div class="muted" style="margin-top:6px">Held: the proactive loop keeps what it would offer and offers it on release. The app holds by itself while a quiet app is in front.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>On the participant's screen</h2>
+      <div id="live" class="live muted">nothing</div>
+      <div class="row" style="margin-top:8px"><button id="dismiss">Take it down</button></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const token = new URLSearchParams(location.search).get('token') || '';
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Wizard-Token': token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || `${r.status}`);
+  return data;
+}
+let toastTimer = null;
+function toast(text, kind) { const t = $('#toast'); t.textContent = text; t.className = 'toast show' + (kind === 'err' ? ' err' : ''); clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = 'toast'; }, 2200); }
+
+// The tasks: T1–T3, Start / End each.
+const TASKS = ['T1', 'T2', 'T3'];
+$('#tasks').innerHTML = TASKS.map((t) => `<div class="task"><span class="name">${t}</span><button data-task="${t}" data-action="start">Start</button><button data-task="${t}" data-action="end">End</button><span class="muted" id="task-${t}"></span></div>`).join('');
+document.querySelectorAll('#tasks button').forEach((b) => { b.onclick = async () => { try { await api('/wizard/task', { task: b.dataset.task, action: b.dataset.action }); toast(`${b.dataset.task} ${b.dataset.action}`); $(`#task-${b.dataset.task}`).textContent = `${b.dataset.action} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`; refresh(); } catch (e) { toast(String(e.message || e), 'err'); } }; });
+
+let state = null;
+$('#hold').onclick = async () => { try { const r = await api('/study/hold', { hold: !(state && state.hold) }); toast(r.hold ? 'holding' : 'released'); refresh(); } catch (e) { toast(String(e.message || e), 'err'); } };
+$('#dismiss').onclick = async () => { try { const r = await api('/wizard/dismiss', {}); toast(r.dismissed.length ? 'taken down' : 'nothing was up'); refresh(); } catch (e) { toast(String(e.message || e), 'err'); } };
+
+async function push(card, btn) {
+  btn.disabled = true;
+  try {
+    const r = await api('/wizard/push', { card });
+    toast(r.answered ? `shown as the answer (${r.path})` : r.shown ? `shown, unasked (${r.path})` : 'queued: held for a pause');
+    refresh();
+  } catch (e) { toast(String(e.message || e), 'err'); }
+  finally { btn.disabled = false; }
+}
+
+// A field's value as text: a list joined with commas, an object (an item of a
+// list of objects) as its values, with the flags that are set after them --
+// the same reading as `as_text` in action/skills/base.py.
+function flat(v) {
+  if (Array.isArray(v)) return v.map(flat).join(', ');
+  if (!v || typeof v !== 'object') return v;
+  const flags = Object.keys(v).filter((k) => v[k] === true);
+  return Object.values(v).filter((x) => typeof x !== 'boolean' && x != null && x !== '').map(flat).join(' ') + (flags.length ? ` (${flags.join(', ')})` : '');
+}
+
+function peek(c) {
+  if (c.kind === 'recall') return [c.title, c.text, ...(c.points || []).map((p) => '• ' + p)].filter(Boolean).join('\n');
+  const content = c.content || {};
+  return Object.entries(content).map(([k, v]) => `${k}: ${flat(v)}`).join('\n');
+}
+
+let decksSig = '';
+function paintDecks(decks) {
+  const sig = JSON.stringify(decks);
+  if (sig === decksSig) return;
+  decksSig = sig;
+  const box = $('#decks');
+  if (!decks.length) { box.innerHTML = '<div class="muted">no deck files (ASSISTANT_STUDY_DECKS_DIR)</div>'; return; }
+  box.innerHTML = '';
+  for (const deck of decks) {
+    const h = document.createElement('h3'); h.textContent = deck.scenario + (deck.error ? ` — ${deck.error}` : ''); box.appendChild(h);
+    const byTask = {};
+    for (const c of deck.cards) (byTask[c.task || '—'] = byTask[c.task || '—'] || []).push(c);
+    for (const [task, cards] of Object.entries(byTask)) {
+      const t = document.createElement('div'); t.className = 'muted'; t.style.margin = '8px 0 4px'; t.textContent = task; box.appendChild(t);
+      for (const c of cards) {
+        const el = document.createElement('div'); el.className = 'entry';
+        el.innerHTML = `<div><div class="label">${esc(c.label || c.id)}</div><div class="meta">${esc(c.kind)}${c.skill ? ' · ' + esc(c.skill) : ''}${c.form ? ' · ' + esc(c.form) : ''} · ${esc(c.id)}</div></div><div class="row"><button class="peekbtn">Peek</button><button class="primary pushbtn">Push</button></div><div class="peek">${esc(peek(c))}</div>`;
+        el.querySelector('.peekbtn').onclick = () => el.classList.toggle('open');
+        el.querySelector('.pushbtn').onclick = (ev) => push(c, ev.target);
+        box.appendChild(el);
+      }
+    }
+  }
+}
+
+function paintLive(live) {
+  const el = $('#live');
+  const card = live.action || live.recall;
+  if (!card) { el.className = 'live muted'; el.textContent = 'nothing'; return; }
+  el.className = 'live';
+  if (card.kind === 'recall_card') el.innerHTML = `<div class="muted">recall card · ${esc(card.form)}</div><div class="text">${esc(card.text)}</div>`;
+  else el.innerHTML = `<div class="muted">${esc(card.component)}</div>` + Object.entries(card.content || {}).map(([k, v]) => `<div class="field"><b>${esc(k)}</b><span class="text">${esc(flat(v))}</span></div>`).join('');
+}
+
+async function refresh() {
+  try {
+    state = await api('/wizard/state');
+    $('#conn').innerHTML = '<span class="dot on"></span>connected';
+    $('#who').textContent = `${state.participant || 'no participant'} · ${state.condition || 'no condition'}${state.active ? ' · wizard of oz' : ' · the model answers'}`;
+    document.body.classList.toggle('inactive', !state.active);
+    const p = state.pending;
+    const box = $('#pending');
+    if (p) {
+      box.className = 'pending';
+      const kind = { press: 'The key was pressed', again: 'Regenerate was pressed (a card is up)', chat: 'Typed in the chat' }[p.kind] || p.kind;
+      box.innerHTML = `<div class="kind">${esc(kind)}</div>${p.text ? `<div class="text">${esc(p.text)}</div>` : ''}<div class="age">waiting ${Math.round(p.age_seconds)} s of ${Math.round(state.wait_seconds)}</div>`;
+    } else { box.className = 'pending none'; box.textContent = 'nothing: the participant has not pressed or typed'; }
+    $('#rules').textContent = state.active ? (state.auto ? `rules on · task ${state.task || 'none'} · next: ${(state.cards_for_task || []).join(', ') || 'no card for this task'}` : 'rules off: every request waits for your push') : '';
+    $('#hold').textContent = state.hold ? 'Release' : 'Hold';
+    $('#hold').classList.toggle('on', !!state.hold);
+    $('#hold-state').textContent = state.hold ? `holding · ${state.deferred} deferred` : (state.deferred ? `${state.deferred} deferred` : '');
+    for (const t of TASKS) document.querySelectorAll(`#tasks button[data-task="${t}"]`).forEach((b) => b.classList.toggle('on', state.task === t && b.dataset.action === 'start'));
+    paintLive(state.live || {});
+  } catch (e) {
+    $('#conn').innerHTML = `<span class="dot"></span>${esc(e.message || e)}`;
+  }
+}
+async function loadDecks() { try { paintDecks((await api('/wizard/decks')).decks || []); } catch (e) {} }
+refresh(); loadDecks();
+setInterval(refresh, 1000); setInterval(loadDecks, 15000);
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[
+  {
+    "type": "OCR",
+    "content": {
+      "frame_id": 101,
+      "text": "Terminal: running cargo check",
+      "timestamp": "2026-08-22T10:00:00Z",
+      "file_path": "/data/frames/101.jpg",
+      "offset_index": 0,
+      "app_name": "Terminal",
+      "window_name": "zsh",
+      "tags": [],
+      "frame": null,
+      "frame_name": null,
+      "browser_url": null,
+      "focused": true,
+      "device_name": "MacBook Pro",
+      "text_source": "accessibility"
+    }
+  },
+  {
+    "type": "OCR",
+    "content": {
+      "frame_id": 103,
+      "text": "Slack: #thesis channel open",
+      "timestamp": "2026-08-22T10:00:04Z",
+      "file_path": "/data/frames/103.jpg",
+      "offset_index": 0,
+      "app_name": "Slack",
+      "window_name": "thesis - Slack",
+      "tags": [],
+      "frame": null,
+      "frame_name": null,
+      "browser_url": null,
+      "focused": true,
+      "device_name": "MacBook Pro",
+      "text_source": "accessibility"
+    }
+  }
+]

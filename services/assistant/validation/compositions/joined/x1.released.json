@@ -1,0 +1,253 @@
+{
+ "written_by": "services/assistant/validation/compositions/export_released.py",
+ "configuration": {
+  "env": {
+   "ASSISTANT_EXTENSIONS": "extensions.checklist,extensions.time_window",
+   "ASSISTANT_INITIATIVE_POLICIES": "time_window",
+   "ASSISTANT_UNASKED_HOURS": "HH:MM-HH:MM (here nine hours that open thirteen hours after the card is made)",
+   "ASSISTANT_TIMEZONE": "UTC"
+  },
+  "policy_order": [
+   "time_window",
+   "study_hold",
+   "pause"
+  ]
+ },
+ "card": {
+  "id": "4a6c6988-6514-4358-9fd7-1638d2951166",
+  "intent_id": "51fec469-12a9-4c55-8eb5-f24280b6c44f",
+  "created_at": "2026-11-15T22:34:49.286693Z",
+  "expires_at": "2026-11-16T11:38:59.999904Z",
+  "source_claim_ids": [
+   "585c0035-1b8f-462e-8582-66403cee0845"
+  ],
+  "candidate_id": "4c5e781d-aec0-4806-a7e9-2bba8ebeddb2",
+  "revision": 1,
+  "evidence": {},
+  "validity": "valid",
+  "kind": "action_proposal",
+  "skill": "checklist",
+  "component": "Checklist",
+  "content": {
+   "title": "Release",
+   "items": [
+    {
+     "text": "Update the changelog",
+     "done": false
+    },
+    {
+     "text": "Tag the build",
+     "done": false
+    },
+    {
+     "text": "Notify the team",
+     "done": false
+    }
+   ]
+  },
+  "rationale": "make a checklist for the release: update the changelog, tag the build, notify the team",
+  "memory_uplift": "the release date",
+  "source_summary": "",
+  "placeholders": []
+ },
+ "layout": null,
+ "capabilities": {
+  "capabilities": [
+   {
+    "name": "email",
+    "component": "EmailDraft",
+    "description": "Draft an email to someone, to be reviewed before sending.",
+    "confirm": "Open in Mail",
+    "head": [
+     "to",
+     "subject"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "to",
+      "label": "To",
+      "kind": "list"
+     },
+     {
+      "key": "cc",
+      "label": "Cc",
+      "kind": "list"
+     },
+     {
+      "key": "bcc",
+      "label": "Bcc",
+      "kind": "list"
+     },
+     {
+      "key": "subject",
+      "label": "Subject",
+      "kind": "text"
+     },
+     {
+      "key": "body",
+      "label": "Body",
+      "kind": "long"
+     }
+    ]
+   },
+   {
+    "name": "calendar",
+    "component": "CalendarEvent",
+    "description": "Create a calendar event, a meeting or a reminder (anything with a when), to be reviewed before it is added.",
+    "confirm": "Add to Calendar",
+    "head": [
+     "title",
+     "start",
+     "attendees",
+     "location"
+    ],
+    "when": {
+     "label": "When",
+     "start": "start",
+     "end": "end",
+     "all_day": "all_day"
+    },
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "kind": "text"
+     },
+     {
+      "key": "start",
+      "label": "Start",
+      "kind": "time"
+     },
+     {
+      "key": "end",
+      "label": "End",
+      "kind": "time"
+     },
+     {
+      "key": "all_day",
+      "label": "All day",
+      "kind": "bool"
+     },
+     {
+      "key": "location",
+      "label": "Location",
+      "kind": "text"
+     },
+     {
+      "key": "attendees",
+      "label": "Attendees",
+      "kind": "list"
+     },
+     {
+      "key": "notes",
+      "label": "Notes",
+      "kind": "long"
+     },
+     {
+      "key": "url",
+      "label": "Link",
+      "kind": "text"
+     },
+     {
+      "key": "calendar",
+      "label": "Calendar",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "name": "messaging",
+    "component": "Message",
+    "description": "Send a short chat message to someone, to be reviewed before sending.",
+    "confirm": "Open in Messages",
+    "head": [
+     "to"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "to",
+      "label": "To",
+      "kind": "list"
+     },
+     {
+      "key": "text",
+      "label": "Text",
+      "kind": "long"
+     }
+    ]
+   },
+   {
+    "name": "notes",
+    "component": "Note",
+    "description": "Write a note to keep: something said or shown that the user wants to write down, look up later or remember.",
+    "confirm": "Save to Notes",
+    "head": [
+     "title"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "kind": "text"
+     },
+     {
+      "key": "body",
+      "label": "Body",
+      "kind": "long"
+     },
+     {
+      "key": "folder",
+      "label": "Folder",
+      "kind": "text"
+     }
+    ]
+   },
+   {
+    "name": "checklist",
+    "component": "Checklist",
+    "description": "Make a checklist: a titled list of things to do, each one ticked off when done, to be reviewed before it is saved.",
+    "confirm": "Save to Reminders",
+    "head": [
+     "title",
+     "items"
+    ],
+    "when": null,
+    "fields": [
+     {
+      "key": "title",
+      "label": "Title",
+      "kind": "text"
+     },
+     {
+      "key": "items",
+      "label": "Items",
+      "kind": "items",
+      "fields": [
+       {
+        "key": "text",
+        "label": "Item",
+        "kind": "text"
+       },
+       {
+        "key": "done",
+        "label": "Done",
+        "kind": "bool"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "cards": {
+   "recall_card": {
+    "decides": false
+   },
+   "action_proposal": {
+    "decides": true
+   }
+  }
+ }
+}

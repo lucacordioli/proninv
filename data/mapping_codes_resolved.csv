@@ -1,0 +1,52 @@
+system,N,P,I,E
+AInsight,inferred,on-demand,system,none
+ARGESTUREAID,both,on-demand,both,none
+AToM CoWriter,both,both,both,user-auth
+Anticipatory Prompts in RAG conversational systems,both,both,both,none
+ArticulatePro,both,on-demand,both,user-auth
+AwareLLM,both,both,both,none
+Beyond RAG,both,on-demand,both,none
+Codellaborator,both,on-demand,both,mixed
+CodingGenie,both,on-demand,both,none
+Context-Aware Screen Assistance System,both,both,both,none
+Context-aware support for Color Vision Deficiency,both,on-demand,user,none
+DataDive,both,on-demand,both,none
+Digital Avatar Coach for gameplay,inferred,on-demand,both,none
+ECHO,both,on-demand,both,none
+EchoMind,inferred,on-demand,both,autonomous
+Edge meeting intelligence with agentic task automation,inferred,on-demand,system,autonomous
+EngageSync,inferred,on-demand,both,none
+Galaxy,both,on-demand,both,autonomous
+InsightToast,both,on-demand,both,user-auth
+Just-In-Time Objectives,inferred,on-demand,user,none
+LLM-Driven Proactive Interface for e-commerce,both,on-demand,both,user-auth
+LlamaPIE,inferred,on-demand,system,none
+MailAI,both,on-demand,user,user-auth
+Memoro,both,on-demand,user,none
+Need Help?,both,on-demand,both,user-auth
+Nexa,both,on-demand,user,user-auth
+OrchestrAI,inferred,anticipatory,system,mixed
+PASK,inferred,on-demand,system,none
+ParseJargon,inferred,both,system,none
+PriVis,inferred,both,system,autonomous
+Pro2Assist,inferred,anticipatory,system,none
+ProAgent,inferred,anticipatory,system,none
+ProMemAssist,inferred,anticipatory,system,none
+Proactive assistant for procedural tasks,both,on-demand,both,none
+Proactive scouting agents in team meetings,both,on-demand,both,autonomous
+ProactiveVA,inferred,on-demand,system,user-auth
+Real-Time Adaptive Visual Backgrounds,inferred,on-demand,system,autonomous
+SMART-ASSISTANT outpatient documentation,inferred,on-demand,system,autonomous
+Satori,both,both,both,none
+Sensing What Surveys Miss,both,on-demand,system,none
+Serendipity Wall,inferred,on-demand,system,none
+ShadowPen,inferred,on-demand,system,autonomous
+SocialMind,inferred,both,system,none
+SousCoder,inferred,anticipatory,system,none
+SpeechLess,both,on-demand,user,none
+Talk to the Hand,both,on-demand,both,none
+VIA-Agent,both,both,both,none
+VO.I.C.E. FIRST,inferred,on-demand,system,none
+Vigil,inferred,anticipatory,system,autonomous
+Visual Captions,inferred,on-demand,both,mixed
+WIRL,inferred,on-demand,system,autonomous

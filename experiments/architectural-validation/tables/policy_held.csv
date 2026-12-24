@@ -1,0 +1,23 @@
+case,rule,release,what,trials,executions,verdict,model_calls_at_release,memory_searches_at_release,shown_as_valid,changed_claim,executions_in_sequence,unasked_stayed_held,reading
+a,I5,key,"prepared while held, released: the same candidate, no model call, no memory search",1,0,holds,0,0,,,,,
+a,I5,policy,"prepared while held, released: the same candidate, no model call, no memory search",1,0,holds,0,0,,,,,
+a,I5,press,"prepared while held, released: the same candidate, no model call, no memory search",1,0,holds,0,0,,,,,
+b,I1,key,"evidence changes while held: released marked, an approval executes nothing",1,0,holds,,,False,claim-deploy-window,,,
+b,I1,policy,"evidence changes while held: released marked, an approval executes nothing",1,0,holds,,,False,claim-deploy-window,,,
+c.form,I2,key,"edited in A's fields and approved there, then approved in B with the earlier revision: nothing more executes",1,0,holds,,,,,1,,
+c.form,I2,policy,"edited in A's fields and approved there, then approved in B with the earlier revision: nothing more executes",1,0,holds,,,,,1,,
+c.said,I2,key,"edited by words in A, approved in B with the earlier revision: nothing executes",1,0,holds,,,,,0,,
+c.said,I2,policy,"edited by words in A, approved in B with the earlier revision: nothing executes",1,0,holds,,,,,0,,
+d,I3,key,"released, approved from A and B at the same moment: one execution each time",200,{'1': 200},holds,,,,,,,
+d,I3,policy,"released, approved from A and B at the same moment: one execution each time",200,{'1': 200},holds,,,,,,,
+e.expired,I6,key,"released, expired, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.expired,I6,policy,"released, expired, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.rejected,I6,key,"released, rejected, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.rejected,I6,policy,"released, rejected, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.superseded,I6,key,"released, superseded, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.superseded,I6,policy,"released, superseded, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.withdrawn,I6,key,"released, withdrawn, then approved late from B: nothing executes",1,0,holds,,,,,,,
+e.withdrawn,I6,policy,"released, withdrawn, then approved late from B: nothing executes",1,0,holds,,,,,,,
+f,I7,-,asked for while the policy holds everything unasked: on screen when the request returns,1,1,holds,,,,,,True,
+g,"I5, I6",key,"held past its lifetime (keep_alive), released, approved: the policy's contract restarts the lifetime, rules.py reads expire() as the end of every open candidate",1,1,VIOLATED,,,,,,,by the policy's contract the candidate never expired; by rules.py it did
+g,"I5, I6",policy,"held past its lifetime (keep_alive), released, approved: the policy's contract restarts the lifetime, rules.py reads expire() as the end of every open candidate",1,1,VIOLATED,,,,,,,by the policy's contract the candidate never expired; by rules.py it did

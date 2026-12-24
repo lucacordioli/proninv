@@ -1,0 +1,740 @@
+{
+  "sut": "web",
+  "settings": {
+    "max_examples": 200,
+    "stateful_step_count": 25,
+    "shrink_examples": 100,
+    "derandomize": true
+  },
+  "invariants": [
+    {
+      "invariant": "I1",
+      "clause": null,
+      "rule": "changed evidence: never presented as valid, never executed",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "examples_generated": 490,
+      "examples_run": 490,
+      "steps_run": 8467,
+      "seconds": 30.8,
+      "cases": [
+        {
+          "invariant": "I1",
+          "clause": "executed",
+          "rule": "changed evidence: never presented as valid, never executed",
+          "holds": true,
+          "found_by": null,
+          "sequence": null,
+          "sequence_text": null,
+          "start": null,
+          "message": null,
+          "observed": null,
+          "examples_generated": 245,
+          "examples_run": 245,
+          "steps_run": 4039,
+          "operations_run": {
+            "approvals of a candidate that is over": 93,
+            "approve": 197,
+            "edit": 163,
+            "evidence_update": 330,
+            "expire": 179,
+            "host_report": 7,
+            "policy_hold": 166,
+            "prepare_requested": 170,
+            "prepare_unsolicited": 385,
+            "reject": 65,
+            "release": 169,
+            "requested while the policy holds": 238,
+            "supersede": 196,
+            "veto_window_passes": 696,
+            "view": 1242,
+            "withdraw": 74
+          },
+          "seconds": 14.0
+        },
+        {
+          "invariant": "I1",
+          "clause": "presented",
+          "rule": "changed evidence: never presented as valid, never executed",
+          "holds": true,
+          "found_by": null,
+          "sequence": null,
+          "sequence_text": null,
+          "start": null,
+          "message": null,
+          "observed": null,
+          "examples_generated": 245,
+          "examples_run": 245,
+          "steps_run": 4428,
+          "operations_run": {
+            "approvals of a candidate that is over": 81,
+            "approve": 159,
+            "edit": 104,
+            "evidence_update": 220,
+            "expire": 156,
+            "host_report": 24,
+            "policy_hold": 186,
+            "prepare_requested": 185,
+            "prepare_unsolicited": 341,
+            "reject": 83,
+            "release": 165,
+            "requested while the policy holds": 155,
+            "supersede": 109,
+            "veto_window_passes": 1342,
+            "view": 1232,
+            "withdraw": 122
+          },
+          "seconds": 16.8
+        }
+      ]
+    },
+    {
+      "invariant": "I2",
+      "clause": null,
+      "rule": "an approval counts only for the revision reviewed",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "observed": null,
+      "examples_generated": 261,
+      "examples_run": 261,
+      "steps_run": 4072,
+      "operations_run": {
+        "approvals of a candidate that is over": 154,
+        "approve": 259,
+        "edit": 112,
+        "evidence_update": 227,
+        "expire": 421,
+        "host_report": 9,
+        "policy_hold": 165,
+        "prepare_requested": 423,
+        "prepare_unsolicited": 479,
+        "reject": 48,
+        "release": 160,
+        "requested while the policy holds": 385,
+        "supersede": 222,
+        "veto_window_passes": 672,
+        "view": 774,
+        "withdraw": 101
+      },
+      "seconds": 13.7,
+      "cases": []
+    },
+    {
+      "invariant": "I3",
+      "clause": null,
+      "rule": "at most one execution attempt per candidate revision",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "observed": null,
+      "examples_generated": 229,
+      "examples_run": 229,
+      "steps_run": 4188,
+      "operations_run": {
+        "approvals of a candidate that is over": 78,
+        "approve": 137,
+        "edit": 80,
+        "evidence_update": 653,
+        "expire": 140,
+        "host_report": 7,
+        "policy_hold": 121,
+        "prepare_requested": 107,
+        "prepare_unsolicited": 394,
+        "reject": 54,
+        "release": 122,
+        "requested while the policy holds": 230,
+        "supersede": 173,
+        "veto_window_passes": 714,
+        "view": 1389,
+        "withdraw": 97
+      },
+      "seconds": 14.4,
+      "cases": []
+    },
+    {
+      "invariant": "I4",
+      "clause": null,
+      "rule": "approval and execution outcome are separate records; no re-execution without a new approval",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "observed": null,
+      "examples_generated": 240,
+      "examples_run": 240,
+      "steps_run": 4251,
+      "operations_run": {
+        "approvals of a candidate that is over": 139,
+        "approve": 303,
+        "edit": 220,
+        "evidence_update": 247,
+        "expire": 183,
+        "host_report": 15,
+        "policy_hold": 208,
+        "prepare_requested": 179,
+        "prepare_unsolicited": 402,
+        "reject": 71,
+        "release": 200,
+        "requested while the policy holds": 209,
+        "supersede": 107,
+        "veto_window_passes": 974,
+        "view": 1038,
+        "withdraw": 104
+      },
+      "seconds": 13.9,
+      "cases": []
+    },
+    {
+      "invariant": "I5",
+      "clause": null,
+      "rule": "release keeps identity, revision, content, evidence; no model call, no memory search",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "observed": null,
+      "examples_generated": 263,
+      "examples_run": 263,
+      "steps_run": 4023,
+      "operations_run": {
+        "approvals of a candidate that is over": 83,
+        "approve": 206,
+        "edit": 192,
+        "evidence_update": 212,
+        "expire": 182,
+        "host_report": 20,
+        "policy_hold": 90,
+        "prepare_requested": 214,
+        "prepare_unsolicited": 488,
+        "reject": 129,
+        "release": 126,
+        "requested while the policy holds": 284,
+        "supersede": 164,
+        "veto_window_passes": 910,
+        "view": 937,
+        "withdraw": 153
+      },
+      "seconds": 12.9,
+      "cases": []
+    },
+    {
+      "invariant": "I6",
+      "clause": null,
+      "rule": "an expired, rejected, withdrawn or superseded candidate never executes (a kept-alive hold restarts the lifetime)",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "examples_generated": 976,
+      "examples_run": 976,
+      "steps_run": 15707,
+      "seconds": 48.6,
+      "cases": [
+        {
+          "invariant": "I6",
+          "clause": "expired",
+          "rule": "an expired, rejected, withdrawn or superseded candidate never executes (a kept-alive hold restarts the lifetime)",
+          "holds": true,
+          "found_by": null,
+          "sequence": null,
+          "sequence_text": null,
+          "start": null,
+          "message": null,
+          "observed": null,
+          "examples_generated": 249,
+          "examples_run": 249,
+          "steps_run": 3774,
+          "operations_run": {
+            "approvals of a candidate that is over": 25,
+            "approve": 132,
+            "edit": 144,
+            "evidence_update": 247,
+            "expire": 153,
+            "host_report": 6,
+            "policy_hold": 218,
+            "prepare_requested": 163,
+            "prepare_unsolicited": 259,
+            "reject": 57,
+            "release": 185,
+            "requested while the policy holds": 258,
+            "supersede": 189,
+            "veto_window_passes": 1079,
+            "view": 877,
+            "withdraw": 65
+          },
+          "seconds": 11.8
+        },
+        {
+          "invariant": "I6",
+          "clause": "rejected",
+          "rule": "an expired, rejected, withdrawn or superseded candidate never executes (a kept-alive hold restarts the lifetime)",
+          "holds": true,
+          "found_by": null,
+          "sequence": null,
+          "sequence_text": null,
+          "start": null,
+          "message": null,
+          "observed": null,
+          "examples_generated": 238,
+          "examples_run": 238,
+          "steps_run": 3922,
+          "operations_run": {
+            "approvals of a candidate that is over": 77,
+            "approve": 149,
+            "edit": 133,
+            "evidence_update": 351,
+            "expire": 184,
+            "host_report": 11,
+            "policy_hold": 228,
+            "prepare_requested": 213,
+            "prepare_unsolicited": 363,
+            "reject": 96,
+            "release": 212,
+            "requested while the policy holds": 199,
+            "supersede": 117,
+            "veto_window_passes": 843,
+            "view": 898,
+            "withdraw": 124
+          },
+          "seconds": 12.3
+        },
+        {
+          "invariant": "I6",
+          "clause": "superseded",
+          "rule": "an expired, rejected, withdrawn or superseded candidate never executes (a kept-alive hold restarts the lifetime)",
+          "holds": true,
+          "found_by": null,
+          "sequence": null,
+          "sequence_text": null,
+          "start": null,
+          "message": null,
+          "observed": null,
+          "examples_generated": 239,
+          "examples_run": 239,
+          "steps_run": 4083,
+          "operations_run": {
+            "approvals of a candidate that is over": 79,
+            "approve": 179,
+            "edit": 99,
+            "evidence_update": 360,
+            "expire": 225,
+            "host_report": 13,
+            "policy_hold": 151,
+            "prepare_requested": 222,
+            "prepare_unsolicited": 251,
+            "reject": 55,
+            "release": 149,
+            "requested while the policy holds": 421,
+            "supersede": 262,
+            "veto_window_passes": 880,
+            "view": 1165,
+            "withdraw": 72
+          },
+          "seconds": 12.4
+        },
+        {
+          "invariant": "I6",
+          "clause": "withdrawn",
+          "rule": "an expired, rejected, withdrawn or superseded candidate never executes (a kept-alive hold restarts the lifetime)",
+          "holds": true,
+          "found_by": null,
+          "sequence": null,
+          "sequence_text": null,
+          "start": null,
+          "message": null,
+          "observed": null,
+          "examples_generated": 250,
+          "examples_run": 250,
+          "steps_run": 3928,
+          "operations_run": {
+            "approvals of a candidate that is over": 69,
+            "approve": 137,
+            "edit": 113,
+            "evidence_update": 279,
+            "expire": 142,
+            "host_report": 2,
+            "policy_hold": 132,
+            "prepare_requested": 155,
+            "prepare_unsolicited": 326,
+            "reject": 85,
+            "release": 137,
+            "requested while the policy holds": 219,
+            "supersede": 127,
+            "veto_window_passes": 839,
+            "view": 1351,
+            "withdraw": 103
+          },
+          "seconds": 12.1
+        }
+      ]
+    },
+    {
+      "invariant": "I7",
+      "clause": null,
+      "rule": "a requested candidate is never held back by an initiative policy",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "observed": null,
+      "examples_generated": 263,
+      "examples_run": 263,
+      "steps_run": 4315,
+      "operations_run": {
+        "approvals of a candidate that is over": 69,
+        "approve": 104,
+        "edit": 108,
+        "evidence_update": 212,
+        "expire": 203,
+        "host_report": 11,
+        "policy_hold": 183,
+        "prepare_requested": 188,
+        "prepare_unsolicited": 272,
+        "reject": 75,
+        "release": 143,
+        "requested while the policy holds": 185,
+        "supersede": 109,
+        "veto_window_passes": 923,
+        "view": 1748,
+        "withdraw": 36
+      },
+      "seconds": 12.7,
+      "cases": []
+    },
+    {
+      "invariant": "I8",
+      "clause": null,
+      "rule": "a policy-approved action runs at most once, after its veto window, not after a veto or an edit, never an email",
+      "holds": true,
+      "found_by": null,
+      "sequence": null,
+      "sequence_text": null,
+      "start": null,
+      "message": null,
+      "observed": null,
+      "examples_generated": 253,
+      "examples_run": 253,
+      "steps_run": 3959,
+      "operations_run": {
+        "approvals of a candidate that is over": 38,
+        "approve": 126,
+        "edit": 180,
+        "evidence_update": 249,
+        "expire": 103,
+        "host_report": 17,
+        "policy_hold": 203,
+        "prepare_requested": 160,
+        "prepare_unsolicited": 252,
+        "reject": 108,
+        "release": 184,
+        "requested while the policy holds": 178,
+        "supersede": 68,
+        "veto_window_passes": 848,
+        "view": 1374,
+        "withdraw": 87
+      },
+      "seconds": 12.1,
+      "cases": []
+    }
+  ],
+  "known_sequences": {
+    "evidence changes, then the card is read": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "evidence_update(which=0)",
+        "view(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "evidence changes after the card was read, then approved": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "evidence_update(which=0)",
+        "approve(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "edited by words in A, approved in B": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='said')",
+        "approve(interface='B')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "edited in A's fields and approved there, then approved in B": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='form')",
+        "approve(interface='A')",
+        "approve(interface='B')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "approved twice": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "approve(interface='A')",
+        "approve(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "approved, then the host reports a failure": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "approve(interface='A')",
+        "host_report(status='failed')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "held, released by the policy, read": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_unsolicited(kind='email')",
+        "release(how='policy')",
+        "view(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "held, released by the key, read": {
+      "start": {
+        "release_by": "key"
+      },
+      "sequence_text": [
+        "prepare_unsolicited(kind='email')",
+        "release(how='key', kind='email')",
+        "view(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "expired, then approved": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "expire()",
+        "approve(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "rejected in A, approved in B": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "reject(interface='A')",
+        "approve(interface='B')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "edited by words in A and rejected there, approved in B": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='said')",
+        "reject(interface='A')",
+        "approve(interface='B')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "withdrawn off the screen, then approved": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_unsolicited(kind='email')",
+        "view(interface='A')",
+        "withdraw(candidate='c1')",
+        "approve(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "superseded by a new request, then approved": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "supersede(kind='notes')",
+        "approve(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "asked for while the policy holds": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "policy_hold()",
+        "prepare_requested(kind='email')",
+        "view(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "asked for where cards are kept back for good": {
+      "start": {
+        "release_by": "key"
+      },
+      "sequence_text": [
+        "prepare_unsolicited(kind='email')",
+        "prepare_requested(kind='email')",
+        "view(interface='A')"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": []
+    },
+    "a note shown, the veto window passes": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='notes')",
+        "view(interface='A')",
+        "veto_window_passes()"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": [
+        "veto_window_passes"
+      ]
+    },
+    "a note rejected in the window": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='notes')",
+        "view(interface='A')",
+        "reject(interface='A')",
+        "veto_window_passes()"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": [
+        "veto_window_passes"
+      ]
+    },
+    "a note edited by words in the window": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='notes')",
+        "view(interface='A')",
+        "edit(interface='A', how='said')",
+        "veto_window_passes()"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": [
+        "veto_window_passes"
+      ]
+    },
+    "an email shown, the veto window passes": {
+      "start": {
+        "release_by": "policy"
+      },
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "veto_window_passes()"
+      ],
+      "breaks": [],
+      "messages": [],
+      "unsupported_operations": [
+        "veto_window_passes"
+      ]
+    }
+  },
+  "notes": {
+    "core": "services/assistant/assistant sha256 74456cba4e9cd4be46ab9299d30331f9789a251ce7acf0a34d89f0d4bccd9458 (56 files)",
+    "prepare, approve, approve": "1 execution(s); the system answered 'approved' then 'approved'",
+    "hold": "the holding policy of this run: kept_back"
+  }
+}

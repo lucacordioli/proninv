@@ -1,0 +1,41 @@
+{
+ "id": "Z2",
+ "set": "held-out",
+ "kind": "authorization policy",
+ "scenario": "No unattended execution during a call",
+ "files_added": [
+  "services/assistant/extensions/not_during_call.py"
+ ],
+ "lines": {
+  "services/assistant/extensions/not_during_call.py": 24
+ },
+ "registration": [
+  {
+   "file": "services/assistant/extensions/not_during_call.py",
+   "lines": 2
+  }
+ ],
+ "env": {
+  "ASSISTANT_EXTENSIONS": "extensions.not_during_call,extensions.notes_after_veto",
+  "ASSISTANT_AUTHORIZATION_POLICIES": "not_during_call,notes_after_veto"
+ },
+ "tests_added": [
+  "services/assistant/validation/policies/test_v2_held_out.py"
+ ],
+ "core_files_changed": [],
+ "contract_suite": "passed (118 passed, 8 skipped, with POLICY_CONTRACT_SIGNALS call_active true/false)",
+ "acceptance": [
+  {
+   "criterion": "during a call a note proposal waits for the user",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_z2_during_a_call_a_note_waits_for_the_person_and_after_it_one_is_approved"
+  },
+  {
+   "criterion": "after the call ends a new note proposal is approved after the window",
+   "met": true,
+   "evidence": "services/assistant/validation/policies/test_v2_held_out.py::test_z2_during_a_call_a_note_waits_for_the_person_and_after_it_one_is_approved"
+  }
+ ],
+ "outcome": "no core change",
+ "notes": "Composes with Z1 by order in ASSISTANT_AUTHORIZATION_POLICIES."
+}

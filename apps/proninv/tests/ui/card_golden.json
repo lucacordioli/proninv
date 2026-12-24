@@ -1,0 +1,1445 @@
+{
+ "email, full · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"follow\">from memory: Mirna asked for the figures on Monday</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"follow\">from memory: Mirna asked for the figures on Monday</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, full · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "email, full · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, needed · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">Mirna</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To <span class=\"muted\">(needed)</span></b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"Mirna\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "Mirna"
+     ],
+     "cc": [],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">Mirna</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To <span class=\"muted\">(needed)</span></b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"Mirna\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, needed · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>To (address)</b><input data-need=\"to\" type=\"email\" value=\"Mirna\" placeholder=\"To (address)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "Mirna"
+     ],
+     "cc": [],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {
+     "to": [
+      "Mirna"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>To (address)</b><input data-need=\"to\" type=\"email\" value=\"Mirna\" placeholder=\"To (address)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "email, needed · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>To (address)</b><input data-need=\"to\" type=\"email\" value=\"Mirna\" placeholder=\"To (address)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "Mirna"
+     ],
+     "cc": [],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {
+     "to": [
+      "Mirna"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>To (address)</b><input data-need=\"to\" type=\"email\" value=\"Mirna\" placeholder=\"To (address)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, placeholders · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"standin\">(no subject)</span></div><div class=\"field\"><b>Body</b><span class=\"standin\">(nothing to say yet)</span></div><div class=\"follow warn\">nothing filled Subject, Body — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject <span class=\"muted\">(nothing filled this)</span></b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"(no subject)\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">(nothing to say yet)</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "(no subject)",
+     "body": "(nothing to say yet)"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"standin\">(no subject)</span></div><div class=\"field\"><b>Body</b><span class=\"standin\">(nothing to say yet)</span></div><div class=\"follow warn\">nothing filled Subject, Body — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject <span class=\"muted\">(nothing filled this)</span></b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"(no subject)\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">(nothing to say yet)</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, placeholders · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one standin\">(no subject)</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "(no subject)",
+     "body": "(nothing to say yet)"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one standin\">(no subject)</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "email, placeholders · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one standin\">(no subject)</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "(no subject)",
+     "body": "(nothing to say yet)"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one standin\">(no subject)</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, edited · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {
+     "cc": [
+      "luca@campus.example",
+      "nadia@campus.example"
+     ],
+     "subject": "Slides",
+     "body": null
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example, nadia@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Slides\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\"></textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, edited · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "email, edited · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, rejected · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": false
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">recorded: rejected</span></div></div></div></div>"
+ },
+ "email, rejected · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "email, rejected · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, full · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – 18:00</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T18:00\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – 18:00</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T18:00\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, full · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "event, full · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, all day · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov · all day</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\" checked></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": null,
+     "all_day": true,
+     "location": "Room 3.2",
+     "attendees": [],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov · all day</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\" checked></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, all day · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": null,
+     "all_day": true,
+     "location": "Room 3.2",
+     "attendees": [],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "event, all day · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": null,
+     "all_day": true,
+     "location": "Room 3.2",
+     "attendees": [],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, two days · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – Thu 19 Nov, 12:30</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-19T12:30\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\"></textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-19T12:30:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": null,
+     "url": null,
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – Thu 19 Nov, 12:30</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-19T12:30\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\"></textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, two days · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-19T12:30:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": null,
+     "url": null,
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "event, two days · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-19T12:30:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": null,
+     "url": null,
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, needed · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(needed)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Start <span class=\"muted\">(needed)</span></b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-16T10:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "",
+     "start": null,
+     "end": null,
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {
+     "start": "2026-11-16T10:00:00+01:00"
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(needed)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Start <span class=\"muted\">(needed)</span></b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-16T10:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, needed · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div><div class=\"field\"><b>Start</b><input data-need=\"start\" type=\"text\" value=\"2026-11-16T10:00:00+01:00\" placeholder=\"Start\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "",
+     "start": null,
+     "end": null,
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {
+     "start": "2026-11-16T10:00:00+01:00"
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div><div class=\"field\"><b>Start</b><input data-need=\"start\" type=\"text\" value=\"2026-11-16T10:00:00+01:00\" placeholder=\"Start\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "event, needed · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div><div class=\"field\"><b>Start</b><input data-need=\"start\" type=\"text\" value=\"2026-11-16T10:00:00+01:00\" placeholder=\"Start\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "",
+     "start": null,
+     "end": null,
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {
+     "start": "2026-11-16T10:00:00+01:00"
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div><div class=\"field\"><b>Start</b><input data-need=\"start\" type=\"text\" value=\"2026-11-16T10:00:00+01:00\" placeholder=\"Start\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, placeholders · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – 18:00</span></div><div class=\"field\"><b>Title</b><span class=\"standin\">(untitled event)</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"follow warn\">nothing filled Title — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(nothing filled this)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"(untitled event)\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T18:00\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "(untitled event)",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – 18:00</span></div><div class=\"field\"><b>Title</b><span class=\"standin\">(untitled event)</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"follow warn\">nothing filled Title — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(nothing filled this)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"(untitled event)\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T18:00\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, placeholders · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled event)</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "(untitled event)",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled event)</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "event, placeholders · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled event)</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "(untitled event)",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled event)</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, edited · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – 18:00</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T17:00\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T18:00\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\"></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"Room 3.2\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example, mirna@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {
+     "start": "2026-11-18T16:30:00+01:00",
+     "all_day": true,
+     "location": null,
+     "attendees": [
+      "giulia@campus.example"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>When</b><span class=\"\">Wed 18 Nov, 17:00 – 18:00</span></div><div class=\"field\"><b>Title</b><span class=\"\">Reading group with Giulia</span></div><div class=\"field\"><b>Location</b><span class=\"\">Room 3.2</span></div><div class=\"field\"><b>Attendees</b><span class=\"\">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\"><b>Notes</b><span class=\"\">Chapter 4; bring the figures</span></div><div class=\"field\"><b>Link</b><span class=\"\">https://example.org/call</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"Reading group with Giulia\"></div><div class=\"field\"><b>Start</b><input data-field=\"start\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T16:30\"></div><div class=\"field\"><b>End</b><input data-field=\"end\" data-kind=\"time\" type=\"datetime-local\" value=\"2026-11-18T18:00\"></div><div class=\"field\"><b>All day</b><label><input data-field=\"all_day\" data-kind=\"bool\" type=\"checkbox\" checked></label></div><div class=\"field\"><b>Location</b><input data-field=\"location\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Attendees</b><input data-field=\"attendees\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"giulia@campus.example\"></div><div class=\"field\"><b>Notes</b><textarea data-field=\"notes\" data-kind=\"text\" rows=\"3\">Chapter 4; bring the figures</textarea></div><div class=\"field\"><b>Link</b><input data-field=\"url\" data-kind=\"text\" type=\"text\" value=\"https://example.org/call\"></div><div class=\"field\"><b>Calendar</b><input data-field=\"calendar\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "event, edited · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "event, edited · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Add to Calendar</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "CalendarEvent",
+    "content": {
+     "title": "Reading group with Giulia",
+     "start": "2026-11-18T17:00:00+01:00",
+     "end": "2026-11-18T18:00:00+01:00",
+     "all_day": false,
+     "location": "Room 3.2",
+     "attendees": [
+      "giulia@campus.example",
+      "mirna@campus.example"
+     ],
+     "notes": "Chapter 4; bring the figures",
+     "url": "https://example.org/call",
+     "calendar": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">Reading group with Giulia</span></div><div class=\"field\" data-k=\"start\"><b>Start</b><span class=\"one \">Wed 18 Nov, 17:00</span></div><div class=\"field\" data-k=\"attendees\"><b>Attendees</b><span class=\"one \">giulia@campus.example, mirna@campus.example</span></div><div class=\"field\" data-k=\"location\"><b>Location</b><span class=\"one \">Room 3.2</span></div><div class=\"blk fold\">Chapter 4; bring the figures</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Add to Calendar</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "message, full · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">+39 333 1234567</span></div><div class=\"field\"><b>Text</b><span class=\"\">Running ten minutes late</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"+39 333 1234567\"></div><div class=\"field\"><b>Text</b><textarea data-field=\"text\" data-kind=\"text\" rows=\"3\">Running ten minutes late</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "+39 333 1234567",
+     "text": "Running ten minutes late"
+    },
+    "overrides": {
+     "to": [
+      "+39 333 1234567"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">+39 333 1234567</span></div><div class=\"field\"><b>Text</b><span class=\"\">Running ten minutes late</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"+39 333 1234567\"></div><div class=\"field\"><b>Text</b><textarea data-field=\"text\" data-kind=\"text\" rows=\"3\">Running ten minutes late</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "message, full · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Messages</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "+39 333 1234567",
+     "text": "Running ten minutes late"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Messages</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "message, full · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Messages</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "+39 333 1234567",
+     "text": "Running ten minutes late"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Messages</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "message, needed · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">Sarah</span></div><div class=\"field\"><b>Text</b><span class=\"\">Running ten minutes late</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To <span class=\"muted\">(needed)</span></b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"Sarah\"></div><div class=\"field\"><b>Text</b><textarea data-field=\"text\" data-kind=\"text\" rows=\"3\">Running ten minutes late</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "Sarah",
+     "text": "Running ten minutes late"
+    },
+    "overrides": {
+     "to": [
+      "Sarah"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">Sarah</span></div><div class=\"field\"><b>Text</b><span class=\"\">Running ten minutes late</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To <span class=\"muted\">(needed)</span></b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"Sarah\"></div><div class=\"field\"><b>Text</b><textarea data-field=\"text\" data-kind=\"text\" rows=\"3\">Running ten minutes late</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "message, needed · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>To (number or Apple ID)</b><input data-need=\"to\" type=\"text\" value=\"Sarah\" placeholder=\"To (number or Apple ID)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Open in Messages</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "Sarah",
+     "text": "Running ten minutes late"
+    },
+    "overrides": {
+     "to": [
+      "Sarah"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>To (number or Apple ID)</b><input data-need=\"to\" type=\"text\" value=\"Sarah\" placeholder=\"To (number or Apple ID)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Messages</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "message, needed · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>To (number or Apple ID)</b><input data-need=\"to\" type=\"text\" value=\"Sarah\" placeholder=\"To (number or Apple ID)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Open in Messages</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "Sarah",
+     "text": "Running ten minutes late"
+    },
+    "overrides": {
+     "to": [
+      "Sarah"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"blk fold\">Running ten minutes late</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>To (number or Apple ID)</b><input data-need=\"to\" type=\"text\" value=\"Sarah\" placeholder=\"To (number or Apple ID)\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Messages</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "message, placeholders · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">+39 333 1234567</span></div><div class=\"field\"><b>Text</b><span class=\"standin\">(nothing to say yet)</span></div><div class=\"follow warn\">nothing filled Text — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"+39 333 1234567\"></div><div class=\"field\"><b>Text</b><textarea data-field=\"text\" data-kind=\"text\" rows=\"3\">(nothing to say yet)</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "+39 333 1234567",
+     "text": "(nothing to say yet)"
+    },
+    "overrides": {
+     "to": [
+      "+39 333 1234567"
+     ]
+    },
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">+39 333 1234567</span></div><div class=\"field\"><b>Text</b><span class=\"standin\">(nothing to say yet)</span></div><div class=\"follow warn\">nothing filled Text — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"+39 333 1234567\"></div><div class=\"field\"><b>Text</b><textarea data-field=\"text\" data-kind=\"text\" rows=\"3\">(nothing to say yet)</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "message, placeholders · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Messages</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "+39 333 1234567",
+     "text": "(nothing to say yet)"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Messages</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "message, placeholders · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Messages</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Message",
+    "content": {
+     "to": "+39 333 1234567",
+     "text": "(nothing to say yet)"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">+39 333 1234567</span></div><div class=\"blk fold\">(nothing to say yet)</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Messages</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "note, full · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>Title</b><span class=\"\">ELIZA</span></div><div class=\"field\"><b>Body</b><span class=\"\">keywords and transforms, 1966</span></div><div class=\"field\"><b>Folder</b><span class=\"\">MITA</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"ELIZA\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">keywords and transforms, 1966</textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"MITA\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "ELIZA",
+     "body": "keywords and transforms, 1966",
+     "folder": "MITA"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>Title</b><span class=\"\">ELIZA</span></div><div class=\"field\"><b>Body</b><span class=\"\">keywords and transforms, 1966</span></div><div class=\"field\"><b>Folder</b><span class=\"\">MITA</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"ELIZA\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">keywords and transforms, 1966</textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"MITA\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "note, full · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "ELIZA",
+     "body": "keywords and transforms, 1966",
+     "folder": "MITA"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "note, full · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "ELIZA",
+     "body": "keywords and transforms, 1966",
+     "folder": "MITA"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "note, needed · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(needed)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\"></textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "",
+     "body": "",
+     "folder": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(needed)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\"></textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "note, needed · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "",
+     "body": "",
+     "folder": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "note, needed · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div></div><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "",
+     "body": "",
+     "folder": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"need\"><div class=\"field\"><b>Title</b><input data-need=\"title\" type=\"text\" value=\"\" placeholder=\"Title\"></div></div><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "note, placeholders · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>Title</b><span class=\"standin\">(untitled)</span></div><div class=\"field\"><b>Body</b><span class=\"standin\">(empty note)</span></div><div class=\"follow warn\">nothing filled Title, Body — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(nothing filled this)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"(untitled)\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">(empty note)</textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "(untitled)",
+     "body": "(empty note)",
+     "folder": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>Title</b><span class=\"standin\">(untitled)</span></div><div class=\"field\"><b>Body</b><span class=\"standin\">(empty note)</span></div><div class=\"follow warn\">nothing filled Title, Body — edit below before you confirm</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><details class=\"disclosure edit\" open><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title <span class=\"muted\">(nothing filled this)</span></b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"(untitled)\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">(empty note)</textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "note, placeholders · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled)</span></div><div class=\"blk fold\">(empty note)</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "(untitled)",
+     "body": "(empty note)",
+     "folder": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled)</span></div><div class=\"blk fold\">(empty note)</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "note, placeholders · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled)</span></div><div class=\"blk fold\">(empty note)</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "(untitled)",
+     "body": "(empty note)",
+     "folder": null
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one standin\">(untitled)</span></div><div class=\"blk fold\">(empty note)</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "proposal with a layout · window": {
+  "shown": "<div><div class=\"ucard reminder\"><h3>a note on ELIZA</h3><div class=\"blk\">Speech is slow.<br>Reading is faster.</div><div class=\"blk em\"><ul><li>speech: 39 bps</li><li>reading: 65 bps</li></ul></div><div class=\"blk\"><blockquote>\"around 65 bps\"</blockquote></div><div class=\"blk kv\"><b>speech</b><span>39 bps</span><b>when</b><span>today, 10:42</span></div><div class=\"follow\">Ask about reading speed?</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"ELIZA\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">keywords and transforms, 1966</textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"MITA\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "ELIZA",
+     "body": "keywords and transforms, 1966",
+     "folder": "MITA"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard reminder\"><h3>a note on ELIZA</h3><div class=\"blk\">Speech is slow.<br>Reading is faster.</div><div class=\"blk em\"><ul><li>speech: 39 bps</li><li>reading: 65 bps</li></ul></div><div class=\"blk\"><blockquote>\"around 65 bps\"</blockquote></div><div class=\"blk kv\"><b>speech</b><span>39 bps</span><b>when</b><span>today, 10:42</span></div><div class=\"follow\">Ask about reading speed?</div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>Title</b><input data-field=\"title\" data-kind=\"text\" type=\"text\" value=\"ELIZA\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">keywords and transforms, 1966</textarea></div><div class=\"field\"><b>Folder</b><input data-field=\"folder\" data-kind=\"text\" type=\"text\" value=\"MITA\"></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "proposal with a layout · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "ELIZA",
+     "body": "keywords and transforms, 1966",
+     "folder": "MITA"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "proposal with a layout · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Save to Notes</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "Note",
+    "content": {
+     "title": "ELIZA",
+     "body": "keywords and transforms, 1966",
+     "folder": "MITA"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"title\"><b>Title</b><span class=\"one \">ELIZA</span></div><div class=\"blk fold\">keywords and transforms, 1966</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Save to Notes</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "the app cannot say what is needed · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"src\">Error: the app is busy</div></div></div></div>"
+ },
+ "the app cannot say what is needed · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ },
+ "the app cannot say what is needed · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"decide\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "answer, text · window": {
+  "shown": "<div><div class=\"ucard \"><div class=\"blk em\">speech is 39 bps, and reading is around 65 bps.</div><div class=\"src\">source: the lecture, 10:42</div></div></div>"
+ },
+ "answer, text · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"blk fold\">speech is 39 bps, and reading is around 65 bps.</div><div class=\"src one\">the lecture, 10:42</div></div></div><div class=\"actions\"></div></div>"
+ },
+ "answer, text · compact": {
+  "shown": "<div><div class=\"ucard compact\"><div class=\"blk fold\">speech is 39 bps, and reading is around 65 bps.</div><div class=\"src one\">the lecture, 10:42</div></div></div>"
+ },
+ "answer, layout · window": {
+  "shown": "<div><div class=\"ucard reminder\"><h3>the bandwidth numbers</h3><div class=\"blk\">Speech is slow.<br>Reading is faster.</div><div class=\"blk em\"><ul><li>speech: 39 bps</li><li>reading: 65 bps</li></ul></div><div class=\"blk\"><blockquote>\"around 65 bps\"</blockquote></div><div class=\"blk kv\"><b>speech</b><span>39 bps</span><b>when</b><span>today, 10:42</span></div><div class=\"follow\">Ask about reading speed?</div><div class=\"src\">source: the lecture, 10:42</div></div></div>"
+ },
+ "answer, layout · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><h3>the bandwidth numbers</h3><ul class=\"blk fold pts\"><li>speech: 39 bps</li><li>reading: 65 bps</li></ul><div class=\"src one\">the lecture, 10:42</div></div></div><div class=\"actions\"></div></div>"
+ },
+ "answer, layout · compact": {
+  "shown": "<div><div class=\"ucard compact\"><h3>the bandwidth numbers</h3><ul class=\"blk fold pts\"><li>speech: 39 bps</li><li>reading: 65 bps</li></ul><div class=\"src one\">the lecture, 10:42</div></div></div>"
+ },
+ "answer, layout without points · window": {
+  "shown": "<div><div class=\"ucard \"><h3>Bandwidth</h3><div class=\"blk\">Speech is slow.<br>Reading is faster.</div><div class=\"src\">source: the lecture, 10:42</div></div></div>"
+ },
+ "answer, layout without points · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><h3>Bandwidth</h3><div class=\"blk fold\">Speech is slow. Reading is faster.</div><div class=\"src one\">the lecture, 10:42</div></div></div><div class=\"actions\"></div></div>"
+ },
+ "answer, layout without points · compact": {
+  "shown": "<div><div class=\"ucard compact\"><h3>Bandwidth</h3><div class=\"blk fold\">Speech is slow. Reading is faster.</div><div class=\"src one\">the lecture, 10:42</div></div></div>"
+ },
+ "no card · window": {
+  "shown": "<div><div class=\"placeholder\">nothing to recall &lt;yet></div></div>"
+ },
+ "no card · banner": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"placeholder\">nothing to recall &lt;yet></div></div><div class=\"actions\"></div></div>"
+ },
+ "no card · compact": {
+  "shown": "<div><div class=\"placeholder\">nothing to recall &lt;yet></div></div>"
+ },
+ "email, full · window · rated": {
+  "shown": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"follow\">from memory: Mirna asked for the figures on Monday</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"rate\"><div class=\"q\" data-q=\"needed\"><span>Did you need this?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"correct\"><span>Was it correct?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"without\"><span>Could you have done it without?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div></div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled data-gated>Confirm</button><button class=\"reject\" disabled data-gated>Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "rated": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"follow\">from memory: Mirna asked for the figures on Monday</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"rate done\"><div class=\"q\" data-q=\"needed\"><span>Did you need this?</span><button type=\"button\" data-v=\"1\" class=\"on\">Yes</button><button type=\"button\" data-v=\"0\" class=\"\">No</button></div><div class=\"q\" data-q=\"correct\"><span>Was it correct?</span><button type=\"button\" data-v=\"1\" class=\"\">Yes</button><button type=\"button\" data-v=\"0\" class=\"on\">No</button></div><div class=\"q\" data-q=\"without\"><span>Could you have done it without?</span><button type=\"button\" data-v=\"1\" class=\"on\">Yes</button><button type=\"button\" data-v=\"0\" class=\"\">No</button></div></div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\">Confirm</button><button class=\"reject\">Reject</button><span class=\"src outcome\"></span></div></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div><div class=\"ucard \"><div class=\"field\"><b>To</b><span class=\"\">mirna@campus.example</span></div><div class=\"field\"><b>Cc</b><span class=\"\">luca@campus.example</span></div><div class=\"field\"><b>Subject</b><span class=\"\">Bandwidth slides from today</span></div><div class=\"field\"><b>Body</b><span class=\"\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</span></div><div class=\"follow\">from memory: Mirna asked for the figures on Monday</div><div class=\"src\">source: the call with Mirna, 10:42</div><div class=\"rate done\"><div class=\"q\" data-q=\"needed\"><span>Did you need this?</span><button type=\"button\" data-v=\"1\" class=\"on\">Yes</button><button type=\"button\" data-v=\"0\" class=\"\">No</button></div><div class=\"q\" data-q=\"correct\"><span>Was it correct?</span><button type=\"button\" data-v=\"1\" class=\"\">Yes</button><button type=\"button\" data-v=\"0\" class=\"on\">No</button></div><div class=\"q\" data-q=\"without\"><span>Could you have done it without?</span><button type=\"button\" data-v=\"1\" class=\"on\">Yes</button><button type=\"button\" data-v=\"0\" class=\"\">No</button></div></div><div class=\"decide\"><details class=\"disclosure edit\"><summary>edit the fields</summary><div class=\"fields\"><div class=\"field\"><b>To</b><input data-field=\"to\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"mirna@campus.example\"></div><div class=\"field\"><b>Cc</b><input data-field=\"cc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"luca@campus.example\"></div><div class=\"field\"><b>Bcc</b><input data-field=\"bcc\" data-kind=\"list\" type=\"text\" placeholder=\"comma separated\" value=\"\"></div><div class=\"field\"><b>Subject</b><input data-field=\"subject\" data-kind=\"text\" type=\"text\" value=\"Bandwidth slides from today\"></div><div class=\"field\"><b>Body</b><textarea data-field=\"body\" data-kind=\"text\" rows=\"3\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</textarea></div></div></details><div class=\"row\" style=\"margin-top:10px\"><button class=\"primary confirm\" disabled>Confirm</button><button class=\"reject\" disabled>Reject</button><span class=\"src outcome\">done on this Mac</span></div></div></div></div>"
+ },
+ "email, full · banner · rated": {
+  "shown": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"rate done\"><div class=\"q\" data-q=\"needed\"><span>Did you need this?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"correct\"><span>Was it correct?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"without\"><span>Could you have done it without?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div></div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "rated": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"rate done\"><div class=\"q\" data-q=\"needed\"><span>Did you need this?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"correct\"><span>Was it correct?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"without\"><span>Could you have done it without?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div></div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\">Open in Mail</button><span class=\"src outcome\"></span></div></div></div>",
+  "sent": [
+   {
+    "proposalId": "p1",
+    "candidateId": "c1",
+    "revision": 1,
+    "component": "EmailDraft",
+    "content": {
+     "to": [
+      "mirna@campus.example"
+     ],
+     "cc": [
+      "luca@campus.example"
+     ],
+     "bcc": [],
+     "subject": "Bandwidth slides from today",
+     "body": "Hi Mirna,\n\nCould you send the slides & the <two> figures?\n\nThanks"
+    },
+    "overrides": {},
+    "approved": true
+   }
+  ],
+  "after": "<div class=\"banner\"><div class=\"body\"><div class=\"ucard compact\"><div class=\"field\" data-k=\"to\"><b>To</b><span class=\"one \">mirna@campus.example</span></div><div class=\"field\" data-k=\"subject\"><b>Subject</b><span class=\"one \">Bandwidth slides from today</span></div><div class=\"blk fold\">Hi Mirna,\n\nCould you send the slides &amp; the &lt;two> figures?\n\nThanks</div><div class=\"src one\">the call with Mirna, 10:42</div><div class=\"rate done\"><div class=\"q\" data-q=\"needed\"><span>Did you need this?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"correct\"><span>Was it correct?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div><div class=\"q\" data-q=\"without\"><span>Could you have done it without?</span><button type=\"button\" data-v=\"1\">Yes</button><button type=\"button\" data-v=\"0\">No</button></div></div></div></div><div class=\"actions\"><div class=\"row grow\"><button class=\"primary confirm\" disabled>Open in Mail</button><span class=\"src outcome\">done on this Mac</span></div></div></div>"
+ }
+}

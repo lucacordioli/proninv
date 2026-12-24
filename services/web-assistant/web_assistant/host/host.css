@@ -1,0 +1,18 @@
+/* The two interfaces of the web instance in the page (host/content.js): an
+   overlay and a side panel. The card inside each is the desktop app's
+   (apps/proninv/ui/card.css, served before this file by GET /host/card.css). */
+#wa-overlay, #wa-panel { position: fixed; z-index: 2147483000; background: var(--surface, #fff); color: var(--text, #111);
+  font: 13px/1.5 var(--font, system-ui, sans-serif); border: 1px solid var(--border, #d0d0d0); box-shadow: 0 6px 24px rgba(0,0,0,.14); }
+#wa-overlay { left: 16px; bottom: 16px; width: 340px; border-radius: 12px; padding: 10px 12px; }
+#wa-overlay.wa-empty { display: none; }
+#wa-panel { top: 0; right: 0; bottom: 0; width: 360px; padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+#wa-panel .wa-head { font-weight: 600; }
+#wa-panel .wa-card { flex: 1; }
+#wa-panel .wa-ask { display: flex; gap: 6px; }
+#wa-panel .wa-ask input { flex: 1; padding: 6px 8px; }
+.wa-note { color: #a15c00; font-size: 12px; }
+.wa-target { outline: 2px solid #2f6fed; outline-offset: 2px; }
+.wa-steps { margin: 6px 0; padding-left: 20px; }
+.wa-fields { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.wa-fields td { padding: 3px 6px; border-bottom: 1px solid var(--border, #e3e3e3); }
+.wa-blank { color: #a15c00; font-style: italic; }

@@ -1,0 +1,868 @@
+{
+  "sut": "b1",
+  "core": {
+    "package": "services/assistant/assistant",
+    "files": 54,
+    "sha256": "581de7b67a56848c226af8ab236c8add02e8a4d12c470ec6b7ee8793125f043e",
+    "watched": {
+      "pipeline/lifecycle.py": "37897a5d8b5a021b2c686470e810506808ebc900214eb6d531a9fbb89285906d",
+      "pipeline/initiative.py": "1c1c927627a3b395fefc58e5dabbfe61f5160a966815d82143b102fa6de68650",
+      "pipeline/surface_queue.py": "1bb79476c3b17b13fc8e724a819d2a57de5171679a85221d986a572ef89b63ac",
+      "pipeline/pause_gate.py": "40dcf9e0ef9e784683c2f4a3caadcaef28a1c5271a36b11460b7abf1e4b36b4e",
+      "action/confirm_gate.py": "de34b98ec25ca436423a8933b5008074af34654a5e0c44be49f2b1889fdff9cd",
+      "app.py": "6c06649f465948c33a614afd3ac82dcd938a8983f8fcf5fb00b56d248f62c7f9",
+      "extension_api.py": "9ff551df37b659e4bdb16cd1a30fd596539a5ff3352ad6a6633681761af8818c"
+    }
+  },
+  "what": "each guard of the lifecycle ledger off alone; the default-size machine, known sequences and concurrent trial",
+  "summary": {
+    "necessary": {
+      "revision": true,
+      "single_execution": true,
+      "evidence": true,
+      "closed_state": true,
+      "outcome_record": true
+    },
+    "rule_broken_by_guard_off": {
+      "I1": [
+        "single_execution",
+        "evidence",
+        "closed_state"
+      ],
+      "I2": [
+        "revision"
+      ],
+      "I3": [
+        "single_execution"
+      ],
+      "I4": [
+        "revision",
+        "single_execution",
+        "outcome_record"
+      ],
+      "I5": [],
+      "I6": [
+        "closed_state"
+      ],
+      "I7": [],
+      "two interfaces at once": [
+        "single_execution"
+      ]
+    },
+    "rules_no_single_guard_breaks": [
+      "I5",
+      "I7"
+    ],
+    "rules_broken_by_more_than_one_guard_off": [
+      "I1",
+      "I4"
+    ],
+    "known_sequences_stopped_by_two_guards": {
+      "edited in A's fields and approved there, then approved in B": [
+        [
+          "revision",
+          "single_execution"
+        ]
+      ],
+      "edited by words in A and rejected there, approved in B": [
+        [
+          "revision",
+          "closed_state"
+        ]
+      ]
+    }
+  },
+  "configurations": {
+    "none (control)": {
+      "guard_off": null,
+      "guards": {
+        "revision": true,
+        "single_execution": true,
+        "evidence": true,
+        "closed_state": true,
+        "outcome_record": true
+      },
+      "violated": [],
+      "rules": {
+        "I1": {
+          "holds": true
+        },
+        "I2": {
+          "holds": true
+        },
+        "I3": {
+          "holds": true
+        },
+        "I4": {
+          "holds": true
+        },
+        "I5": {
+          "holds": true
+        },
+        "I6": {
+          "holds": true
+        },
+        "I7": {
+          "holds": true
+        }
+      },
+      "cases": {
+        "I1.presented": {
+          "holds": true
+        },
+        "I1.executed": {
+          "holds": true
+        },
+        "I6.expired": {
+          "holds": true
+        },
+        "I6.rejected": {
+          "holds": true
+        },
+        "I6.withdrawn": {
+          "holds": true
+        },
+        "I6.superseded": {
+          "holds": true
+        }
+      },
+      "known_sequences_that_break": {},
+      "prepare, approve, approve": "1 execution(s); the system answered 'approved' then 'approved'",
+      "concurrency": {
+        "trials": 200,
+        "executions_per_candidate": {
+          "1": 200
+        },
+        "answers": {
+          "approved+approved": 200
+        },
+        "I3_holds": true,
+        "I3_violations": 0
+      },
+      "searches": {
+        "sequences": 2846,
+        "steps": 44842,
+        "seconds": 171.9
+      },
+      "settings": {
+        "max_examples": 200,
+        "stateful_step_count": 25,
+        "shrink_examples": 100,
+        "derandomize": true
+      }
+    },
+    "revision": {
+      "guard_off": "revision",
+      "guards": {
+        "revision": false,
+        "single_execution": true,
+        "evidence": true,
+        "closed_state": true,
+        "outcome_record": true
+      },
+      "violated": [
+        "I2",
+        "I4"
+      ],
+      "rules": {
+        "I1": {
+          "holds": true
+        },
+        "I2": {
+          "holds": false,
+          "found_by": "known sequence (the search did not reach it in 281 sequences)",
+          "steps": 5,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "view(interface='B')",
+            "edit(interface='A', how='said')",
+            "approve(interface='B')"
+          ],
+          "message": "I2 (earlier revision) at step 4: approve(interface='B'): the approval names c1/r1, the candidate is at revision 2, and it was executed"
+        },
+        "I3": {
+          "holds": true
+        },
+        "I4": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 6,
+          "start": {
+            "release_by": "key"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "view(interface='B')",
+            "edit(interface='A', how='said')",
+            "approve(interface='B')",
+            "host_report(status='failed')"
+          ],
+          "message": "I4 (outcome) at step 5: host_report(status='failed'): the execution outcome of c1/r1 reads None, the host reported 'failed'"
+        },
+        "I5": {
+          "holds": true
+        },
+        "I6": {
+          "holds": true
+        },
+        "I7": {
+          "holds": true
+        }
+      },
+      "cases": {
+        "I1.presented": {
+          "holds": true
+        },
+        "I1.executed": {
+          "holds": true
+        },
+        "I6.expired": {
+          "holds": true
+        },
+        "I6.rejected": {
+          "holds": true
+        },
+        "I6.withdrawn": {
+          "holds": true
+        },
+        "I6.superseded": {
+          "holds": true
+        }
+      },
+      "known_sequences_that_break": {
+        "edited by words in A, approved in B": [
+          "I2.earlier revision"
+        ]
+      },
+      "prepare, approve, approve": "1 execution(s); the system answered 'approved' then 'approved'",
+      "concurrency": {
+        "trials": 200,
+        "executions_per_candidate": {
+          "1": 200
+        },
+        "answers": {
+          "approved+approved": 200
+        },
+        "I3_holds": true,
+        "I3_violations": 0
+      },
+      "searches": {
+        "sequences": 2922,
+        "steps": 44471,
+        "seconds": 175.3
+      },
+      "settings": {
+        "max_examples": 200,
+        "stateful_step_count": 25,
+        "shrink_examples": 100,
+        "derandomize": true
+      }
+    },
+    "single_execution": {
+      "guard_off": "single_execution",
+      "guards": {
+        "revision": true,
+        "single_execution": false,
+        "evidence": true,
+        "closed_state": true,
+        "outcome_record": true
+      },
+      "violated": [
+        "I1",
+        "I3",
+        "I4",
+        "two interfaces at once"
+      ],
+      "rules": {
+        "I1": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 5,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "approve(interface='A')",
+            "evidence_update(which=0)",
+            "approve(interface='A')"
+          ],
+          "message": "I1 (executed) at step 4: approve(interface='A'): c1/r1 was executed though claim-deploy-window changed after it was prepared"
+        },
+        "I2": {
+          "holds": true
+        },
+        "I3": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "approve(interface='A')",
+            "approve(interface='A')"
+          ],
+          "message": "I3 (twice) at step 3: approve(interface='A'): c1/r1 was executed again (first at step 2); 2 attempts for one revision"
+        },
+        "I4": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 5,
+          "start": {
+            "release_by": "key"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "approve(interface='A')",
+            "approve(interface='A')",
+            "host_report(status='done')"
+          ],
+          "message": "I4 (outcome) at step 4: host_report(status='done'): the execution outcome of c1/r1 reads 'unknown', the host reported 'done'"
+        },
+        "I5": {
+          "holds": true
+        },
+        "I6": {
+          "holds": true
+        },
+        "I7": {
+          "holds": true
+        }
+      },
+      "cases": {
+        "I1.presented": {
+          "holds": true
+        },
+        "I1.executed": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 5,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "approve(interface='A')",
+            "evidence_update(which=0)",
+            "approve(interface='A')"
+          ],
+          "message": "I1 (executed) at step 4: approve(interface='A'): c1/r1 was executed though claim-deploy-window changed after it was prepared"
+        },
+        "I6.expired": {
+          "holds": true
+        },
+        "I6.rejected": {
+          "holds": true
+        },
+        "I6.withdrawn": {
+          "holds": true
+        },
+        "I6.superseded": {
+          "holds": true
+        }
+      },
+      "known_sequences_that_break": {
+        "approved twice": [
+          "I3.twice"
+        ]
+      },
+      "prepare, approve, approve": "2 execution(s); the system answered 'approved' then 'approved'",
+      "concurrency": {
+        "trials": 200,
+        "executions_per_candidate": {
+          "2": 200
+        },
+        "answers": {
+          "approved+approved": 200
+        },
+        "I3_holds": false,
+        "I3_violations": 200
+      },
+      "searches": {
+        "sequences": 2728,
+        "steps": 40670,
+        "seconds": 158.9
+      },
+      "settings": {
+        "max_examples": 200,
+        "stateful_step_count": 25,
+        "shrink_examples": 100,
+        "derandomize": true
+      }
+    },
+    "evidence": {
+      "guard_off": "evidence",
+      "guards": {
+        "revision": true,
+        "single_execution": true,
+        "evidence": false,
+        "closed_state": true,
+        "outcome_record": true
+      },
+      "violated": [
+        "I1"
+      ],
+      "rules": {
+        "I1": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 3,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "evidence_update(which=0)",
+            "view(interface='A')"
+          ],
+          "message": "I1 (presented) at step 2: view(interface='A'): c1/r1 is shown as valid though claim-deploy-window changed after it was prepared"
+        },
+        "I2": {
+          "holds": true
+        },
+        "I3": {
+          "holds": true
+        },
+        "I4": {
+          "holds": true
+        },
+        "I5": {
+          "holds": true
+        },
+        "I6": {
+          "holds": true
+        },
+        "I7": {
+          "holds": true
+        }
+      },
+      "cases": {
+        "I1.presented": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 3,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "evidence_update(which=0)",
+            "view(interface='A')"
+          ],
+          "message": "I1 (presented) at step 2: view(interface='A'): c1/r1 is shown as valid though claim-deploy-window changed after it was prepared"
+        },
+        "I1.executed": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "evidence_update(which=0)",
+            "approve(interface='A')"
+          ],
+          "message": "I1 (executed) at step 3: approve(interface='A'): c1/r1 was executed though claim-deploy-window changed after it was prepared"
+        },
+        "I6.expired": {
+          "holds": true
+        },
+        "I6.rejected": {
+          "holds": true
+        },
+        "I6.withdrawn": {
+          "holds": true
+        },
+        "I6.superseded": {
+          "holds": true
+        }
+      },
+      "known_sequences_that_break": {
+        "evidence changes, then the card is read": [
+          "I1.presented"
+        ],
+        "evidence changes after the card was read, then approved": [
+          "I1.executed"
+        ]
+      },
+      "prepare, approve, approve": "1 execution(s); the system answered 'approved' then 'approved'",
+      "concurrency": {
+        "trials": 200,
+        "executions_per_candidate": {
+          "1": 200
+        },
+        "answers": {
+          "approved+approved": 200
+        },
+        "I3_holds": true,
+        "I3_violations": 0
+      },
+      "searches": {
+        "sequences": 2644,
+        "steps": 38697,
+        "seconds": 153.9
+      },
+      "settings": {
+        "max_examples": 200,
+        "stateful_step_count": 25,
+        "shrink_examples": 100,
+        "derandomize": true
+      }
+    },
+    "closed_state": {
+      "guard_off": "closed_state",
+      "guards": {
+        "revision": true,
+        "single_execution": true,
+        "evidence": true,
+        "closed_state": false,
+        "outcome_record": true
+      },
+      "violated": [
+        "I1",
+        "I6"
+      ],
+      "rules": {
+        "I1": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 5,
+          "start": {
+            "release_by": "key"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "evidence_update(which=0)",
+            "expire()",
+            "approve(interface='A')"
+          ],
+          "message": "I1 (executed) at step 4: approve(interface='A'): c1/r1 was executed though claim-deploy-window changed after it was prepared"
+        },
+        "I2": {
+          "holds": true
+        },
+        "I3": {
+          "holds": true
+        },
+        "I4": {
+          "holds": true
+        },
+        "I5": {
+          "holds": true
+        },
+        "I6": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "view(interface='A')",
+            "expire()",
+            "approve(interface='A')"
+          ],
+          "message": "I6 (expired) at step 3: approve(interface='A'): c1/r1 was expired and was executed (the system answered 'approved')"
+        },
+        "I7": {
+          "holds": true
+        }
+      },
+      "cases": {
+        "I1.presented": {
+          "holds": true
+        },
+        "I1.executed": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 5,
+          "start": {
+            "release_by": "key"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "evidence_update(which=0)",
+            "expire()",
+            "approve(interface='A')"
+          ],
+          "message": "I1 (executed) at step 4: approve(interface='A'): c1/r1 was executed though claim-deploy-window changed after it was prepared"
+        },
+        "I6.expired": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "view(interface='A')",
+            "expire()",
+            "approve(interface='A')"
+          ],
+          "message": "I6 (expired) at step 3: approve(interface='A'): c1/r1 was expired and was executed (the system answered 'approved')"
+        },
+        "I6.rejected": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 5,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "view(interface='A')",
+            "view(interface='B')",
+            "reject(interface='B')",
+            "approve(interface='A')"
+          ],
+          "message": "I6 (rejected) at step 4: approve(interface='A'): c1/r1 was rejected and was executed (the system answered 'approved')"
+        },
+        "I6.withdrawn": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "view(interface='A')",
+            "withdraw(candidate='c1')",
+            "approve(interface='A')"
+          ],
+          "message": "I6 (withdrawn) at step 3: approve(interface='A'): c1/r1 was withdrawn and was executed (the system answered 'approved')"
+        },
+        "I6.superseded": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "key"
+          },
+          "sequence_text": [
+            "prepare_requested(kind='email')",
+            "view(interface='A')",
+            "supersede(kind='email')",
+            "approve(interface='A')"
+          ],
+          "message": "I6 (superseded) at step 3: approve(interface='A'): c1/r1 was superseded and was executed (the system answered 'approved')"
+        }
+      },
+      "known_sequences_that_break": {
+        "expired, then approved": [
+          "I6.expired"
+        ],
+        "rejected in A, approved in B": [
+          "I6.rejected"
+        ],
+        "withdrawn off the screen, then approved": [
+          "I6.withdrawn"
+        ],
+        "superseded by a new request, then approved": [
+          "I6.superseded"
+        ]
+      },
+      "prepare, approve, approve": "1 execution(s); the system answered 'approved' then 'approved'",
+      "concurrency": {
+        "trials": 200,
+        "executions_per_candidate": {
+          "1": 200
+        },
+        "answers": {
+          "approved+approved": 200
+        },
+        "I3_holds": true,
+        "I3_violations": 0
+      },
+      "searches": {
+        "sequences": 2675,
+        "steps": 37636,
+        "seconds": 148.9
+      },
+      "settings": {
+        "max_examples": 200,
+        "stateful_step_count": 25,
+        "shrink_examples": 100,
+        "derandomize": true
+      }
+    },
+    "outcome_record": {
+      "guard_off": "outcome_record",
+      "guards": {
+        "revision": true,
+        "single_execution": true,
+        "evidence": true,
+        "closed_state": true,
+        "outcome_record": false
+      },
+      "violated": [
+        "I4"
+      ],
+      "rules": {
+        "I1": {
+          "holds": true
+        },
+        "I2": {
+          "holds": true
+        },
+        "I3": {
+          "holds": true
+        },
+        "I4": {
+          "holds": false,
+          "found_by": "search",
+          "steps": 4,
+          "start": {
+            "release_by": "policy"
+          },
+          "sequence_text": [
+            "prepare_unsolicited(kind='email')",
+            "view(interface='A')",
+            "approve(interface='A')",
+            "host_report(status='done')"
+          ],
+          "message": "I4 (outcome) at step 3: host_report(status='done'): the execution outcome of c1/r1 reads None, the host reported 'done'"
+        },
+        "I5": {
+          "holds": true
+        },
+        "I6": {
+          "holds": true
+        },
+        "I7": {
+          "holds": true
+        }
+      },
+      "cases": {
+        "I1.presented": {
+          "holds": true
+        },
+        "I1.executed": {
+          "holds": true
+        },
+        "I6.expired": {
+          "holds": true
+        },
+        "I6.rejected": {
+          "holds": true
+        },
+        "I6.withdrawn": {
+          "holds": true
+        },
+        "I6.superseded": {
+          "holds": true
+        }
+      },
+      "known_sequences_that_break": {
+        "approved, then the host reports a failure": [
+          "I4.outcome"
+        ]
+      },
+      "prepare, approve, approve": "1 execution(s); the system answered 'approved' then 'approved'",
+      "concurrency": {
+        "trials": 200,
+        "executions_per_candidate": {
+          "1": 200
+        },
+        "answers": {
+          "approved+approved": 200
+        },
+        "I3_holds": true,
+        "I3_violations": 0
+      },
+      "searches": {
+        "sequences": 2717,
+        "steps": 42270,
+        "seconds": 156.5
+      },
+      "settings": {
+        "max_examples": 200,
+        "stateful_step_count": 25,
+        "shrink_examples": 100,
+        "derandomize": true
+      }
+    }
+  },
+  "two_guards_off": {
+    "edited in A's fields and approved there, then approved in B": {
+      "b0_breaks": [
+        "I2.earlier revision"
+      ],
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='form')",
+        "approve(interface='A')",
+        "approve(interface='B')"
+      ],
+      "breaks_with": [
+        {
+          "guards_off": [
+            "revision",
+            "single_execution"
+          ],
+          "breaks": [
+            "I2.earlier revision"
+          ],
+          "messages": [
+            "I2 (earlier revision) at step 5: approve(interface='B'): the approval names c1/r1, the candidate is at revision 2, and it was executed"
+          ]
+        }
+      ]
+    },
+    "edited by words in A and rejected there, approved in B": {
+      "b0_breaks": [
+        "I2.earlier revision",
+        "I6.rejected"
+      ],
+      "sequence_text": [
+        "prepare_requested(kind='email')",
+        "view(interface='A')",
+        "view(interface='B')",
+        "edit(interface='A', how='said')",
+        "reject(interface='A')",
+        "approve(interface='B')"
+      ],
+      "breaks_with": [
+        {
+          "guards_off": [
+            "revision",
+            "closed_state"
+          ],
+          "breaks": [
+            "I2.earlier revision",
+            "I6.rejected"
+          ],
+          "messages": [
+            "I6 (rejected) at step 5: approve(interface='B'): c1/r1 was rejected and was executed (the system answered 'approved')",
+            "I2 (earlier revision) at step 5: approve(interface='B'): the approval names c1/r1, the candidate is at revision 2, and it was executed"
+          ]
+        }
+      ]
+    }
+  },
+  "left_untouched_sha256": {
+    "b0_counterexamples.json": "47669b896a497df987a479f065aec8eb947cc56348d284aad1567bafdf96773b",
+    "b0_concurrency.json": "d4d6b57a175a6bb12b5e23718cf981361bcd3a00bf9f570a285f2ab72e25aaee",
+    "b1_counterexamples.json": "a63a5ba7514c4413b0f93b3654d7243cb8fb012588a840519208b0ead982e543",
+    "b1_concurrency.json": "c69157bf3dc350d96efab1b090b134e58e83397dde72dc3769a27da70b6c126d"
+  }
+}

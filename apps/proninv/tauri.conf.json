@@ -1,0 +1,74 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "proninv",
+  "version": "0.1.0",
+  "identifier": "it.polimi.thesis.proninv",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "acceptFirstMouse": true,
+        "title": "proninv",
+        "width": 960,
+        "height": 760,
+        "minWidth": 720,
+        "minHeight": 560,
+        "label": "main"
+      },
+      {
+        "label": "banner",
+        "acceptFirstMouse": true,
+        "title": "proninv banner",
+        "url": "banner.html",
+        "width": 380,
+        "height": 120,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "visible": false,
+        "resizable": false,
+        "skipTaskbar": true,
+        "focus": false,
+        "visibleOnAllWorkspaces": true,
+        "shadow": false
+      }
+    ],
+    "security": {
+      "csp": null
+    },
+    "macOSPrivateApi": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "12.0",
+      "signingIdentity": null,
+      "entitlements": "entitlements.plist"
+    },
+    "externalBin": [
+      "binaries/screenpipe",
+      "binaries/ffmpeg",
+      "binaries/ollama",
+      "binaries/proninv-helper"
+    ],
+    "resources": {
+      "dist/python": "python",
+      "dist/ollama-runtime": "ollama-runtime",
+      "dist/seed": "seed",
+      "dist/licenses": "licenses"
+    },
+    "createUpdaterArtifacts": false
+  }
+}

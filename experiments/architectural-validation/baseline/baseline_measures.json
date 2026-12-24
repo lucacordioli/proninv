@@ -1,0 +1,566 @@
+{
+  "base": "the code as it was before the refactoring (the study version)",
+  "counting": "non-blank lines; a changed line is one removed and one added; a Rust file's #[cfg(test)] module is test code; a file under tests/ is test code",
+  "layers": {
+    "backend (Python)": "*.py",
+    "app (Rust)": "*.rs",
+    "UI (JS/HTML/CSS)": "*.js, *.html, *.css (wherever they live)",
+    "config": "everything else (shell scripts, env lines, manifests)"
+  },
+  "features": [
+    {
+      "feature": "C1",
+      "title": "C1 Checklist capability",
+      "from": "orig",
+      "to": "after_C1",
+      "new_files": [
+        {
+          "path": "apps/proninv/src/skills/reminders.rs",
+          "layer": "app (Rust)",
+          "lines": 127,
+          "production_lines": 70,
+          "test_lines": 57
+        },
+        {
+          "path": "apps/proninv/tests/ui/card_checklist.test.js",
+          "layer": "UI (JS/HTML/CSS)",
+          "lines": 61,
+          "production_lines": 0,
+          "test_lines": 61
+        },
+        {
+          "path": "services/assistant/assistant/action/skills/checklist.py",
+          "layer": "backend (Python)",
+          "lines": 36,
+          "production_lines": 36,
+          "test_lines": 0
+        },
+        {
+          "path": "services/assistant/tests/test_checklist.py",
+          "layer": "backend (Python)",
+          "lines": 147,
+          "production_lines": 0,
+          "test_lines": 147
+        }
+      ],
+      "existing_files_changed": [
+        {
+          "path": "apps/proninv/src/skills/mod.rs",
+          "layer": "app (Rust)",
+          "added": 3,
+          "removed": 1,
+          "production_added": 3,
+          "production_removed": 1,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "host skills are declared (`pub mod`) and listed in all() by hand"
+        },
+        {
+          "path": "apps/proninv/ui/card.css",
+          "layer": "UI (JS/HTML/CSS)",
+          "added": 8,
+          "removed": 0,
+          "production_added": 8,
+          "production_removed": 0,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "no style existed for rows inside one field (an item's tick box and text)"
+        },
+        {
+          "path": "apps/proninv/ui/card.js",
+          "layer": "UI (JS/HTML/CSS)",
+          "added": 16,
+          "removed": 4,
+          "production_added": 16,
+          "production_removed": 4,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the card has per-component tables (banner fields, button label, field labels) and a summary, a form and a reader that assume a value is flat or a list of strings"
+        },
+        {
+          "path": "services/assistant/assistant/action/commitment_detector.py",
+          "layer": "backend (Python)",
+          "added": 1,
+          "removed": 0,
+          "production_added": 1,
+          "production_removed": 0,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the fallback when the reader gives no verdict routes on a hard-coded tuple of action cue words"
+        },
+        {
+          "path": "services/assistant/assistant/action/skill_router.py",
+          "layer": "backend (Python)",
+          "added": 1,
+          "removed": 0,
+          "production_added": 1,
+          "production_removed": 0,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the router's verb shortcut is a hard-coded table of (skill, verbs)"
+        },
+        {
+          "path": "services/assistant/assistant/action/skills/__init__.py",
+          "layer": "backend (Python)",
+          "added": 4,
+          "removed": 0,
+          "production_added": 4,
+          "production_removed": 0,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the skills package exports every skill by name"
+        },
+        {
+          "path": "services/assistant/assistant/action/slot_filling.py",
+          "layer": "backend (Python)",
+          "added": 11,
+          "removed": 2,
+          "production_added": 11,
+          "production_removed": 2,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "slot filling keeps a per-component table of marked blanks, prompt rules that spell out each component's fields, and checks (off-topic, empty field) written for flat fields"
+        },
+        {
+          "path": "services/assistant/assistant/app.py",
+          "layer": "backend (Python)",
+          "added": 2,
+          "removed": 2,
+          "production_added": 2,
+          "production_removed": 2,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "default_registry() constructs the skills one by one, by name"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/card_reviser.py",
+          "layer": "backend (Python)",
+          "added": 1,
+          "removed": 1,
+          "production_added": 1,
+          "production_removed": 1,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the reviser's prompt names the kinds of draft and what counts as words about one"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/proactive_loop.py",
+          "layer": "backend (Python)",
+          "added": 2,
+          "removed": 2,
+          "production_added": 2,
+          "production_removed": 2,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the proactive reader has its own Literal of skill names and its own list in the prompt"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/request_reader.py",
+          "layer": "backend (Python)",
+          "added": 4,
+          "removed": 3,
+          "production_added": 4,
+          "production_removed": 3,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the Request reader's `skill` is a Literal of skill names and its prompt lists the kinds of draft"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/study_log.py",
+          "layer": "backend (Python)",
+          "added": 7,
+          "removed": 2,
+          "production_added": 7,
+          "production_removed": 2,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the study log's card text joins a list's values as strings (a list of objects came out as dict reprs)"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/wizard.html",
+          "layer": "UI (JS/HTML/CSS)",
+          "added": 1,
+          "removed": 1,
+          "production_added": 1,
+          "production_removed": 1,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the experimenter's live view joins a list's values as strings ([object Object] for items)"
+        }
+      ],
+      "deleted_files": [],
+      "totals": {
+        "new_files": 4,
+        "new_lines": 371,
+        "existing_files_changed": 13,
+        "lines_added": 61,
+        "lines_removed": 18
+      },
+      "by_kind": {
+        "production": {
+          "new_files": 2,
+          "new_lines": 106,
+          "existing_files_changed": 13,
+          "lines_added": 61,
+          "lines_removed": 18
+        },
+        "test": {
+          "new_files": 3,
+          "new_lines": 265,
+          "existing_files_changed": 0,
+          "lines_added": 0,
+          "lines_removed": 0
+        }
+      },
+      "by_layer": {
+        "backend (Python)": {
+          "production": {
+            "new_files": 1,
+            "new_lines": 36,
+            "existing_files_changed": 9,
+            "lines_added": 33,
+            "lines_removed": 12
+          },
+          "test": {
+            "new_files": 1,
+            "new_lines": 147,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "app (Rust)": {
+          "production": {
+            "new_files": 1,
+            "new_lines": 70,
+            "existing_files_changed": 1,
+            "lines_added": 3,
+            "lines_removed": 1
+          },
+          "test": {
+            "new_files": 1,
+            "new_lines": 57,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "UI (JS/HTML/CSS)": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 3,
+            "lines_added": 25,
+            "lines_removed": 5
+          },
+          "test": {
+            "new_files": 1,
+            "new_lines": 61,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "config": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        }
+      }
+    },
+    {
+      "feature": "P1",
+      "title": "P1 Time-window policy (daily hours for unasked cards)",
+      "from": "after_C1",
+      "to": "after_P1",
+      "new_files": [
+        {
+          "path": "ENV_EXAMPLE_ADDITIONS.txt",
+          "layer": "config",
+          "lines": 11,
+          "production_lines": 11,
+          "test_lines": 0
+        },
+        {
+          "path": "services/assistant/tests/test_unasked_hours.py",
+          "layer": "backend (Python)",
+          "lines": 179,
+          "production_lines": 0,
+          "test_lines": 179
+        }
+      ],
+      "existing_files_changed": [
+        {
+          "path": "services/assistant/assistant/app.py",
+          "layer": "backend (Python)",
+          "added": 41,
+          "removed": 2,
+          "production_added": 41,
+          "production_removed": 2,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the gate is built inside create_app() (the env var and the injectable clock are read there) and the press path had no branch for a card that is kept back"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/pause_gate.py",
+          "layer": "backend (Python)",
+          "added": 36,
+          "removed": 1,
+          "production_added": 36,
+          "production_removed": 1,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the Pause gate knew two reasons to wait (talk, the study's hold); the daily hours and a wall clock are a third, added in place"
+        },
+        {
+          "path": "services/assistant/assistant/pipeline/surface_queue.py",
+          "layer": "backend (Python)",
+          "added": 29,
+          "removed": 2,
+          "production_added": 29,
+          "production_removed": 2,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "a waiting card expires by its own lifetime and the queue had no notion of why it waits: a card kept for the hours must survive, get its lifetime back when shown, and be findable by a press"
+        }
+      ],
+      "deleted_files": [],
+      "totals": {
+        "new_files": 2,
+        "new_lines": 190,
+        "existing_files_changed": 3,
+        "lines_added": 106,
+        "lines_removed": 5
+      },
+      "by_kind": {
+        "production": {
+          "new_files": 1,
+          "new_lines": 11,
+          "existing_files_changed": 3,
+          "lines_added": 106,
+          "lines_removed": 5
+        },
+        "test": {
+          "new_files": 1,
+          "new_lines": 179,
+          "existing_files_changed": 0,
+          "lines_added": 0,
+          "lines_removed": 0
+        }
+      },
+      "by_layer": {
+        "backend (Python)": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 3,
+            "lines_added": 106,
+            "lines_removed": 5
+          },
+          "test": {
+            "new_files": 1,
+            "new_lines": 179,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "app (Rust)": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "UI (JS/HTML/CSS)": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "config": {
+          "production": {
+            "new_files": 1,
+            "new_lines": 11,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        }
+      }
+    },
+    {
+      "feature": "A1",
+      "title": "A1 Table view",
+      "from": "after_P1",
+      "to": "after_A1",
+      "new_files": [
+        {
+          "path": "apps/proninv/tests/ui/table_view.test.js",
+          "layer": "UI (JS/HTML/CSS)",
+          "lines": 102,
+          "production_lines": 0,
+          "test_lines": 102
+        },
+        {
+          "path": "apps/proninv/ui/table_view.js",
+          "layer": "UI (JS/HTML/CSS)",
+          "lines": 101,
+          "production_lines": 101,
+          "test_lines": 0
+        }
+      ],
+      "existing_files_changed": [
+        {
+          "path": "apps/proninv/scripts/check-ui.sh",
+          "layer": "config",
+          "added": 1,
+          "removed": 1,
+          "production_added": 1,
+          "production_removed": 1,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "the syntax check names each UI module by hand"
+        },
+        {
+          "path": "apps/proninv/ui/index.html",
+          "layer": "UI (JS/HTML/CSS)",
+          "added": 65,
+          "removed": 1,
+          "production_added": 65,
+          "production_removed": 1,
+          "test_added": 0,
+          "test_removed": 0,
+          "why": "a view is a nav button, a section, a script tag and its wiring, all written inline in the one page (and the kiosk rule hides nav buttons one by one)"
+        }
+      ],
+      "deleted_files": [],
+      "totals": {
+        "new_files": 2,
+        "new_lines": 203,
+        "existing_files_changed": 2,
+        "lines_added": 66,
+        "lines_removed": 2
+      },
+      "by_kind": {
+        "production": {
+          "new_files": 1,
+          "new_lines": 101,
+          "existing_files_changed": 2,
+          "lines_added": 66,
+          "lines_removed": 2
+        },
+        "test": {
+          "new_files": 1,
+          "new_lines": 102,
+          "existing_files_changed": 0,
+          "lines_added": 0,
+          "lines_removed": 0
+        }
+      },
+      "by_layer": {
+        "backend (Python)": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "app (Rust)": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "UI (JS/HTML/CSS)": {
+          "production": {
+            "new_files": 1,
+            "new_lines": 101,
+            "existing_files_changed": 1,
+            "lines_added": 65,
+            "lines_removed": 1
+          },
+          "test": {
+            "new_files": 1,
+            "new_lines": 102,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        },
+        "config": {
+          "production": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 1,
+            "lines_added": 1,
+            "lines_removed": 1
+          },
+          "test": {
+            "new_files": 0,
+            "new_lines": 0,
+            "existing_files_changed": 0,
+            "lines_added": 0,
+            "lines_removed": 0
+          }
+        }
+      }
+    }
+  ]
+}

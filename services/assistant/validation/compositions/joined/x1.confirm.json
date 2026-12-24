@@ -1,0 +1,27 @@
+{
+ "written_by": "apps/proninv/tests/ui/compositions/x1.test.js (X_JOIN_WRITE=1)",
+ "how": "the page's `execute` call after an edit in the table view, as src/press.rs makes the POST /confirm body of it (mirrored in tests/ui/compositions/joined.js; the Rust is not run)",
+ "body": {
+  "proposal_id": "4a6c6988-6514-4358-9fd7-1638d2951166",
+  "approved": true,
+  "edited_content": {
+   "title": "Release",
+   "items": [
+    {
+     "text": "Update the changelog",
+     "done": true
+    },
+    {
+     "text": "Tag the build as v2.1",
+     "done": false
+    },
+    {
+     "text": "Notify the team",
+     "done": false
+    }
+   ]
+  },
+  "candidate_id": "4c5e781d-aec0-4806-a7e9-2bba8ebeddb2",
+  "revision": 1
+ }
+}

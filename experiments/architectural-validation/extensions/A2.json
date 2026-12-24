@@ -1,0 +1,45 @@
+{
+ "id": "A2",
+ "kind": "view",
+ "scenario": "Spoken answers",
+ "files_added": [
+  "apps/proninv/ui/adapters/spoken_answers.js"
+ ],
+ "registration": [
+  {"file": "apps/proninv/ui/adapters/index.js", "lines": 1}
+ ],
+ "env": {},
+ "tests_added": [
+  "apps/proninv/tests/ui/adapters/spoken_answers.test.js"
+ ],
+ "core_files_changed": [
+  "apps/proninv/ui/card.js"
+ ],
+ "core_change": {"file": "apps/proninv/ui/card.js", "added": 2, "removed": 0, "where": "shownByView, lines 84-85 of the changed file", "record": "experiments/architectural-validation/extensions/escapes/A2.md"},
+ "other_files_changed": [
+  {"file": "apps/proninv/scripts/check-ui.sh", "why": "not core; one glob so that tests/ui/adapters/*.test.js are run; the same change as recorded under A1, counted once"}
+ ],
+ "contract_suite": "passed (unmodified); it cannot see the part of the view that speaks",
+ "contract_suite_run": "apps/proninv/scripts/check-ui.sh, unmodified apps/proninv/tests/ui/contracts/view_contract.test.js: the view \"spoken\" 3 passed; conformance.test.js 2 passed. The suite wraps a view in a proxy of name, applies and render, so for this view it checks that it registers and keeps out of every card; `beside`, where the voice is, is exercised only by the extension's own tests.",
+ "acceptance": [
+  {"criterion": "an answer card is spoken once",
+   "met": true,
+   "evidence": "apps/proninv/tests/ui/adapters/spoken_answers.test.js 'an answer is said once: not again when its card is drawn again, in the other window, or with its layout'; 'a revised answer is a new answer, said once; an answer already said is not said again after the page is loaded again'. With a stub of window.speechSynthesis; needs the core change (on the frozen core 6 of the file's 8 tests fail)."},
+  {"criterion": "a proposal is announced",
+   "met": true,
+   "evidence": "spoken_answers.test.js 'a proposal is announced once, in words that say nothing of it, and announcing decides nothing'; with the table view listed, in either order: 'approval is left to the visual view that shows the proposal: the card, or the table'"},
+  {"criterion": "a proposal can only be approved in a visual view",
+   "met": true,
+   "evidence": "spoken_answers.test.js 'there is no way to approve by voice: the view listens to nothing and never reaches the decision path' (no speech recognition is opened; the view's code calls no decide and draws no control); 'approval is left to the visual view that shows the proposal: the card, or the table' (the default card's and the table's Confirm send the one decision, with the candidate and revision)"}
+ ],
+ "outcome": "escape",
+ "view_selection": "The frozen rule gives a card to one view: the first registered view that applies shows it, and the default card is drawn only when none applies. A voice has to go with whichever view shows the card, so the rule was not enough. Inside the frozen contract a voice either takes the card (a proposal is then announced and cannot be approved on that page) or speaks from inside applies() and answers false (works only while it is registered before every view that applies; with the table registered first no proposal is announced). Both were tried on the frozen core and are described in escapes/A2.md. The escape adds `beside(ctx)`: a registered view is told of every card shown, whichever view shows it. As for any view there is no run-time switch: listed, it speaks.",
+ "verified": {
+  "own_tests": "node --test tests/ui/adapters/spoken_answers.test.js: 8 passed (2 of them pin the core change: told once per card whichever view shows it; a failure contained and logged once)",
+  "ui": "apps/proninv/scripts/check-ui.sh: 64 passed, 0 failed (34 at the freeze, all still passing); card_golden.json untouched and its test green",
+  "backend": "COMPOSE_PROJECT_NAME=val docker compose run --rm assistant-test python -m pytest -q: 755 passed, 4 skipped (752 at the freeze; no backend file is touched by this view)",
+  "manifest": "python3 experiments/architectural-validation/tools/manifest.py verify: 'changed: apps/proninv/ui/card.js' is this escape; 'changed: services/assistant/assistant/app.py' and 'changed: services/assistant/assistant/extension_api.py' are another extension's; '95 frozen core files; 3 differ'",
+  "not_verified": "real speech: whether the app's web view (WKWebView) has speechSynthesis and speaks without a user gesture in a banner window that never takes focus; the test voice is a stub. No app build, no window opened."
+ },
+ "notes": "The view contract has one role, the view that shows the card; a voice needed a second one. A view that only accompanies still has to carry applies: () => false and an empty render, because register demands a render. The frozen contract suite cannot see `beside`. The description a view is handed has no noun for a draft (the assistant's CapabilityMeta has one, the export does not), so the announcement is the same sentence for every kind of draft. Not handled: the voice is heard by the microphone capture, and the person cannot turn it off in the app."
+}
